@@ -1530,11 +1530,16 @@ class Scanner
         $buffer = "";
         $char = $this->charAt();
         $count = 0;
-        $extra = $this->features->numericLiteralSeparator ? "_" : "";
+        $separator = $this->features->numericLiteralSeparator ? "_" : "";
         while (
             in_array($char, $this->{$type . "numbers"}) ||
-            ($count && $char === $extra)
+            ($count && $char === $separator)
         ) {
+            if ($char === $separator && $buffer[$count - 1] === $separator) {
+                $this->error(
+                    "Numeric separator can be only one underscore"
+                );
+            }
             $buffer .= $char;
             $this->index++;
             $this->column++;

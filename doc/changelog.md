@@ -1,6 +1,9 @@
 Changelog
 ==========
 
+#### 1.19.0
+* Fixed bug that allowed multiple sequential numeric separators to appear in a number
+
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
 
