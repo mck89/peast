@@ -70,6 +70,13 @@ class Parser extends ParserAbstract
      * @var int
      */
     protected static $importedBinding = self::ID_ALLOW_NOTHING;
+    
+    /**
+     * Escape regexs cache
+     *
+     * @var array
+     */
+    protected static $escapeRegs = array();
 
     /**
      * Assignment operators
@@ -4300,23 +4307,25 @@ class Parser extends ParserAbstract
                 }
             }
         } elseif (strpos($val, "\\") !== false) {
-            $hex = "0-9a-fA-F";
-            $invalidSyntax = array(
-                "x[$hex]?[^$hex]",
-                "x[$hex]?$",
-                "u\{\}",
-                "u\{(?:[$hex]*[^$hex\}]+)+[$hex]*\}",
-                "u\{[^\}]*$",
-                "u(?!{)[$hex]{0,3}[^$hex\{]",
-                "u[$hex]{0,3}$"
-            );
-            if ($checkLegacyOctal) {
-                $invalidSyntax[] = "\d{2}";
-                $invalidSyntax[] = "[1-7]";
-                $invalidSyntax[] = "0[89]";
+            $key = (int) $checkLegacyOctal;
+            if (!isset(self::$escapeRegs[$key])) {
+                $hex = "0-9a-fA-F";
+                $invalid = array(
+                    "x[$hex]?[^$hex]",
+                    "x[$hex]?$",
+                    "u\{\}",
+                    "u\{(?:[$hex]*[^$hex\}]+)+[$hex]*\}",
+                    "u\{[^\}]*$",
+                    "u(?!{)[$hex]{0,3}[^$hex\{]",
+                    "u[$hex]{0,3}$"
+                );
+                if ($checkLegacyOctal) {
+                    $invalid[] = "\d{2}";
+                    $invalid[] = "[1-9]";
+                }
+                self::$escapeRegs[$key] = "#(\\\\+)(" . implode("|", $invalid) . ")#";
             }
-            $reg = "#(\\\\+)(" . implode("|", $invalidSyntax) . ")#";
-            if (preg_match_all($reg, $val, $matches, PREG_SET_ORDER)) {
+            if (preg_match_all(self::$escapeRegs[$key], $val, $matches, PREG_SET_ORDER)) {
                 foreach ($matches as $match) {
                     if (strlen($match[1]) % 2) {
                         $first = $match[2][0];
@@ -4328,6 +4337,14 @@ class Parser extends ParserAbstract
                             $err = "Octal literals are not allowed in strict mode";
                         }
                         $this->error($err);
+                    }
+                }
+            }
+            // Range dei code point
+            if (preg_match_all('#(\\\\+)u\{([0-9a-fA-F]+)\}#', $val, $m, PREG_SET_ORDER)) {
+                foreach ($m as $match) {
+                    if (strlen($match[1]) % 2 && hexdec($match[2]) > 0x10FFFF) {
+                        $this->error("Undefined Unicode code-point");
                     }
                 }
             }
