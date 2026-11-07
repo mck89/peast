@@ -1054,6 +1054,9 @@ class Scanner
                     $this->error("Unterminated regexp");
                 }
             }
+            if (preg_match($this->linesSplitter, $tempBuffer[0])) {
+                $this->error("Unterminated regexp");
+            }
             $buffer .= $tempBuffer[0];
             if ($tempBuffer[1] === "/") {
                 break;
