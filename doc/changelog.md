@@ -4,6 +4,7 @@ Changelog
 #### 1.19.0
 * Fixed bug that allowed multiple sequential numeric separators to appear in a number
 * Fixed bug that allowed invalid multiline regexps
+* Implemented missing validation for exponentation operator that allowed invalid unary operators before it
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

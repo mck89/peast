@@ -3417,6 +3417,15 @@ class Parser extends ParserAbstract
                     "inside coalesce expressions"
                 );
             }
+            if ($op === "**") {
+                $left = $list[count($list) - 1];
+                if ($left instanceof Node\UnaryExpression || $left instanceof Node\AwaitExpression) {
+                    $this->error(
+                        "Unary operator used immediately before exponentiation expression. " .
+                        "Parenthesis must be used to disambiguate operator precedence"
+                    );
+                }
+            }
             if (!($exp = $this->parseUnaryExpression())) {
                 $this->error();
             }
