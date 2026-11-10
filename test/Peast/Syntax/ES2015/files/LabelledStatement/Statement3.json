@@ -1,0 +1,222 @@
+{
+	"type": "Program",
+	"location": {
+	    "start": {
+	        "line": 1,
+	        "column": 0,
+	        "index": 0
+	    },
+	    "end": {
+	        "line": 2,
+	        "column": 27,
+	        "index": 43
+	    }
+	},
+	"leadingComments": [],
+	"trailingComments": [],
+	"body": [
+	    {
+	        "type": "LabeledStatement",
+	        "location": {
+	            "start": {
+	                "line": 1,
+	                "column": 0,
+	                "index": 0
+	            },
+	            "end": {
+	                "line": 1,
+	                "column": 15,
+	                "index": 15
+	            }
+	        },
+	        "leadingComments": [],
+	        "trailingComments": [],
+	        "label": {
+	            "type": "Identifier",
+	            "location": {
+	                "start": {
+	                    "line": 1,
+	                    "column": 0,
+	                    "index": 0
+	                },
+	                "end": {
+	                    "line": 1,
+	                    "column": 1,
+	                    "index": 1
+	                }
+	            },
+	            "leadingComments": [],
+	            "trailingComments": [],
+	            "name": "a",
+	            "rawName": "a"
+	        },
+	        "body": {
+	            "type": "BlockStatement",
+	            "location": {
+	                "start": {
+	                    "line": 1,
+	                    "column": 3,
+	                    "index": 3
+	                },
+	                "end": {
+	                    "line": 1,
+	                    "column": 15,
+	                    "index": 15
+	                }
+	            },
+	            "leadingComments": [],
+	            "trailingComments": [],
+	            "body": [
+	                {
+	                    "type": "BreakStatement",
+	                    "location": {
+	                        "start": {
+	                            "line": 1,
+	                            "column": 5,
+	                            "index": 5
+	                        },
+	                        "end": {
+	                            "line": 1,
+	                            "column": 13,
+	                            "index": 13
+	                        }
+	                    },
+	                    "leadingComments": [],
+	                    "trailingComments": [],
+	                    "label": {
+	                        "type": "Identifier",
+	                        "location": {
+	                            "start": {
+	                                "line": 1,
+	                                "column": 11,
+	                                "index": 11
+	                            },
+	                            "end": {
+	                                "line": 1,
+	                                "column": 12,
+	                                "index": 12
+	                            }
+	                        },
+	                        "leadingComments": [],
+	                        "trailingComments": [],
+	                        "name": "a",
+	                        "rawName": "a"
+	                    }
+	                }
+	            ]
+	        }
+	    },
+	    {
+	        "type": "LabeledStatement",
+	        "location": {
+	            "start": {
+	                "line": 2,
+	                "column": 0,
+	                "index": 16
+	            },
+	            "end": {
+	                "line": 2,
+	                "column": 27,
+	                "index": 43
+	            }
+	        },
+	        "leadingComments": [],
+	        "trailingComments": [],
+	        "label": {
+	            "type": "Identifier",
+	            "location": {
+	                "start": {
+	                    "line": 2,
+	                    "column": 0,
+	                    "index": 16
+	                },
+	                "end": {
+	                    "line": 2,
+	                    "column": 1,
+	                    "index": 17
+	                }
+	            },
+	            "leadingComments": [],
+	            "trailingComments": [],
+	            "name": "b",
+	            "rawName": "b"
+	        },
+	        "body": {
+	            "type": "ForStatement",
+	            "location": {
+	                "start": {
+	                    "line": 2,
+	                    "column": 3,
+	                    "index": 19
+	                },
+	                "end": {
+	                    "line": 2,
+	                    "column": 27,
+	                    "index": 43
+	                }
+	            },
+	            "leadingComments": [],
+	            "trailingComments": [],
+	            "init": null,
+	            "test": null,
+	            "update": null,
+	            "body": {
+	                "type": "BlockStatement",
+	                "location": {
+	                    "start": {
+	                        "line": 2,
+	                        "column": 12,
+	                        "index": 28
+	                    },
+	                    "end": {
+	                        "line": 2,
+	                        "column": 27,
+	                        "index": 43
+	                    }
+	                },
+	                "leadingComments": [],
+	                "trailingComments": [],
+	                "body": [
+	                    {
+	                        "type": "ContinueStatement",
+	                        "location": {
+	                            "start": {
+	                                "line": 2,
+	                                "column": 14,
+	                                "index": 30
+	                            },
+	                            "end": {
+	                                "line": 2,
+	                                "column": 25,
+	                                "index": 41
+	                            }
+	                        },
+	                        "leadingComments": [],
+	                        "trailingComments": [],
+	                        "label": {
+	                            "type": "Identifier",
+	                            "location": {
+	                                "start": {
+	                                    "line": 2,
+	                                    "column": 23,
+	                                    "index": 39
+	                                },
+	                                "end": {
+	                                    "line": 2,
+	                                    "column": 24,
+	                                    "index": 40
+	                                }
+	                            },
+	                            "leadingComments": [],
+	                            "trailingComments": [],
+	                            "name": "b",
+	                            "rawName": "b"
+	                        }
+	                    }
+	                ]
+	            }
+	        }
+	    }
+	],
+	"sourceType": "script"
+}

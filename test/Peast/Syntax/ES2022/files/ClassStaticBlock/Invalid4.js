@@ -1,0 +1,5 @@
+class ClassWithStaticInitializationBlock {
+  static {
+    continue;
+  }
+}

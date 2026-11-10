@@ -6,6 +6,8 @@ Changelog
 * Fixed bug that allowed invalid multiline regexps
 * Implemented missing validation for exponentation operator that allowed invalid unary operators before it
 * Fixed validations in strings and templates escape sequences
+* Introduced basic labels validation in labelled, continue and return statements
+* Fixed bug where invalid statements were allowed inside class static block
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

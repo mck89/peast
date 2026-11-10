@@ -29,8 +29,8 @@ class ES2015Test extends \Peast\test\TestParser
     {
         return array(
             array("try{}catch(yield){}", true, false),
-            array("while(true){continue yield}", true, false),
-            array("while(true){break yield}", true, false),
+            array("yield:while(true){continue yield}", true, false),
+            array("yield:while(true){break yield}", true, false),
             array("function yield(){}", true, false),
             array("class yield{}", false, false),
             array("var yield", true, false),

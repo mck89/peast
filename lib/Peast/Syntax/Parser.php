@@ -152,7 +152,8 @@ class Parser extends ParserAbstract
             "inSwitch" => false,
             "inIteration" => false,
             "inBlock" => false,
-            "inForLexDeclaration" => false
+            "inForLexDeclaration" => false,
+            "labels" => array()
         );
         //If async/await is not enabled remove the
         //relative context properties
@@ -700,6 +701,9 @@ class Parser extends ParserAbstract
             if ($this->scanner->noLineTerminators() &&
                 ($label = $this->parseIdentifier(static::$labelledIdentifier))
             ) {
+                if (!in_array($label->getName(), $this->context->labels)) {
+                    $this->error("Undefined label '" . $label->getName() . "'", $label->location->start);
+                }
                 $node->setLabel($label);
                 $this->assertEndOfStatement();
             } else {
@@ -724,6 +728,9 @@ class Parser extends ParserAbstract
 
             if ($this->scanner->noLineTerminators() &&
                 ($label = $this->parseIdentifier(static::$labelledIdentifier))) {
+                if (!in_array($label->getName(), $this->context->labels)) {
+                    $this->error("Undefined label '" . $label->getName() . "'", $label->location->start);
+                }
                 $node->setLabel($label);
                 $this->assertEndOfStatement();
             } else {
@@ -778,11 +785,14 @@ class Parser extends ParserAbstract
 
             $this->scanner->consume(":");
 
-            if (($body = $this->parseStatement()) ||
-                ($body = $this->parseFunctionOrGeneratorDeclaration(
-                    false, false
-                ))
-            ) {
+            $name = $label->getName();
+            if (in_array($name, $this->context->labels)) {
+                $this->error("Label '$name' has already been declared", $label->location->start);
+            }
+            $labels = $this->context->labels;
+            $labels[] = $name;
+            if (($body = $this->isolateContext(array("labels" => $labels), "parseStatement")) ||
+                ($body = $this->parseFunctionOrGeneratorDeclaration(false, false))) {
 
                 //Labelled functions are not allowed in strict mode
                 if ($body instanceof Node\FunctionDeclaration &&
@@ -2790,7 +2800,12 @@ class Parser extends ParserAbstract
         $staticToken = $this->scanner->consume("static");
         $this->scanner->consume("{");
         $statements = $this->isolateContext(
-            array("allowAwait" => true, "inBlock" => true), "parseStatementList"
+            array(
+                "allowAwait" => true, "inBlock" => true,
+                "allowReturn" => false, "allowYield" => false,
+                "inIteration" => false, "inSwitch" => false,
+                "labels" => array()
+            ), "parseStatementList"
         );
         if ($this->scanner->consume("}")) {
             $node = $this->createNode("StaticBlock", $staticToken);
