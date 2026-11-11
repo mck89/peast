@@ -4030,12 +4030,6 @@ class Parser extends ParserAbstract
         if (!$token) {
             return null;
         }
-        if ($after !== null) {
-            $next = $this->scanner->getNextToken();
-            if (!$next || $next->value !== $after) {
-                return null;
-            }
-        }
         $type = $token->type;
         switch ($type) {
             case Token::TYPE_BOOLEAN_LITERAL:
@@ -4067,6 +4061,13 @@ class Parser extends ParserAbstract
             $this->context->{$this->contextKeywords[$value]}
         ) {
             return null;
+        }
+        
+        if ($after !== null) {
+            $next = $this->scanner->getNextToken();
+            if (!$next || $next->value !== $after) {
+                return null;
+            }
         }
 
         $this->scanner->consumeToken();
