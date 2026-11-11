@@ -8,6 +8,7 @@ Changelog
 * Fixed validations in strings and templates escape sequences
 * Introduced basic labels validation in labelled, continue and return statements
 * Fixed bug where invalid statements were allowed inside class static block
+* Fixed bug where invalid characters were allowed after numbers in some edge cases
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

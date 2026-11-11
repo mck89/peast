@@ -159,4 +159,50 @@ class ES2015Test extends \Peast\test\TestParser
 
         $this->assertSame($testVal, $check);
     }
+
+    public function numbersProvider()
+    {
+        return array(
+            array("42", true),
+            array("3.14", true),
+            array(".5", true),
+            array("5.", true),
+            array("07", true),
+            array("1e6", true),
+            array("2e-7", true),
+            array("3.1e4", true),
+            array("2.5e-3", true),
+            array("0xFF", true),
+            array("0xdd", true),
+            array("0xdE", true),
+            array("0xZ", false),
+            array("0o755", true),
+            array("0o8", false),
+            array("0b1010", true),
+            array("0b3", false),
+            array("3in[];", false),
+            array("1.toString();", false),
+            array("0b12;", false),
+            array("1a;", false),
+            array("1..toString();", true),
+            array("1.5.toFixed();", true),
+            array("a = 3 in b;", true),
+            array("x = /3in/;", true),
+            array("y = a /3/ b;", true),
+        );
+    }
+
+    /**
+     * @dataProvider numbersProvider
+     */
+    public function testNumbersParsing($code, $valid)
+    {
+        $validResult = true;
+        try {
+            \Peast\Peast::{$this->parser}($code)->parse();
+        } catch (\Exception $ex) {
+            $validResult = false;
+        }
+        $this->assertSame($valid, $validResult);
+    }
 }

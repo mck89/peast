@@ -1433,6 +1433,27 @@ class Scanner
      */
     protected function scanNumber()
     {
+        $token = $this->scanNumberToken();
+        if ($token) {
+            $next = $this->charAt();
+            if ($next !== null && (
+                ($next >= "0" && $next <= "9") ||
+                $next === "\\" ||
+                $this->isIdentifierChar($next, true)
+            )) {
+                $this->error();
+            }
+        }
+        return $token;
+    }
+
+    /**
+     * Internal number scanning method
+     *
+     * @return Token|null
+     */
+    protected function scanNumberToken()
+    {
         //Numbers can start with a decimal number or with a dot (.5)
         $char = $this->charAt();
         if (!(($char >= "0" && $char <= "9") || $char === ".")) {
