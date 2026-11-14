@@ -79,6 +79,13 @@ class Parser extends ParserAbstract
     protected static $escapeRegs = array();
 
     /**
+     * Pattern initialization registry for error detection
+     *
+     * @var array
+     */
+    protected $coverInitNames = array();
+
+    /**
      * Assignment operators
      *
      * @var array
@@ -222,6 +229,11 @@ class Parser extends ParserAbstract
         }
         $program = $this->completeNode($node);
 
+        if ($this->coverInitNames) {
+            $first = reset($this->coverInitNames);
+            $this->error("Invalid shorthand property initializer", $first->location->start);
+        }
+
         if ($this->scanner->getToken()) {
             $this->error();
         }
@@ -281,16 +293,13 @@ class Parser extends ParserAbstract
             // pattern if necessary
             $value = $node->getValue();
             $key = $node->getKey();
-            if ($value && $node->getShorthand() &&
-                !$value instanceof Node\AssignmentExpression &&
-                (!$value instanceof Node\Identifier || (
-                $key instanceof Node\Identifier && $key->getName() !== $value->getName()
-                ))) {
+            if ($value && $node->getShorthand() && $key !== $value) {
                 $loc = $node->location;
                 $valNode = $this->createNode("AssignmentPattern", $loc->start);
                 $valNode->setLeft($key);
                 $valNode->setRight($value);
                 $this->completeNode($valNode, $loc->end);
+                unset($this->coverInitNames[$loc->start->getIndex()]);
                 $value = $valNode;
             } else {
                 $value = $this->expressionToPattern($value);
@@ -3168,6 +3177,9 @@ class Parser extends ParserAbstract
                 array("allowIn" => true), "parseInitializer"
             );
             $node->setValue($value ?: $key);
+            if ($value) {
+                $this->coverInitNames[$node->location->start->getIndex()] = $node;
+            }
             return $this->completeNode($node);
 
         }
