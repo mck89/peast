@@ -21,4 +21,16 @@ class ES2018Test extends \Peast\test\Syntax\ES2017\ES2017Test
             )
         );
     }
+
+    public function assignmentUpdateProvider()
+    {
+        $prevCases = parent::assignmentUpdateProvider();
+        $newCases = array(
+            array('({...a, b} = c);', false),
+            array('({...a,} = b);', false),
+            array('({...{a}} = b);', false),
+            array('({...a} = b);', true),
+        );
+        return array_merge($prevCases, $newCases);
+    }
 }

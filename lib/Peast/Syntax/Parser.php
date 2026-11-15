@@ -133,6 +133,15 @@ class Parser extends ParserAbstract
     protected $postfixOperators = array("--", "++");
 
     /**
+     * Collection of array or objects nodes that ends with a spread operator
+     * followed by a comma. This is useful to throw an error in case of
+     * [...a,] = b
+     *
+     * @var array
+     */
+    protected $restTrailingComma = array();
+
+    /**
      * Array of keywords that depends on a context property
      *
      * @var array
@@ -251,19 +260,56 @@ class Parser extends ParserAbstract
     }
 
     /**
+     * Checks if the given node is a valid left-hand side for an assignment
+     * or an update
+     *
+     * @param Node\Node $node Node to check
+     *
+     * @return bool
+     */
+    protected function isSimpleTarget($node)
+    {
+        if ($node instanceof Node\ParenthesizedExpression) {
+            return $this->isSimpleTarget($node->getExpression());
+        }
+        if ($node instanceof Node\Identifier) {
+            if (!$this->scanner->getStrictMode())
+            {
+                return true;
+            }
+            //"eval" and "arguments" are not allowed in strict mode
+            $name = $node->getName();
+            return $name !== "eval" && $name !== "arguments";
+        }
+        return $node instanceof Node\MemberExpression;
+    }
+
+    /**
      * Converts an expression node to a pattern node
      *
      * @param Node\Node $node The node to convert
+     * @param bool $inObject True if the node is inside and object
      *
      * @return Node\Node
      */
-    protected function expressionToPattern($node)
+    protected function expressionToPattern($node, $inObject = false)
     {
+        if ($node === null) {
+            return null;
+        }
+
         if ($node instanceof Node\ArrayExpression) {
 
             $loc = $node->location;
             $elems = array();
-            foreach ($node->getElements() as $elem) {
+            $source = $node->getElements();
+            $last = count($source) - 1;
+            foreach ($source as $i => $elem) {
+                if ($elem instanceof Node\SpreadElement && (
+                    $i !== $last || isset($this->restTrailingComma[$loc->start->getIndex()])
+                )) {
+                    $this->error("Rest element must be last element", $elem->location->start);
+                }
                 $elems[] = $this->expressionToPattern($elem);
             }
 
@@ -275,8 +321,15 @@ class Parser extends ParserAbstract
 
             $loc = $node->location;
             $props = array();
-            foreach ($node->getProperties() as $prop) {
-                $props[] = $this->expressionToPattern($prop);
+            $source = $node->getProperties();
+            $last = count($source) - 1;
+            foreach ($source as $i => $prop) {
+                if ($prop instanceof Node\SpreadElement && (
+                    $i !== $last || isset($this->restTrailingComma[$loc->start->getIndex()])
+                )) {
+                    $this->error("Rest element must be last element", $prop->location->start);
+                }
+                $props[] = $this->expressionToPattern($prop, true);
             }
 
             $retNode = $this->createNode("ObjectPattern", $loc->start);
@@ -314,14 +367,34 @@ class Parser extends ParserAbstract
         } elseif ($node instanceof Node\SpreadElement) {
 
             $loc = $node->location;
+            $arg = $node->getArgument();
+            if ($arg instanceof Node\AssignmentExpression) {
+                $this->error(
+                    "Rest element may not have a default initializer",
+                    $arg->location->start
+                );
+            }
+            if ($inObject && (
+                $arg instanceof Node\ArrayExpression ||
+                $arg instanceof Node\ObjectExpression
+            )) {
+                $this->error(
+                    "Object rest element must be an assignable reference",
+                    $arg->location->start
+                );
+            }
             $retNode = $this->createNode("RestElement", $loc->start);
-            $retNode->setArgument(
-                $this->expressionToPattern($node->getArgument())
-            );
+            $retNode->setArgument($this->expressionToPattern($arg));
             $this->completeNode($retNode, $loc->end);
 
         } elseif ($node instanceof Node\AssignmentExpression) {
 
+            if ($node->getOperator() !== "=") {
+                $this->error(
+                    "Invalid destructuring assignment target",
+                    $node->location->start
+                );
+            }
             $loc = $node->location;
             $retNode = $this->createNode("AssignmentPattern", $loc->start);
             $retNode->setLeft($this->expressionToPattern($node->getLeft()));
@@ -329,6 +402,22 @@ class Parser extends ParserAbstract
             $this->completeNode($retNode, $loc->end);
 
         } else {
+
+            $alreadyConverted = $node instanceof Node\ArrayPattern ||
+                                $node instanceof Node\ObjectPattern ||
+                                $node instanceof Node\AssignmentPattern ||
+                                $node instanceof Node\RestElement ||
+                                $node instanceof Node\AssignmentProperty;
+            if (!$alreadyConverted && !$this->isSimpleTarget($node)) {
+                $this->error(
+                    "Invalid destructuring assignment target",
+                    $node->location->start
+                );
+            }
+            //Unwrap parenthized expressions
+            while ($node instanceof Node\ParenthesizedExpression) {
+                $node = $node->getExpression();
+            }
             $retNode = $node;
         }
         return $retNode;
@@ -3097,11 +3186,14 @@ class Parser extends ParserAbstract
         if ($token = $this->scanner->consume("{")) {
 
             $properties = array();
+            $restComma = false;
             while ($prop = $this->parsePropertyDefinition()) {
                 $properties[] = $prop;
+                $restComma = false;
                 if (!$this->scanner->consume(",")) {
                     break;
                 }
+                $restComma = $prop instanceof Node\SpreadElement;
             }
 
             if ($this->scanner->consume("}")) {
@@ -3110,7 +3202,11 @@ class Parser extends ParserAbstract
                 if ($properties) {
                     $node->setProperties($properties);
                 }
-                return $this->completeNode($node);
+                $node = $this->completeNode($node);
+                if ($restComma) {
+                    $this->restTrailingComma[$node->location->start->getIndex()] = true;
+                }
+                return $node;
             }
 
             $this->error();
@@ -3335,35 +3431,32 @@ class Parser extends ParserAbstract
             return $expr;
         } elseif ($expr = $this->parseConditionalExpression()) {
 
-            $exprTypes = array(
-                "ConditionalExpression", "LogicalExpression",
-                "BinaryExpression", "UpdateExpression", "UnaryExpression"
-            );
+            if ($operator = $this->scanner->consumeOneOf($this->assignmentOperators)) {
 
-            if (!in_array($expr->getType(), $exprTypes)) {
-
-                $operators = $this->assignmentOperators;
-                if ($operator = $this->scanner->consumeOneOf($operators)) {
-
-                    if ($expr->getType() === "ChainExpression") {
-                        $this->error(
-                            "Optional chain can't appear in left-hand side"
-                        );
-                    }
-
-                    $right = $this->parseAssignmentExpression();
-
-                    if ($right) {
-                        $node = $this->createNode(
-                            "AssignmentExpression", $expr
-                        );
-                        $node->setLeft($this->expressionToPattern($expr));
-                        $node->setOperator($operator->value);
-                        $node->setRight($right);
-                        return $this->completeNode($node);
-                    }
-                    $this->error();
+                if ($expr->getType() === "ChainExpression") {
+                    $this->error("Optional chain can't appear in left-hand side");
                 }
+
+                //Handle patterns if the operator is "="
+                $isPattern = $operator->value === "=" && (
+                    $expr instanceof Node\ArrayExpression ||
+                    $expr instanceof Node\ObjectExpression
+                );
+                if (!$isPattern && !$this->isSimpleTarget($expr)) {
+                    $this->error(
+                        "Invalid left-hand side in assignment",
+                        $expr->location->start
+                    );
+                }
+
+                if ($right = $this->parseAssignmentExpression()) {
+                    $node = $this->createNode("AssignmentExpression", $expr);
+                    $node->setLeft($this->expressionToPattern($expr));
+                    $node->setOperator($operator->value);
+                    $node->setRight($right);
+                    return $this->completeNode($node);
+                }
+                $this->error();
             }
             return $expr;
         }
@@ -3539,6 +3632,12 @@ class Parser extends ParserAbstract
                                 "Optional chain can't appear in left-hand side"
                             );
                         }
+                        if (!$this->isSimpleTarget($argument)) {
+                            $this->error(
+                                "Invalid left-hand side expression in prefix operation",
+                                $argument->location->start
+                            );
+                        }
                         $node = $this->createNode("UpdateExpression", $token);
                         $node->setPrefix(true);
                     } else {
@@ -3571,6 +3670,13 @@ class Parser extends ParserAbstract
                 if ($argument->getType() === "ChainExpression") {
                     $this->error(
                         "Optional chain can't appear in left-hand side"
+                    );
+                }
+
+                if (!$this->isSimpleTarget($argument)) {
+                    $this->error(
+                        "Invalid left-hand side expression in postfix operation",
+                        $argument->location->start
                     );
                 }
 
@@ -3823,6 +3929,7 @@ class Parser extends ParserAbstract
         if ($token = $this->scanner->consume("[")) {
 
             $elements = array();
+            $restComma = false;
             while (true) {
                 if ($elision = $this->parseElision()) {
                     $elements = array_merge(
@@ -3835,9 +3942,11 @@ class Parser extends ParserAbstract
                     ))
                 ) {
                     $elements[] = $element;
+                    $restComma = false;
                     if (!$this->scanner->consume(",")) {
                         break;
                     }
+                    $restComma = $element instanceof Node\SpreadElement;
                 } else {
                     break;
                 }
@@ -3846,7 +3955,11 @@ class Parser extends ParserAbstract
             if ($this->scanner->consume("]")) {
                 $node = $this->createNode("ArrayExpression", $token);
                 $node->setElements($elements);
-                return $this->completeNode($node);
+                $node = $this->completeNode($node);
+                if ($restComma) {
+                    $this->restTrailingComma[$node->location->start->getIndex()] = true;
+                }
+                return $node;
             }
 
             $this->error();

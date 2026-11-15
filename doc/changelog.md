@@ -9,7 +9,8 @@ Changelog
 * Introduced basic labels validation in labelled, continue and return statements
 * Fixed bug where invalid statements were allowed inside class static block
 * Fixed bug where invalid characters were allowed after numbers in some edge cases
-* Fixed bug where object shorthand properties with initializer were alloed outside patterns 
+* Fixed bug where object shorthand properties with initializer were alloed outside patterns
+* Fixed multiple bugs that allowed invalid assignment and update targets
 * Performance improvements
 
 #### 1.18.4

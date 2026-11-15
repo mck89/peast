@@ -205,4 +205,58 @@ class ES2015Test extends \Peast\test\TestParser
         }
         $this->assertSame($valid, $validResult);
     }
+
+    public function assignmentUpdateProvider()
+    {
+        return array(
+            array('1 = 2;', false),
+            array('this = 1;', false),
+            array('({a}) = 1;', false),
+            array('([a]) = 1;', false),
+            array('a + b = c;', false),
+            array('1++;', false),
+            array('++f();', false),
+            array('f()++;', false),
+            array('[1] = c;', false),
+            array('[a += 1] = b;', false),
+            array('[...a, b] = c;', false),
+            array('[...a,] = b;', false),
+            array('[...a = 1] = b;', false),
+            array('"use strict"; eval = 1;', false),
+            array('"use strict"; arguments++;', false),
+            array('({a}) += 1;', false),
+            array('[a] += 1;', false),
+            array('(a) = 1;', true),
+            array('(a.b) = 1;', true),
+            array('((a)) = 1;', true),
+            array('a.b.c = 1;', true),
+            array('a[b] = 1;', true),
+            array('[a, , b] = c;', true),
+            array('[a.b = 1] = c;', true),
+            array('[(a)] = b;', true),
+            array('[...[a, b]] = c;', true),
+            array('[{a} = {}] = b;', true),
+            array('({a: [b]} = c);', true),
+            array('({a = 1} = b);', true),
+            array('for (x.y of z);', true),
+            array('for ([a, b] of x);', true),
+            array('for ({a} in x);', true),
+            array('sloppy: eval = 1; arguments++;', true),
+            array('a++; --a; (a)++; ++(a.b);', true),
+        );
+    }
+
+    /**
+     * @dataProvider assignmentUpdateProvider
+     */
+    public function testAssignmentUpdateParsing($code, $valid)
+    {
+        $validResult = true;
+        try {
+            \Peast\Peast::{$this->parser}($code)->parse();
+        } catch (\Exception $ex) {
+            $validResult = false;
+        }
+        $this->assertSame($valid, $validResult);
+    }
 }

@@ -1,0 +1,205 @@
+{
+	"type": "Program",
+	"location": {
+	    "start": {
+	        "line": 1,
+	        "column": 0,
+	        "index": 0
+	    },
+	    "end": {
+	        "line": 1,
+	        "column": 17,
+	        "index": 17
+	    }
+	},
+	"leadingComments": [],
+	"trailingComments": [],
+	"body": [
+	    {
+	        "type": "ExpressionStatement",
+	        "location": {
+	            "start": {
+	                "line": 1,
+	                "column": 0,
+	                "index": 0
+	            },
+	            "end": {
+	                "line": 1,
+	                "column": 17,
+	                "index": 17
+	            }
+	        },
+	        "leadingComments": [],
+	        "trailingComments": [],
+	        "expression": {
+	            "type": "ParenthesizedExpression",
+	            "location": {
+	                "start": {
+	                    "line": 1,
+	                    "column": 0,
+	                    "index": 0
+	                },
+	                "end": {
+	                    "line": 1,
+	                    "column": 16,
+	                    "index": 16
+	                }
+	            },
+	            "leadingComments": [],
+	            "trailingComments": [],
+	            "expression": {
+	                "type": "AssignmentExpression",
+	                "location": {
+	                    "start": {
+	                        "line": 1,
+	                        "column": 1,
+	                        "index": 1
+	                    },
+	                    "end": {
+	                        "line": 1,
+	                        "column": 15,
+	                        "index": 15
+	                    }
+	                },
+	                "leadingComments": [],
+	                "trailingComments": [],
+	                "left": {
+	                    "type": "ObjectPattern",
+	                    "location": {
+	                        "start": {
+	                            "line": 1,
+	                            "column": 1,
+	                            "index": 1
+	                        },
+	                        "end": {
+	                            "line": 1,
+	                            "column": 9,
+	                            "index": 9
+	                        }
+	                    },
+	                    "leadingComments": [],
+	                    "trailingComments": [],
+	                    "properties": [
+	                        {
+	                            "type": "Property",
+	                            "location": {
+	                                "start": {
+	                                    "line": 1,
+	                                    "column": 2,
+	                                    "index": 2
+	                                },
+	                                "end": {
+	                                    "line": 1,
+	                                    "column": 8,
+	                                    "index": 8
+	                                }
+	                            },
+	                            "leadingComments": [],
+	                            "trailingComments": [],
+	                            "key": {
+	                                "type": "Identifier",
+	                                "location": {
+	                                    "start": {
+	                                        "line": 1,
+	                                        "column": 2,
+	                                        "index": 2
+	                                    },
+	                                    "end": {
+	                                        "line": 1,
+	                                        "column": 3,
+	                                        "index": 3
+	                                    }
+	                                },
+	                                "leadingComments": [],
+	                                "trailingComments": [],
+	                                "name": "a",
+	                                "rawName": "a"
+	                            },
+	                            "value": {
+	                                "type": "ArrayPattern",
+	                                "location": {
+	                                    "start": {
+	                                        "line": 1,
+	                                        "column": 5,
+	                                        "index": 5
+	                                    },
+	                                    "end": {
+	                                        "line": 1,
+	                                        "column": 8,
+	                                        "index": 8
+	                                    }
+	                                },
+	                                "leadingComments": [],
+	                                "trailingComments": [],
+	                                "elements": [
+	                                    {
+	                                        "type": "Identifier",
+	                                        "location": {
+	                                            "start": {
+	                                                "line": 1,
+	                                                "column": 6,
+	                                                "index": 6
+	                                            },
+	                                            "end": {
+	                                                "line": 1,
+	                                                "column": 7,
+	                                                "index": 7
+	                                            }
+	                                        },
+	                                        "leadingComments": [],
+	                                        "trailingComments": [],
+	                                        "name": "b",
+	                                        "rawName": "b"
+	                                    }
+	                                ]
+	                            },
+	                            "kind": "init",
+	                            "method": false,
+	                            "shorthand": false,
+	                            "computed": false
+	                        }
+	                    ]
+	                },
+	                "operator": "=",
+	                "right": {
+	                    "type": "ParenthesizedExpression",
+	                    "location": {
+	                        "start": {
+	                            "line": 1,
+	                            "column": 12,
+	                            "index": 12
+	                        },
+	                        "end": {
+	                            "line": 1,
+	                            "column": 15,
+	                            "index": 15
+	                        }
+	                    },
+	                    "leadingComments": [],
+	                    "trailingComments": [],
+	                    "expression": {
+	                        "type": "Identifier",
+	                        "location": {
+	                            "start": {
+	                                "line": 1,
+	                                "column": 13,
+	                                "index": 13
+	                            },
+	                            "end": {
+	                                "line": 1,
+	                                "column": 14,
+	                                "index": 14
+	                            }
+	                        },
+	                        "leadingComments": [],
+	                        "trailingComments": [],
+	                        "name": "c",
+	                        "rawName": "c"
+	                    }
+	                }
+	            }
+	        }
+	    }
+	],
+	"sourceType": "script"
+}
