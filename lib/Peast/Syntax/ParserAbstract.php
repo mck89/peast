@@ -192,29 +192,40 @@ abstract class ParserAbstract
     protected function isolateContext($flags, $fn, $args = null)
     {
         //Store the current context
-        $oldContext = clone $this->context;
+        $oldContext = $this->context;
 
         //If flag argument is null reset the context
         if ($flags === null) {
             $this->initContext();
         } else {
             //Apply new values to the flags
+            $freshContext = false;
             foreach ($flags as $k => $v) {
                 // If null reset the context
                 if ($v === null) {
                     $this->initContext();
+                    $freshContext = true;
                 } else {
+                    if (!$freshContext) {
+                        $this->context = clone $oldContext;
+                        $freshContext = true;
+                    }
                     $this->context->$k = $v;
                 }
             }
         }
 
-        //Call the method with the given arguments
-        $ret = $args ? call_user_func_array(array($this, $fn), $args) : $this->$fn();
+        try {
+            //Call the method with the given arguments
+            $ret = $args ? call_user_func_array(array($this, $fn), $args) : $this->$fn();
+        } catch (\Exception $e) {
+            //Restore the context and re-throw the exception
+            $this->context = $oldContext;
+            throw $e;
+        }
 
         //Restore previous context
         $this->context = $oldContext;
-
         return $ret;
     }
 

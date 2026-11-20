@@ -11,6 +11,7 @@ Changelog
 * Fixed bug where invalid characters were allowed after numbers in some edge cases
 * Fixed bug where object shorthand properties with initializer were alloed outside patterns
 * Fixed multiple bugs that allowed invalid assignment and update targets
+* Improved parser context handling by cloning it only when required and making sure the context restoration mechanism works also when an exception is thrown
 * Performance improvements
 
 #### 1.18.4
