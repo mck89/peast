@@ -15,7 +15,7 @@ Include the following requirement to your composer.json:
 ```json
 {
 	"require": {
-		"mck89/peast": "dev-master"
+		"mck89/peast": "^1.19"
 	}
 }
 ```
@@ -41,7 +41,7 @@ or
 ```
 PHP Warning:  Uncaught Error: Xdebug has detected a possible infinite loop, and aborted your script with a stack depth of '256' frames
 ```
-To prevent this you can set `xdebug.max_nesting_level` to a higher value, such as 512.
+To prevent this you can set `xdebug.max_nesting_level` to a higher value, such as 2000.
 
 Documentation
 -------------
