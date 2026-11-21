@@ -1,6 +1,6 @@
 class Angry extends Person
 {
-    speak() {
+    constructor() {
         super.speak("Go away!");
         super["speak"]("...");
         super();

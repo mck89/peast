@@ -1,6 +1,9 @@
 var abc = class test extends base{
 	static *gen(){}
-	exec(t){
+	constructor(t){
 		super(t).getResult()
+	}
+	exec(){
+		call()
 	}
 }

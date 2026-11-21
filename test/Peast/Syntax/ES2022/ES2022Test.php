@@ -20,4 +20,18 @@ class ES2022Test extends \Peast\test\Syntax\ES2021\ES2021Test
             )
         );
     }
+
+    public function newTargetAndSuperProvider()
+    {
+        return array_merge(
+            parent::newTargetAndSuperProvider(),
+            array(
+                array("class A { x = super(); }", false),
+                array("class A { static { super(); } }", false),
+                array("class A { x = super.y; static z = new.target; }", true),
+                array("class A { static { super.w; new.target; } }", true),
+                array("class A { x = () => super.y; }", true),
+            )
+        );
+    }
 }

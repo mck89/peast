@@ -33,4 +33,14 @@ class ES2017Test extends \Peast\test\Syntax\ES2016\ES2016Test
             )
         );
     }
+
+    public function newTargetAndSuperProvider()
+    {
+        return array_merge(
+            parent::newTargetAndSuperProvider(),
+            array(
+                array("({ async f() { super.q; } });", true)
+            )
+        );
+    }
 }

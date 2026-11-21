@@ -1,20 +1,27 @@
 var abc = class test extends base {
 		static * gen () {
 		}
-		exec (t) {
+		constructor (t) {
 			super(t).getResult();
+		}
+		exec () {
+			call();
 		}
 	};
 /**************************************************/
-var abc=class test extends base{static *gen(){}exec(t){super(t).getResult();}};
+var abc=class test extends base{static *gen(){}constructor(t){super(t).getResult();}exec(){call();}};
 /**************************************************/
 var abc = class test extends base
 	{
 		static * gen (  )
 		{
 		}
-		exec ( t )
+		constructor ( t )
 		{
 			super( t ).getResult(  );
+		}
+		exec (  )
+		{
+			call(  );
 		}
 	};

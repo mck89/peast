@@ -165,6 +165,10 @@ class Parser extends ParserAbstract
             "allowAwait" => false,
             "allowPattern" => false,
             // Not standard
+            "allowNewTarget" => false,
+            "allowSuperProperty" => false,
+            "allowSuperCall" => false,
+            "inDerivedClass" => false,
             "inSwitch" => false,
             "inIteration" => false,
             "inBlock" => false,
@@ -1617,16 +1621,12 @@ class Parser extends ParserAbstract
             $generator = $allowGenerator && $this->scanner->consume("*");
             $id = $this->parseIdentifier(static::$bindingIdentifier);
 
-            if ($generator || $async) {
-                $flags = array(null);
-                if ($generator) {
-                    $flags["allowYield"] = true;
-                }
-                if ($async) {
-                    $flags["allowAwait"] = true;
-                }
-            } else {
-                $flags = null;
+            $flags = array(null, "allowNewTarget" => true);
+            if ($generator) {
+                $flags["allowYield"] = true;
+            }
+            if ($async) {
+                $flags["allowAwait"] = true;
             }
 
             if (($default || $id) &&
@@ -1685,16 +1685,12 @@ class Parser extends ParserAbstract
 
             $generator = $allowGenerator && $this->scanner->consume("*");
 
-            if ($generator || $async) {
-                $flags = array(null);
-                if ($generator) {
-                    $flags["allowYield"] = true;
-                }
-                if ($async) {
-                    $flags["allowAwait"] = true;
-                }
-            } else {
-                $flags = null;
+            $flags = array(null, "allowNewTarget" => true);
+            if ($generator) {
+                $flags["allowYield"] = true;
+            }
+            if ($async) {
+                $flags["allowAwait"] = true;
             }
 
             $id = $this->isolateContext(
@@ -1902,7 +1898,10 @@ class Parser extends ParserAbstract
         $heritage = $this->parseClassHeritage();
         if ($token = $this->scanner->consume("{")) {
 
-            $body = $this->parseClassBody();
+            //InDerivedClass flag will be true if the class extends something
+            $body = $this->isolateContext(
+                array("inDerivedClass" => $heritage != null), "parseClassBody"
+            );
             if ($this->scanner->consume("}")) {
                 $body->location->start = $token->location->start;
                 $body->location->end = $this->scanner->getPosition();
@@ -1984,7 +1983,7 @@ class Parser extends ParserAbstract
         if (!$this->scanner->isBefore(array(array("static", "(")), true)) {
             $staticToken = $this->scanner->consume("static");
         }
-        if ($def = $this->parseMethodDefinition()) {
+        if ($def = $this->parseMethodDefinition(true, $staticToken != null)) {
             if ($staticToken) {
                 $def->setStatic(true);
                 $def->location->start = $staticToken->location->start;
@@ -2899,9 +2898,15 @@ class Parser extends ParserAbstract
         $this->scanner->consume("{");
         $statements = $this->isolateContext(
             array(
-                "allowAwait" => true, "inBlock" => true,
-                "allowReturn" => false, "allowYield" => false,
-                "inIteration" => false, "inSwitch" => false,
+                "allowAwait" => true,
+                "inBlock" => true,
+                "allowReturn" => false,
+                "allowYield" => false,
+                "inIteration" => false,
+                "inSwitch" => false,
+                "allowSuperProperty" => true,
+                "allowSuperCall" => false,
+                "allowNewTarget" => true,
                 "labels" => array()
             ), "parseStatementList"
         );
@@ -2925,7 +2930,13 @@ class Parser extends ParserAbstract
         $state = $this->scanner->getState();
         if ($prop = $this->parseClassElementName()) {
             $value = $this->isolateContext(
-                array("allowIn" => true), "parseInitializer"
+                array(
+                    "allowIn" => true,
+                    "allowSuperProperty" => true,
+                    "allowSuperCall" => false,
+                    "allowNewTarget" => true
+                ),
+                "parseInitializer"
             );
             $this->assertEndOfStatement();
             $node = $this->createNode("PropertyDefinition", $prop);
@@ -2942,10 +2953,13 @@ class Parser extends ParserAbstract
 
     /**
      * Parses a method definition
+     * 
+     * @param bool inClass True if the parser is currently inside a class
+     * @param bool inClass True if the method is declared static
      *
      * @return Node\MethodDefinition|null
      */
-    protected function parseMethodDefinition()
+    protected function parseMethodDefinition($inClass = false, $static = false)
     {
         $state = $this->scanner->getState();
         $generator = $error = $async = false;
@@ -2990,23 +3004,32 @@ class Parser extends ParserAbstract
             }
             if ($tokenFn = $this->scanner->consume("(")) {
 
-                if ($generator || $async) {
-                    $flags = array(null);
-                    if ($generator) {
-                        $flags["allowYield"] = true;
-                    }
-                    if ($async) {
-                        $flags["allowAwait"] = true;
-                    }
-                } else {
-                    $flags = null;
+                //Only the constructor a of derived class can call super
+                $isConstructor = (
+                    $inClass && !$static &&
+                    $kind === Node\MethodDefinition::KIND_METHOD &&
+                    !$generator && !$async && !$prop[1] &&
+                    $prop[0] instanceof Node\Identifier &&
+                    $prop[0]->getName() === "constructor"
+                );
+                $flags = array(
+                    null,
+                    "allowSuperProperty" => true,
+                    "allowNewTarget" => true,
+                    "allowSuperCall" => $isConstructor && $this->context->inDerivedClass
+                );
+                if ($generator) {
+                    $flags["allowYield"] = true;
+                }
+                if ($async) {
+                    $flags["allowAwait"] = true;
                 }
 
                 $error = true;
                 $params = array();
                 if ($kind === Node\MethodDefinition::KIND_SET) {
                     $params = $this->isolateContext(
-                        null, "parseBindingElement"
+                        $flags, "parseBindingElement"
                     );
                     if ($params) {
                         $params = array($params);
@@ -3100,10 +3123,17 @@ class Parser extends ParserAbstract
     {
         if ($token = $this->scanner->consume("{")) {
 
-            if (($body = $this->isolateContext(
-                    $async ? array(null, "allowAwait" => true) : null,
-                    "parseFunctionBody"
-                )) &&
+            $flags = array(
+                null,
+                "allowSuperProperty" => $this->context->allowSuperProperty,
+                "allowSuperCall" => $this->context->allowSuperCall,
+                "allowNewTarget" => $this->context->allowNewTarget
+            );
+            if ($async) {
+                $flags["allowAwait"] = true;
+            }
+
+            if (($body = $this->isolateContext($flags, "parseFunctionBody")) &&
                 $this->scanner->consume("}")
             ) {
                 $body->location->start = $token->location->start;
@@ -3709,6 +3739,12 @@ class Parser extends ParserAbstract
                     if (!$this->scanner->consume("target")) {
                         $this->error();
                     }
+                    if (!$this->context->allowNewTarget) {
+                        $this->error(
+                            "new.target expression is not allowed here",
+                            $newToken->location->start
+                        );
+                    }
                     $node = $this->createNode("MetaProperty", $newToken);
                     $node->setMeta("new");
                     $node->setProperty("target");
@@ -4042,12 +4078,24 @@ class Parser extends ParserAbstract
             $super = $this->completeNode($this->createNode("Super", $token));
 
             if (($args = $this->parseArguments()) !== null) {
+                if (!$this->context->allowSuperCall) {
+                    $this->error(
+                        "'super' keyword unexpected here",
+                        $token->location->start
+                    );
+                }
                 $node = $this->createNode("CallExpression", $token);
                 $node->setArguments($args);
                 $node->setCallee($super);
                 return $this->completeNode($node);
             }
 
+            if (!$this->context->allowSuperProperty) {
+                $this->error(
+                    "'super' keyword unexpected here",
+                    $token->location->start
+                );
+            }
             $node = $this->createNode("MemberExpression", $token);
             $node->setObject($super);
 

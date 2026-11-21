@@ -259,4 +259,50 @@ class ES2015Test extends \Peast\test\TestParser
         }
         $this->assertSame($valid, $validResult);
     }
+
+    public function newTargetAndSuperProvider()
+    {
+        return array(
+            array("super.x;", false),
+            array("super();", false),
+            array("new.target;", false),
+            array("function f() { super.x; }", false),
+            array("function f() { super(); }", false),
+            array("class A { constructor() { super(); } }", false),
+            array("class A extends B { m() { super(); } }", false),
+            array("class A extends B { static constructor() { super(); } }", false),
+            array("class A extends B { constructor() { function f() { super(); } } }", false),
+            array("class A extends B { constructor() { class C { m() { super(); } } } }", false),
+            array("({ constructor() { super(); } });", false),
+            array("() => super.x;", false),
+            array("() => new.target;", false),
+            array("function f() { new.target; }", true),
+            array("(function () { new.target; });", true),
+            array("function f(a = new.target) {}", true),
+            array("function f() { return () => new.target; }", true),
+            array("class A { m() { return super.x; } }", true),
+            array("class A { static m() { return super.x; } }", true),
+            array("class A { get a() { return super.x; } set a(v) { super.x = v; } }", true),
+            array("class A { set a(v = super.x) {} }", true),
+            array("class A extends B { constructor() { super(); super.x; } }", true),
+            array("class A extends B { constructor(a = super.x) { super(); } }", true),
+            array("class A extends B { constructor() { (() => { super(); })(); } }", true),
+            array("class A extends B { constructor() { () => super(); } }", true),
+            array("({ m() { return super.x; }, get a() { return super.y; }, *g() { super.z; } });", true),
+        );
+    }
+
+    /**
+     * @dataProvider newTargetAndSuperProvider
+     */
+    public function testNewTargetAndSuperProvider($code, $valid)
+    {
+        $validResult = true;
+        try {
+            \Peast\Peast::{$this->parser}($code)->parse();
+        } catch (\Exception $ex) {
+            $validResult = false;
+        }
+        $this->assertSame($valid, $validResult);
+    }
 }
