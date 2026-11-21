@@ -1,57 +1,58 @@
 {
-    "type": "Program",
-    "location": {
-        "start": {
-            "line": 1,
-            "column": 0,
-            "index": 0
-        },
-        "end": {
-            "line": 2,
-            "column": 27,
-            "index": 56
-        }
-    },
-    "leadingComments": [],
-    "trailingComments": [],
-    "body": [
-        {
-            "type": "ExpressionStatement",
-            "location": {
-                "start": {
-                    "line": 1,
-                    "column": 0,
-                    "index": 0
-                },
-                "end": {
-                    "line": 2,
-                    "column": 27,
-                    "index": 56
-                }
-            },
-            "leadingComments": [],
-            "trailingComments": [],
-            "expression": {
-                "type": "Literal",
-                "location": {
-                    "start": {
-                        "line": 1,
-                        "column": 0,
-                        "index": 0
-                    },
-                    "end": {
-                        "line": 2,
-                        "column": 27,
-                        "index": 56
-                    }
-                },
-                "leadingComments": [],
-                "trailingComments": [],
-                "value": "this is a \"test\"\r\n\t\\\uc15e\u1234\u00c0>5*",
-                "raw": "\"this is a \\\"test\\\"\\r\\n\\t\\\\\\\n\\uC15E\\u{1234}\\xC0\\765\\052\"",
-                "format": "double"
-            }
-        }
-    ],
-    "sourceType": "script"
+	"type": "Program",
+	"location": {
+	    "start": {
+	        "line": 1,
+	        "column": 0,
+	        "index": 0
+	    },
+	    "end": {
+	        "line": 2,
+	        "column": 27,
+	        "index": 56
+	    }
+	},
+	"leadingComments": [],
+	"trailingComments": [],
+	"body": [
+	    {
+	        "type": "Directive",
+	        "location": {
+	            "start": {
+	                "line": 1,
+	                "column": 0,
+	                "index": 0
+	            },
+	            "end": {
+	                "line": 2,
+	                "column": 27,
+	                "index": 56
+	            }
+	        },
+	        "leadingComments": [],
+	        "trailingComments": [],
+	        "expression": {
+	            "type": "Literal",
+	            "location": {
+	                "start": {
+	                    "line": 1,
+	                    "column": 0,
+	                    "index": 0
+	                },
+	                "end": {
+	                    "line": 2,
+	                    "column": 27,
+	                    "index": 56
+	                }
+	            },
+	            "leadingComments": [],
+	            "trailingComments": [],
+	            "value": "this is a \"test\"\r\n\t\\셞ሴÀ>5*",
+	            "raw": "\"this is a \\\"test\\\"\\r\\n\\t\\\\\\\n\\uC15E\\u{1234}\\xC0\\765\\052\"",
+	            "format": "double"
+	        },
+	        "directive": "this is a \"test\"\r\n\t\\셞ሴÀ>5*"
+	    }
+	],
+	"sourceType": "script"
 }

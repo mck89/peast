@@ -434,32 +434,37 @@ class Parser extends ParserAbstract
      *
      * @return Node\Node[]|null
      */
-    protected function parseStatementList(
-        $parseDirectivePrologues = false
-    ) {
+    protected function parseStatementList($parseDirectivePrologues = false)
+    {
         $items = array();
 
-        //Get directive prologues and check if strict mode is present
+        $inPrologue = $parseDirectivePrologues;
         if ($parseDirectivePrologues) {
             $oldStrictMode = $this->scanner->getStrictMode();
-            if ($directives = $this->parseDirectivePrologues()) {
-                $items = array_merge($items, $directives[0]);
-                //If "use strict" is present enable scanner strict mode
-                if (in_array("use strict", $directives[1])) {
-                    $this->scanner->setStrictMode(true);
-                }
-            }
         }
 
         while ($item = $this->parseStatementListItem()) {
-            $items[] = $item;
+            if ($inPrologue &&
+                $item instanceof Node\ExpressionStatement &&
+                $item->getExpression() instanceof Node\StringLiteral) {
+
+                $exp = $item->getExpression();
+                $node = $this->createNode("Directive", $exp);
+                $node->setExpression($exp);
+                $items[] = $this->completeNode($node);
+                if ($exp->getValue() === "use strict")
+                {
+                    $this->scanner->setStrictMode(true);
+                }
+            } else {
+                $inPrologue = false;
+                $items[] = $item;
+            }
         }
 
-        //Apply previous strict mode
         if ($parseDirectivePrologues) {
             $this->scanner->setStrictMode($oldStrictMode);
         }
-
         return count($items) ? $items : null;
     }
 
@@ -4396,34 +4401,6 @@ class Parser extends ParserAbstract
             return $this->completeNode($node);
         }
         return null;
-    }
-
-    /**
-     * Parse directive prologues. The result is an array where the first element
-     * is the array of parsed nodes and the second element is the array of
-     * directive prologues values
-     *
-     * @return array|null
-     */
-    protected function parseDirectivePrologues()
-    {
-        $directives = $nodes = array();
-        while (($token = $this->scanner->getToken()) &&
-            $token->type === Token::TYPE_STRING_LITERAL
-        ) {
-            $directive = substr($token->value, 1, -1);
-            if ($directive === "use strict") {
-                $directives[] = $directive;
-                $directiveNode = $this->parseStringLiteral();
-                $this->assertEndOfStatement();
-                $node = $this->createNode("ExpressionStatement", $directiveNode);
-                $node->setExpression($directiveNode);
-                $nodes[] = $this->completeNode($node);
-            } else {
-                break;
-            }
-        }
-        return count($nodes) ? array($nodes, $directives) : null;
     }
 
     /**

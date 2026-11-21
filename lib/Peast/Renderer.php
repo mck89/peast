@@ -280,6 +280,9 @@ class Renderer
             case "DebuggerStatement":
                 $code .= "debugger";
             break;
+            case "Directive":
+                $code .= $this->renderNode($node->getExpression());
+            break;
             case "DoWhileStatement":
                 $code .= "do" .
                          $this->renderStatementBlock(

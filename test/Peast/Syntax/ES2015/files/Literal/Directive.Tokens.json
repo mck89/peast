@@ -1,0 +1,226 @@
+[
+	{
+	    "type": "String",
+	    "value": "'use strict'",
+	    "location": {
+	        "start": {
+	            "line": 1,
+	            "column": 0,
+	            "index": 0
+	        },
+	        "end": {
+	            "line": 1,
+	            "column": 12,
+	            "index": 12
+	        }
+	    }
+	},
+	{
+	    "type": "String",
+	    "value": "\"use strict\"",
+	    "location": {
+	        "start": {
+	            "line": 2,
+	            "column": 0,
+	            "index": 13
+	        },
+	        "end": {
+	            "line": 2,
+	            "column": 12,
+	            "index": 25
+	        }
+	    }
+	},
+	{
+	    "type": "String",
+	    "value": "\"no directive\"",
+	    "location": {
+	        "start": {
+	            "line": 3,
+	            "column": 0,
+	            "index": 26
+	        },
+	        "end": {
+	            "line": 3,
+	            "column": 14,
+	            "index": 40
+	        }
+	    }
+	},
+	{
+	    "type": "Punctuator",
+	    "value": ".",
+	    "location": {
+	        "start": {
+	            "line": 3,
+	            "column": 14,
+	            "index": 40
+	        },
+	        "end": {
+	            "line": 3,
+	            "column": 15,
+	            "index": 41
+	        }
+	    }
+	},
+	{
+	    "type": "Identifier",
+	    "value": "length",
+	    "location": {
+	        "start": {
+	            "line": 3,
+	            "column": 15,
+	            "index": 41
+	        },
+	        "end": {
+	            "line": 3,
+	            "column": 21,
+	            "index": 47
+	        }
+	    }
+	},
+	{
+	    "type": "Punctuator",
+	    "value": ";",
+	    "location": {
+	        "start": {
+	            "line": 3,
+	            "column": 21,
+	            "index": 47
+	        },
+	        "end": {
+	            "line": 3,
+	            "column": 22,
+	            "index": 48
+	        }
+	    }
+	},
+	{
+	    "type": "Keyword",
+	    "value": "function",
+	    "location": {
+	        "start": {
+	            "line": 4,
+	            "column": 0,
+	            "index": 49
+	        },
+	        "end": {
+	            "line": 4,
+	            "column": 8,
+	            "index": 57
+	        }
+	    }
+	},
+	{
+	    "type": "Identifier",
+	    "value": "test",
+	    "location": {
+	        "start": {
+	            "line": 4,
+	            "column": 9,
+	            "index": 58
+	        },
+	        "end": {
+	            "line": 4,
+	            "column": 13,
+	            "index": 62
+	        }
+	    }
+	},
+	{
+	    "type": "Punctuator",
+	    "value": "(",
+	    "location": {
+	        "start": {
+	            "line": 4,
+	            "column": 13,
+	            "index": 62
+	        },
+	        "end": {
+	            "line": 4,
+	            "column": 14,
+	            "index": 63
+	        }
+	    }
+	},
+	{
+	    "type": "Punctuator",
+	    "value": ")",
+	    "location": {
+	        "start": {
+	            "line": 4,
+	            "column": 14,
+	            "index": 63
+	        },
+	        "end": {
+	            "line": 4,
+	            "column": 15,
+	            "index": 64
+	        }
+	    }
+	},
+	{
+	    "type": "Punctuator",
+	    "value": "{",
+	    "location": {
+	        "start": {
+	            "line": 4,
+	            "column": 16,
+	            "index": 65
+	        },
+	        "end": {
+	            "line": 4,
+	            "column": 17,
+	            "index": 66
+	        }
+	    }
+	},
+	{
+	    "type": "String",
+	    "value": "\"use strict\"",
+	    "location": {
+	        "start": {
+	            "line": 4,
+	            "column": 17,
+	            "index": 66
+	        },
+	        "end": {
+	            "line": 4,
+	            "column": 29,
+	            "index": 78
+	        }
+	    }
+	},
+	{
+	    "type": "Punctuator",
+	    "value": "}",
+	    "location": {
+	        "start": {
+	            "line": 4,
+	            "column": 29,
+	            "index": 78
+	        },
+	        "end": {
+	            "line": 4,
+	            "column": 30,
+	            "index": 79
+	        }
+	    }
+	},
+	{
+	    "type": "String",
+	    "value": "\"other\"",
+	    "location": {
+	        "start": {
+	            "line": 5,
+	            "column": 0,
+	            "index": 80
+	        },
+	        "end": {
+	            "line": 5,
+	            "column": 7,
+	            "index": 87
+	        }
+	    }
+	}
+]

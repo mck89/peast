@@ -2,6 +2,7 @@ Changelog
 ==========
 
 #### 1.19.0
+* __BC break__: directives are now represented by their own Directive node according to ESTree spec
 * Fixed bug that allowed multiple sequential numeric separators to appear in a number
 * Fixed bug that allowed invalid multiline regexps
 * Implemented missing validation for exponentation operator that allowed invalid unary operators before it
