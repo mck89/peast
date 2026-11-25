@@ -589,6 +589,36 @@ class CommentsRegistryTest extends TestBase
             array(
                 array(
                     "source" => implode("\n", array(
+                        "// test",
+                        '"use strict";'
+                    )),
+                    "nodes" => array(
+                        array(
+                            "index" => 0,
+                            "node" => "Literal",
+                            "leading" => true,
+                            "kind" => Comment::KIND_INLINE,
+                            "text" => " test",
+                            "rawText" => "// test"
+                        )
+                    ),
+                    "tokens" => array(
+                        array(
+                            "endColumn" => 7,
+                            "endIndex" => 7,
+                            "endLine" => 1,
+                            "index" => 0,
+                            "startColumn" => 0,
+                            "startIndex" => 0,
+                            "startLine" => 1,
+                            "value" => "// test"
+                        )
+                    )
+                )
+            ),
+            array(
+                array(
+                    "source" => implode("\n", array(
                         "1+1",
                         "<!--end"
                     )),
