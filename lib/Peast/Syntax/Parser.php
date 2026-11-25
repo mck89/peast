@@ -70,7 +70,7 @@ class Parser extends ParserAbstract
      * @var int
      */
     protected static $importedBinding = self::ID_ALLOW_NOTHING;
-    
+
     /**
      * Escape regexs cache
      *
@@ -2958,7 +2958,7 @@ class Parser extends ParserAbstract
 
     /**
      * Parses a method definition
-     * 
+     *
      * @param bool inClass True if the parser is currently inside a class
      * @param bool inClass True if the method is declared static
      *
@@ -4240,7 +4240,7 @@ class Parser extends ParserAbstract
         ) {
             return null;
         }
-        
+
         if ($after !== null) {
             $next = $this->scanner->getNextToken();
             if (!$next || $next->value !== $after) {
