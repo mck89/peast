@@ -664,7 +664,7 @@ class Parser extends ParserAbstract
                     ($consequent = $this->parseStatement()) ||
                     (!$this->scanner->getStrictMode() &&
                     $consequent = $this->parseFunctionOrGeneratorDeclaration(
-                        false, false
+                        false, false, false
                     ))
                 )
             ) {
@@ -677,7 +677,7 @@ class Parser extends ParserAbstract
                     if (($alternate = $this->parseStatement()) ||
                         (!$this->scanner->getStrictMode() &&
                         $alternate = $this->parseFunctionOrGeneratorDeclaration(
-                            false, false
+                            false, false, false
                         ))
                     ) {
                         $node->setAlternate($alternate);
@@ -898,8 +898,10 @@ class Parser extends ParserAbstract
             }
             $labels = $this->context->labels;
             $labels[] = $name;
+            //Only plain function declarations (no generators or async
+            //functions) are allowed as labelled items
             if (($body = $this->isolateContext(array("labels" => $labels), "parseStatement")) ||
-                ($body = $this->parseFunctionOrGeneratorDeclaration(false, false))) {
+                ($body = $this->parseFunctionOrGeneratorDeclaration(false, false, false))) {
 
                 //Labelled functions are not allowed in strict mode
                 if ($body instanceof Node\FunctionDeclaration &&
@@ -1613,14 +1615,15 @@ class Parser extends ParserAbstract
      *
      * @param bool $default        Default mode
      * @param bool $allowGenerator True to allow parsing of generators
+     * @param bool $allowAsync     True to allow parsing of async functions
      *
      * @return Node\FunctionDeclaration|null
      */
     protected function parseFunctionOrGeneratorDeclaration(
-        $default = false, $allowGenerator = true
+        $default = false, $allowGenerator = true, $allowAsync = true
     ) {
         $async = null;
-        if ($this->features->asyncAwait &&
+        if ($allowAsync && $this->features->asyncAwait &&
             ($async = $this->checkAsyncFunctionStart())) {
             $this->scanner->consumeToken();
             if (!$this->features->asyncIterationGenerators) {

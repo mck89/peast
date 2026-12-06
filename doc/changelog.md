@@ -17,6 +17,7 @@ Changelog
 * Performance improvements
 * Fixed bug where BigInt literals with leading zeros were accepted
 * Fixed bug where with statements were accepted in strict mode code
+* Fixed bug where async functions were accepted as body of labelled statements and as the single instruction of an if statement with no brackets
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
