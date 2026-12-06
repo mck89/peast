@@ -1129,12 +1129,14 @@ class Parser extends ParserAbstract
     {
         $lookaheadTokens = array("{", "function", "class", array("let", "["));
         if ($this->features->asyncAwait) {
-            array_splice(
-                $lookaheadTokens, 3, 0,
-                array(array("async", true))
-            );
+            //The specification excludes only "async" followed by "function"
+            //on the same line, any other "async" (arrow functions, calls,
+            //identifiers) can start an expression statement
+            $lookaheadTokens[] = array("async", "function");
         }
-        if (!$this->scanner->isBefore($lookaheadTokens, true) &&
+        if ((!$this->scanner->isBefore($lookaheadTokens, true) ||
+            ($this->scanner->getToken()->value === "async" &&
+            !$this->scanner->noLineTerminators(true))) &&
             $expression = $this->isolateContext(
                 array("allowIn" => true), "parseExpression"
             )
@@ -3178,9 +3180,14 @@ class Parser extends ParserAbstract
     {
         $state = $this->scanner->getState();
         $async = false;
+        //In "async => 1" async is the name of the parameter, not a modifier
         if ($this->features->asyncAwait &&
             ($async = $this->checkAsyncFunctionStart(false))) {
-            $this->scanner->consumeToken();
+            if ($this->scanner->getNextToken()->value === "=>") {
+                $async = false;
+            } else {
+                $this->scanner->consumeToken();
+            }
         }
         // We might be parsing a ParenthesizedExpression, return null instead of throwing an exception if we can't parse the parameters.
         try {

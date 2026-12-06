@@ -19,6 +19,7 @@ Changelog
 * Fixed bug where with statements were accepted in strict mode code
 * Fixed bug where async functions were accepted as body of labelled statements and as the single instruction of an if statement with no brackets
 * Fixed bug where new expressions without arguments were accepted when the callee contains an optional chain (e.g. `new a?.b`)
+* Fixed bug where expression statements starting with `async` (e.g. `async (x) => x`, `async()`, `async;`) were rejected and arrow functions with a single parameter named `async` (`async => 1`) could not be parsed
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
