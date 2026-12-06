@@ -2,7 +2,7 @@ Changelog
 ==========
 
 #### 1.19.0
-* __BC break__: directives are now represented by their own Directive node according to ESTree spec
+* __BC break__: directives, like `"use strinct"`, are now represented by their own Directive node according to ESTree spec
 * Fixed bug that allowed multiple sequential numeric separators to appear in a number
 * Fixed bug that allowed invalid multiline regexps
 * Implemented missing validation for exponentation operator that allowed invalid unary operators before it
@@ -16,6 +16,7 @@ Changelog
 * Improved parser context handling by cloning it only when required and making sure the context restoration mechanism works also when an exception is thrown
 * Performance improvements
 * Fixed bug where BigInt literals with leading zeros were accepted
+* Fixed bug where with statements were accepted in strict mode code
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

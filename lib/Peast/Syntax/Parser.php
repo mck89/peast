@@ -956,6 +956,12 @@ class Parser extends ParserAbstract
     {
         if ($token = $this->scanner->consume("with")) {
 
+            //With statements are not allowed in strict mode, that includes
+            //modules, class bodies and functions with "use strict"
+            if ($this->scanner->getStrictMode()) {
+                $this->error("With statement is not allowed in strict mode");
+            }
+
             if ($this->scanner->consume("(") &&
                 ($object = $this->isolateContext(
                     array("allowIn" => true), "parseExpression"
