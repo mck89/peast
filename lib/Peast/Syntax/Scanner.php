@@ -1471,6 +1471,13 @@ class Scanner
             $char = $this->charAt();
 
             if ($this->features->bigInt && $char === "n") {
+                //Decimal BigInt literals cannot have leading zeros, so legacy
+                //octal (01n) and non-octal (08n) forms are not allowed
+                if ($buffer[0] === "0" && $buffer !== "0") {
+                    $this->error(
+                        "BigInt literals cannot start with a leading zero"
+                    );
+                }
                 $this->index++;
                 $this->column++;
                 return new Token(Token::TYPE_BIGINT_LITERAL, $buffer . $char);

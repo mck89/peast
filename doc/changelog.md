@@ -15,6 +15,7 @@ Changelog
 * Introduced validations of new.target and super calls usage
 * Improved parser context handling by cloning it only when required and making sure the context restoration mechanism works also when an exception is thrown
 * Performance improvements
+* Fixed bug where BigInt literals with leading zeros were accepted
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
