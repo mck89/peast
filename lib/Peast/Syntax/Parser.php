@@ -3927,6 +3927,13 @@ class Parser extends ParserAbstract
 
         //Wrap the result in multiple NewExpression if there are "new" tokens
         if ($newTokensCount) {
+            //Remaining "new" tokens without arguments would wrap the optional
+            //chain too (e.g. "new a?.b"), which is not allowed
+            if ($optionalChainStarted) {
+                $this->error(
+                    "Optional chain can't appear in new expressions"
+                );
+            }
             for ($i = $newTokensCount - 1; $i >= 0; $i--) {
                 $lastNode = $node ?: $object;
                 $node = $this->createNode("NewExpression", $newTokens[$i]);
