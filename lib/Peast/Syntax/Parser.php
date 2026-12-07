@@ -2090,6 +2090,61 @@ class Parser extends ParserAbstract
     }
 
     /**
+     * Returns the identifiers bound by a binding identifier or a binding
+     * pattern (BoundNames in the specification). Default values and computed
+     * keys are not visited since they do not bind names.
+     *
+     * @param Node\Node|null $node Binding identifier or pattern
+     *
+     * @return Node\Identifier[]
+     */
+    protected function getBoundIdentifiers($node)
+    {
+        if ($node instanceof Node\Identifier) {
+            return array($node);
+        }
+        $children = array();
+        if ($node instanceof Node\ArrayPattern) {
+            $children = $node->getElements();
+        } elseif ($node instanceof Node\ObjectPattern) {
+            foreach ($node->getProperties() as $prop) {
+                $children[] = $prop instanceof Node\Property ? $prop->getValue() : $prop;
+            }
+        } elseif ($node instanceof Node\AssignmentPattern) {
+            $children[] = $node->getLeft();
+        } elseif ($node instanceof Node\RestElement) {
+            $children[] = $node->getArgument();
+        }
+        $ids = array();
+        foreach ($children as $child) {
+            $ids = array_merge($ids, $this->getBoundIdentifiers($child));
+        }
+        return $ids;
+    }
+
+    /**
+     * Throws an error if one of the given lexical declarations binds the
+     * name "let"
+     *
+     * @param Node\VariableDeclarator[]  $declarations  Declarations to check
+     */
+    protected function checkLexicallyBoundNames($declarations)
+    {
+        foreach ($declarations as $dec) {
+            foreach ($this->getBoundIdentifiers($dec->getId()) as $id) {
+                // "let" is a valid identifier in non-strict mode, but it can
+                // never be bound by let, const and using declarations
+                if ($id->getName() === "let") {
+                    $this->error(
+                        "let is disallowed as a lexically bound name",
+                        $id->location->start
+                    );
+                }
+            }
+        }
+    }
+
+    /**
      * Parses a let or const declaration
      *
      * @return Node\VariableDeclaration|null
@@ -2104,6 +2159,8 @@ class Parser extends ParserAbstract
             );
 
             if ($declarations) {
+                $this->checkLexicallyBoundNames($declarations);
+
                 // "const" requires that all declarations have an initializer
                 if ($token->value === "const") {
                     $this->checkMandatoryInitializers($declarations, "const");
@@ -2150,6 +2207,7 @@ class Parser extends ParserAbstract
                 );
 
                 if ($declarations) {
+                    $this->checkLexicallyBoundNames($declarations);
                     $this->checkMandatoryInitializers($declarations, "using");
 
                     if ($this->sourceType === \Peast\Peast::SOURCE_TYPE_SCRIPT &&
@@ -2255,6 +2313,7 @@ class Parser extends ParserAbstract
 
             if ($declaration) {
 
+                $this->checkLexicallyBoundNames(array($declaration));
                 $node = $this->createNode("VariableDeclaration", $token);
                 $node->setKind($token->value);
                 $node->setDeclarations(array($declaration));
@@ -2283,6 +2342,7 @@ class Parser extends ParserAbstract
 
                 if ($declaration) {
 
+                    $this->checkLexicallyBoundNames(array($declaration));
                     $node = $this->createNode("VariableDeclaration", $token);
                     $node->setKind($token->value == "using" ? $node::KIND_USING : $node::KIND_AWAIT_USING);
                     $node->setDeclarations(array($declaration));
