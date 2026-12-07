@@ -50,7 +50,22 @@ class ES2015Test extends \Peast\test\TestParser
             array("import {if} from 'source'", false, false),
             array("import * as yield from 'source'", false, false),
             array("export {a as if};", true, true),
-            array("function *test(){var yield;}", false, false)
+            array("function *test(){var yield;}", false, false),
+            array("var eval", true, false),
+            array("let arguments", true, false),
+            array("function eval(){}", true, false),
+            array("function f(arguments){}", true, false),
+            array("try{}catch(eval){}", true, false),
+            array("var {eval} = a", true, false),
+            array("var [...arguments] = a", true, false),
+            array("var {eval: a} = b", true, true),
+            array("eval: 1", true, true),
+            array("f(eval, arguments)", true, true),
+            array("class eval{}", false, false),
+            array("import eval from 'source'", false, false),
+            array("import {eval} from 'source'", false, false),
+            array("import * as arguments from 'source'", false, false),
+            array("import {eval as a} from 'source'", true, true)
         );
     }
 

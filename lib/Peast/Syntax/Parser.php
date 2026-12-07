@@ -289,6 +289,45 @@ class Parser extends ParserAbstract
     }
 
     /**
+     * Throws an error if the given binding identifier is "eval" or "arguments"
+     * in strict mode
+     *
+     * @param Node\Identifier|null $node Identifier to check
+     *
+     * @return Node\Identifier|null
+     *
+     * @throws Exception
+     */
+    protected function checkStrictBindingName($node)
+    {
+        if ($node && $this->scanner->getStrictMode()) {
+            $name = $node->getName();
+            if ($name === "eval" || $name === "arguments") {
+                $this->error(
+                    "Unexpected $name in strict mode", $node->location->start
+                );
+            }
+        }
+        return $node;
+    }
+
+    /**
+     * Parses a binding identifier and checks that its name is allowed in the
+     * current strict mode
+     *
+     * @param string $after If a string is passed in this parameter, the
+     *                      identifier is parsed only if precedes this string
+     *
+     * @return Node\Identifier|null
+     */
+    protected function parseBindingIdentifier($after = null)
+    {
+        return $this->checkStrictBindingName(
+            $this->parseIdentifier(static::$bindingIdentifier, $after)
+        );
+    }
+
+    /**
      * Converts an expression node to a pattern node
      *
      * @param Node\Node $node The node to convert
@@ -764,7 +803,7 @@ class Parser extends ParserAbstract
      */
     protected function parseCatchParameter()
     {
-        if ($param = $this->parseIdentifier(static::$bindingIdentifier)) {
+        if ($param = $this->parseBindingIdentifier()) {
             return $param;
         } elseif ($param = $this->parseBindingPattern()) {
             return $param;
@@ -1635,7 +1674,7 @@ class Parser extends ParserAbstract
         if ($token = $this->scanner->consume("function")) {
 
             $generator = $allowGenerator && $this->scanner->consume("*");
-            $id = $this->parseIdentifier(static::$bindingIdentifier);
+            $id = $this->parseBindingIdentifier();
 
             $flags = array(null, "allowNewTarget" => true);
             if ($generator) {
@@ -1709,11 +1748,7 @@ class Parser extends ParserAbstract
                 $flags["allowAwait"] = true;
             }
 
-            $id = $this->isolateContext(
-                $flags,
-                "parseIdentifier",
-                array(static::$bindingIdentifier)
-            );
+            $id = $this->isolateContext($flags, "parseBindingIdentifier");
 
             if ($this->scanner->consume("(") &&
                 ($params = $this->isolateContext(
@@ -1851,7 +1886,7 @@ class Parser extends ParserAbstract
             $prevStrict = $this->scanner->getStrictMode();
             $this->scanner->setStrictMode(true);
 
-            $id = $this->parseIdentifier(static::$bindingIdentifier);
+            $id = $this->parseBindingIdentifier();
             if (($default || $id) &&
                 $tail = $this->parseClassTail()
             ) {
@@ -1886,7 +1921,7 @@ class Parser extends ParserAbstract
             $prevStrict = $this->scanner->getStrictMode();
             $this->scanner->setStrictMode(true);
 
-            $id = $this->parseIdentifier(static::$bindingIdentifier);
+            $id = $this->parseBindingIdentifier();
             $tail = $this->parseClassTail();
             $node = $this->createNode("ClassExpression", $token);
             if ($id) {
@@ -2167,7 +2202,7 @@ class Parser extends ParserAbstract
      */
     protected function parseVariableDeclaration()
     {
-        if ($id = $this->parseIdentifier(static::$bindingIdentifier)) {
+        if ($id = $this->parseBindingIdentifier()) {
 
             $node = $this->createNode("VariableDeclarator", $id);
             $node->setId($id);
@@ -2255,7 +2290,7 @@ class Parser extends ParserAbstract
      */
     protected function parseForBinding()
     {
-        if (($id = $this->parseIdentifier(static::$bindingIdentifier)) ||
+        if (($id = $this->parseBindingIdentifier()) ||
             ($this->context->allowPattern && ($id = $this->parseBindingPattern()))
         ) {
 
@@ -2554,7 +2589,9 @@ class Parser extends ParserAbstract
             return array($spec);
         } elseif (($specs = $this->parseNamedImports()) !== null) {
             return $specs;
-        } elseif ($spec = $this->parseIdentifier(static::$importedBinding)) {
+        } elseif ($spec = $this->checkStrictBindingName(
+            $this->parseIdentifier(static::$importedBinding)
+        )) {
 
             $node = $this->createNode("ImportDefaultSpecifier", $spec);
             $node->setLocal($spec);
@@ -2587,7 +2624,9 @@ class Parser extends ParserAbstract
         if ($token = $this->scanner->consume("*")) {
 
             if ($this->scanner->consume("as") &&
-                $local = $this->parseIdentifier(static::$identifierReference)
+                $local = $this->checkStrictBindingName(
+                    $this->parseIdentifier(static::$identifierReference)
+                )
             ) {
                 $node = $this->createNode("ImportNamespaceSpecifier", $token);
                 $node->setLocal($local);
@@ -2651,12 +2690,12 @@ class Parser extends ParserAbstract
                 $this->error();
             }
 
-            $node->setLocal($local);
+            $node->setLocal($this->checkStrictBindingName($local));
 
         } elseif ($requiredAs) {
             $this->error();
         } else {
-            $node->setLocal($imported);
+            $node->setLocal($this->checkStrictBindingName($imported));
         }
 
         return $this->completeNode($node);
@@ -2794,7 +2833,7 @@ class Parser extends ParserAbstract
     {
         if ($token = $this->scanner->consume("...")) {
 
-            if (($argument = $this->parseIdentifier(static::$bindingIdentifier)) ||
+            if (($argument = $this->parseBindingIdentifier()) ||
                 ($argument = $this->parseBindingPattern())) {
                 $node = $this->createNode("RestElement", $token);
                 $node->setArgument($argument);
@@ -2839,7 +2878,7 @@ class Parser extends ParserAbstract
      */
     protected function parseSingleNameBinding()
     {
-        if ($left = $this->parseIdentifier(static::$bindingIdentifier)) {
+        if ($left = $this->parseBindingIdentifier()) {
             $right = $this->isolateContext(
                 array("allowIn" => true), "parseInitializer"
             );
@@ -3113,7 +3152,7 @@ class Parser extends ParserAbstract
      */
     protected function parseArrowParameters()
     {
-        if ($param = $this->parseIdentifier(static::$bindingIdentifier, "=>")) {
+        if ($param = $this->parseBindingIdentifier("=>")) {
             return $param;
         } elseif ($token = $this->scanner->consume("(")) {
 
@@ -3397,7 +3436,7 @@ class Parser extends ParserAbstract
         $state = $this->scanner->getState();
         if ($token = $this->scanner->consume("...")) {
 
-            if ($argument = $this->parseIdentifier(static::$bindingIdentifier)) {
+            if ($argument = $this->parseBindingIdentifier()) {
                 $node = $this->createNode("RestElement", $token);
                 $node->setArgument($argument);
                 return $this->completeNode($node);

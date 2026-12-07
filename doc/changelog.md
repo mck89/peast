@@ -18,6 +18,7 @@ Changelog
 * Fixed bug where BigInt literals with leading zeros were accepted
 * Fixed bug where with statements were accepted in strict mode code
 * Fixed bug where async functions were accepted as body of labelled statements and as the single instruction of an if statement with no brackets
+* Fixed bug where `eval` and `arguments` were accepted as binding names in strict mode code
 * Fixed bug where new expressions without arguments were accepted when the callee contains an optional chain (e.g. `new a?.b`)
 * Fixed bug where expression statements starting with `async` (e.g. `async (x) => x`, `async()`, `async;`) were rejected and arrow functions with a single parameter named `async` (`async => 1`) could not be parsed
 
