@@ -22,6 +22,7 @@ Changelog
 * Fixed bug where new expressions without arguments were accepted when the callee contains an optional chain (e.g. `new a?.b`)
 * Fixed bug where expression statements starting with `async` (e.g. `async (x) => x`, `async()`, `async;`) were rejected and arrow functions with a single parameter named `async` (`async => 1`) could not be parsed
 * Fixed bugs in identifiers with unicode escape sequences: reserved words written with escapes (e.g. `var \u0076ar`) were accepted as identifiers, numeric separators were allowed inside escapes (e.g. `\u{6_1}`) and escapes of invalid characters or code points greater than `0x10FFFF` were silently discarded
+* Fixed bug where `yield` expressions were allowed in generator parameters (e.g. `function* g(x = yield) {}`) and `await` expressions were allowed in async function parameters (e.g. `async function f(x = await 1) {}`), also in arrow function parameters inside generators and async functions
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

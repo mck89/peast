@@ -1,0 +1,300 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 3,
+            "column": 1,
+            "index": 63
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "FunctionDeclaration",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 3,
+                    "column": 1,
+                    "index": 63
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "id": {
+                "type": "Identifier",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 10,
+                        "index": 10
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 11,
+                        "index": 11
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "name": "a",
+                "rawName": "a"
+            },
+            "params": [
+                {
+                    "type": "AssignmentPattern",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 12,
+                            "index": 12
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 41,
+                            "index": 41
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "left": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 1,
+                                "column": 12,
+                                "index": 12
+                            },
+                            "end": {
+                                "line": 1,
+                                "column": 13,
+                                "index": 13
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "b",
+                        "rawName": "b"
+                    },
+                    "right": {
+                        "type": "FunctionExpression",
+                        "location": {
+                            "start": {
+                                "line": 1,
+                                "column": 16,
+                                "index": 16
+                            },
+                            "end": {
+                                "line": 1,
+                                "column": 41,
+                                "index": 41
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "id": null,
+                        "params": [],
+                        "body": {
+                            "type": "BlockStatement",
+                            "location": {
+                                "start": {
+                                    "line": 1,
+                                    "column": 29,
+                                    "index": 29
+                                },
+                                "end": {
+                                    "line": 1,
+                                    "column": 41,
+                                    "index": 41
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "body": [
+                                {
+                                    "type": "ExpressionStatement",
+                                    "location": {
+                                        "start": {
+                                            "line": 1,
+                                            "column": 31,
+                                            "index": 31
+                                        },
+                                        "end": {
+                                            "line": 1,
+                                            "column": 39,
+                                            "index": 39
+                                        }
+                                    },
+                                    "leadingComments": [],
+                                    "trailingComments": [],
+                                    "expression": {
+                                        "type": "YieldExpression",
+                                        "location": {
+                                            "start": {
+                                                "line": 1,
+                                                "column": 31,
+                                                "index": 31
+                                            },
+                                            "end": {
+                                                "line": 1,
+                                                "column": 38,
+                                                "index": 38
+                                            }
+                                        },
+                                        "leadingComments": [],
+                                        "trailingComments": [],
+                                        "argument": {
+                                            "type": "Literal",
+                                            "location": {
+                                                "start": {
+                                                    "line": 1,
+                                                    "column": 37,
+                                                    "index": 37
+                                                },
+                                                "end": {
+                                                    "line": 1,
+                                                    "column": 38,
+                                                    "index": 38
+                                                }
+                                            },
+                                            "leadingComments": [],
+                                            "trailingComments": [],
+                                            "value": 1,
+                                            "raw": "1",
+                                            "format": "decimal"
+                                        },
+                                        "delegate": false
+                                    }
+                                }
+                            ]
+                        },
+                        "generator": true,
+                        "async": false
+                    }
+                }
+            ],
+            "body": {
+                "type": "BlockStatement",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 43,
+                        "index": 43
+                    },
+                    "end": {
+                        "line": 3,
+                        "column": 1,
+                        "index": 63
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "body": [
+                    {
+                        "type": "ExpressionStatement",
+                        "location": {
+                            "start": {
+                                "line": 2,
+                                "column": 4,
+                                "index": 49
+                            },
+                            "end": {
+                                "line": 2,
+                                "column": 16,
+                                "index": 61
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "expression": {
+                            "type": "ParenthesizedExpression",
+                            "location": {
+                                "start": {
+                                    "line": 2,
+                                    "column": 4,
+                                    "index": 49
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 15,
+                                    "index": 60
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "expression": {
+                                "type": "AssignmentExpression",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 5,
+                                        "index": 50
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 14,
+                                        "index": 59
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "left": {
+                                    "type": "Identifier",
+                                    "location": {
+                                        "start": {
+                                            "line": 2,
+                                            "column": 5,
+                                            "index": 50
+                                        },
+                                        "end": {
+                                            "line": 2,
+                                            "column": 6,
+                                            "index": 51
+                                        }
+                                    },
+                                    "leadingComments": [],
+                                    "trailingComments": [],
+                                    "name": "c",
+                                    "rawName": "c"
+                                },
+                                "operator": "=",
+                                "right": {
+                                    "type": "YieldExpression",
+                                    "location": {
+                                        "start": {
+                                            "line": 2,
+                                            "column": 9,
+                                            "index": 54
+                                        },
+                                        "end": {
+                                            "line": 2,
+                                            "column": 14,
+                                            "index": 59
+                                        }
+                                    },
+                                    "leadingComments": [],
+                                    "trailingComments": [],
+                                    "argument": null,
+                                    "delegate": false
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "generator": true,
+            "async": false
+        }
+    ],
+    "sourceType": "script"
+}

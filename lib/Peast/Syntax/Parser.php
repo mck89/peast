@@ -173,6 +173,7 @@ class Parser extends ParserAbstract
             "inIteration" => false,
             "inBlock" => false,
             "inForLexDeclaration" => false,
+            "inFormalParameters" => false,
             "labels" => array()
         );
         //If async/await is not enabled remove the
@@ -1792,6 +1793,14 @@ class Parser extends ParserAbstract
     {
         if ($token = $this->scanner->consume("yield")) {
 
+            //Generator parameters can't contain yield expressions
+            if ($this->context->inFormalParameters) {
+                $this->error(
+                    "Yield expressions are not allowed in formal parameters",
+                    $token->location->start
+                );
+            }
+
             $node = $this->createNode("YieldExpression", $token);
             if ($this->scanner->noLineTerminators()) {
 
@@ -1819,9 +1828,12 @@ class Parser extends ParserAbstract
     {
         $hasComma = false;
         $list = array();
+        //Parameters are parsed in a context that marks them as formal
+        //parameters, so that yield and await expressions can be rejected
+        $flags = array("inFormalParameters" => true);
         while (
-            ($param = $this->parseBindingRestElement()) ||
-            $param = $this->parseBindingElement()
+            ($param = $this->isolateContext($flags, "parseBindingRestElement")) ||
+            $param = $this->isolateContext($flags, "parseBindingElement")
         ) {
             $hasComma = false;
             $list[] = $param;
@@ -3199,9 +3211,15 @@ class Parser extends ParserAbstract
             $this->error();
         } elseif (!$this->scanner->isBefore(array("{")) &&
             $body = $this->isolateContext(
+                //The body is not part of the parameters, even if the arrow
+                //function is defined inside a parameter's default value
                 $this->features->asyncAwait ?
-                array("allowYield" => false, "allowAwait" => $async) :
-                array("allowYield" => false),
+                array(
+                    "allowYield" => false,
+                    "allowAwait" => $async,
+                    "inFormalParameters" => false
+                ) :
+                array("allowYield" => false, "inFormalParameters" => false),
                 "parseAssignmentExpression"
             )
         ) {
@@ -3714,6 +3732,13 @@ class Parser extends ParserAbstract
                 }
 
                 if ($this->features->asyncAwait && $op === "await") {
+                    //Async function parameters can't contain await expressions
+                    if ($this->context->inFormalParameters) {
+                        $this->error(
+                            "Await expressions are not allowed in formal parameters",
+                            $token->location->start
+                        );
+                    }
                     $node = $this->createNode("AwaitExpression", $token);
                 } else {
                     if ($op === "++" || $op === "--") {
