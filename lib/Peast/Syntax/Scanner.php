@@ -523,10 +523,18 @@ class Scanner
      */
     public function isStrictModeKeyword($token)
     {
-        return $token->type === Token::TYPE_KEYWORD &&
-               (in_array($token->value, $this->keywords) || (
-                $this->strictMode &&
-                in_array($token->value, $this->strictModeKeywords)));
+        //Identifiers containing unicode escape sequences are checked using
+        //their decoded name, since reserved words can't be escaped
+        if ($token->type === Token::TYPE_IDENTIFIER) {
+            $value = Utils::decodeIdentifierName($token->value);
+        } elseif ($token->type === Token::TYPE_KEYWORD) {
+            $value = $token->value;
+        } else {
+            return false;
+        }
+        return in_array($value, $this->keywords) || (
+               $this->strictMode &&
+               in_array($value, $this->strictModeKeywords));
     }
 
     /**
@@ -1551,17 +1559,20 @@ class Scanner
     /**
      * Consumes the maximum number of digits
      *
-     * @param string $type Digits type (decimal, hexadecimal, etc...)
-     * @param int    $max  Maximum number of digits to match
+     * @param string $type           Digits type (decimal, hexadecimal, etc...)
+     * @param int    $max            Maximum number of digits to match
+     * @param bool   $allowSeparator If false numeric separators are not
+     *                               accepted, even if the feature is enabled
      *
      * @return string|null
      */
-    protected function consumeNumbers($type = "", $max = null)
+    protected function consumeNumbers($type = "", $max = null, $allowSeparator = true)
     {
         $buffer = "";
         $char = $this->charAt();
         $count = 0;
-        $separator = $this->features->numericLiteralSeparator ? "_" : "";
+        $separator = $allowSeparator &&
+                     $this->features->numericLiteralSeparator ? "_" : "";
         while (
             in_array($char, $this->{$type . "numbers"}) ||
             ($count && $char === $separator)
@@ -1699,8 +1710,13 @@ class Scanner
                 $this->index++;
                 $this->column++;
             } elseif ($char === "\\" && ($seq = $this->consumeUnicodeEscapeSequence())) {
-                //Verify that it's a valid character
+                //Verify that it's a valid character, otherwise unconsume the
+                //sequence so that it's not silently discarded and it causes an
+                //error when the next token is scanned
                 if (!$this->isIdentifierChar($seq[1], $start)) {
+                    $len = strlen($seq[0]);
+                    $this->index -= $len;
+                    $this->column -= $len;
                     break;
                 }
                 $buffer .= $seq[0];
@@ -1721,19 +1737,33 @@ class Scanner
         } elseif ($private) {
             $type = Token::TYPE_PRIVATE_IDENTIFIER;
             $buffer = "#" . $buffer;
-        } elseif ($buffer === "null") {
-            $type = Token::TYPE_NULL_LITERAL;
-        } elseif ($buffer === "true" || $buffer === "false") {
-            $type = Token::TYPE_BOOLEAN_LITERAL;
-        } elseif (in_array($buffer, $this->keywords) ||
-            in_array($buffer, $this->strictModeKeywords)
-        ) {
-            $type = Token::TYPE_KEYWORD;
         } else {
-            $type = Token::TYPE_IDENTIFIER;
+            $type = $this->getIdentifierNameType($buffer);
         }
 
         return new Token($type, $buffer);
+    }
+
+    /**
+     * Returns the token type for the given identifier name: null literal,
+     * boolean literal, keyword or identifier
+     *
+     * @param string $name Identifier name
+     *
+     * @return string
+     */
+    public function getIdentifierNameType($name)
+    {
+        if ($name === "null") {
+            return Token::TYPE_NULL_LITERAL;
+        } elseif ($name === "true" || $name === "false") {
+            return Token::TYPE_BOOLEAN_LITERAL;
+        } elseif (in_array($name, $this->keywords) ||
+            in_array($name, $this->strictModeKeywords)
+        ) {
+            return Token::TYPE_KEYWORD;
+        }
+        return Token::TYPE_IDENTIFIER;
     }
 
     /**
@@ -1759,8 +1789,13 @@ class Scanner
             $brackets = true;
             $this->index++;
             $this->column++;
-            $code = $this->consumeNumbers("x");
-            if ($code && $this->charAt() !== "}") {
+            //Numeric separators are not allowed in escape sequences
+            $code = $this->consumeNumbers("x", null, false);
+            //The code point must be closed by a bracket and it can't be
+            //greater than 0x10FFFF
+            if ($code !== null &&
+                ($this->charAt() !== "}" || hexdec($code) > 0x10FFFF)
+            ) {
                 $code = null;
             } else {
                 $this->index++;
@@ -1768,8 +1803,8 @@ class Scanner
             }
         } else {
             //\uFFFF
-            $code = $this->consumeNumbers("x", 4);
-            if ($code && strlen($code) !== 4) {
+            $code = $this->consumeNumbers("x", 4, false);
+            if ($code !== null && strlen($code) !== 4) {
                 $code = null;
             }
         }

@@ -85,17 +85,7 @@ class Identifier extends Node implements Expression, Pattern
     public function setRawName($name)
     {
         $this->rawName = $name;
-        if (strpos($name, "\\") !== false) {
-            $this->name = preg_replace_callback(
-                "#\\\\u(?:\{([a-fA-F0-9]+)\}|([a-fA-F0-9]{4}))#",
-                function ($match) {
-                    return Utils::unicodeToUtf8(hexdec($match[1] ? : $match[2]));
-                },
-                $name
-            );
-        } else {
-            $this->name = $name;
-        }
+        $this->name = Utils::decodeIdentifierName($name);
         return $this;
     }
 }

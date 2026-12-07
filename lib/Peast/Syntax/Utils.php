@@ -77,6 +77,28 @@ class Utils
     }
 
     /**
+     * Decodes the unicode escape sequences in an identifier name as it appears
+     * in the source code (e.g. "\u0076ar" becomes "var")
+     *
+     * @param string $name Identifier name
+     *
+     * @return string
+     */
+    static public function decodeIdentifierName($name)
+    {
+        if (strpos($name, "\\") === false) {
+            return $name;
+        }
+        return preg_replace_callback(
+            "#\\\\u(?:\{([a-fA-F0-9]+)\}|([a-fA-F0-9]{4}))#",
+            function ($match) {
+                return Utils::unicodeToUtf8(hexdec($match[1] ? : $match[2]));
+            },
+            $name
+        );
+    }
+
+    /**
      * Compiled line terminators cache
      *
      * @var array

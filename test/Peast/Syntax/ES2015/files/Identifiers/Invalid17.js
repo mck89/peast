@@ -1,0 +1,1 @@
+function* g(){ var \u0079ield }

@@ -4271,6 +4271,17 @@ class Parser extends ParserAbstract
             return null;
         }
         $type = $token->type;
+        $value = $token->value;
+        //Identifiers containing unicode escape sequences must be validated
+        //using their decoded name, so that reserved words can't be used as
+        //identifiers by escaping some of their characters
+        if ($type === Token::TYPE_IDENTIFIER &&
+            $mode !== self::ID_ALLOW_ALL &&
+            strpos($value, "\\") !== false
+        ) {
+            $value = Utils::decodeIdentifierName($value);
+            $type = $this->scanner->getIdentifierNameType($value);
+        }
         switch ($type) {
             case Token::TYPE_BOOLEAN_LITERAL:
             case Token::TYPE_NULL_LITERAL:
@@ -4295,7 +4306,6 @@ class Parser extends ParserAbstract
         }
 
         //Exclude keywords that depend on parser context
-        $value = $token->value;
         if ($mode === self::ID_MIXED &&
             isset($this->contextKeywords[$value]) &&
             $this->context->{$this->contextKeywords[$value]}
@@ -4312,7 +4322,7 @@ class Parser extends ParserAbstract
 
         $this->scanner->consumeToken();
         $node = $this->createNode("Identifier", $token);
-        $node->setRawName($value);
+        $node->setRawName($token->value);
         return $this->completeNode($node);
     }
 
