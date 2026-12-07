@@ -43,6 +43,11 @@ PHP Warning:  Uncaught Error: Xdebug has detected a possible infinite loop, and 
 ```
 To prevent this you can set `xdebug.max_nesting_level` to a higher value, such as 2000.
 
+Known limitations
+-------------
+Peast is able to parse the full ECMAScript syntax, but not all the static semantics rules and early errors defined by the specification are checked.
+This means that some code that is syntactically correct but not valid according to the specification is accepted: for example, duplicate declarations in the same scope (such as `let a; let a;`) are not reported as errors.
+
 Documentation
 -------------
 Read the documentation for more examples and explanations:
