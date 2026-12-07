@@ -1123,7 +1123,7 @@ class Parser extends ParserAbstract
                 $node = $this->createNode("SwitchCase", $token);
                 $node->setTest($test);
 
-                if ($consequent = $this->parseStatementList()) {
+                if ($consequent = $this->parseSwitchClauseStatementList()) {
                     $node->setConsequent($consequent);
                 }
 
@@ -1133,6 +1133,32 @@ class Parser extends ParserAbstract
             $this->error();
         }
         return null;
+    }
+
+    /**
+     * Parses the statements of a case or default clause in a switch statement
+     *
+     * @return Node\Node[]|null
+     */
+    protected function parseSwitchClauseStatementList()
+    {
+        $statements = $this->parseStatementList();
+        if ($statements) {
+            //Using declarations cannot appear directly in case and default
+            //clauses, but they are allowed inside blocks in those clauses
+            foreach ($statements as $statement) {
+                if ($statement instanceof Node\VariableDeclaration && (
+                    $statement->getKind() === $statement::KIND_USING ||
+                    $statement->getKind() === $statement::KIND_AWAIT_USING
+                )) {
+                    $this->error(
+                        "A using declaration cannot appear directly in a case or default clause",
+                        $statement->location->start
+                    );
+                }
+            }
+        }
+        return $statements;
     }
 
     /**
@@ -1148,7 +1174,7 @@ class Parser extends ParserAbstract
 
                 $node = $this->createNode("SwitchCase", $token);
 
-                if ($consequent = $this->parseStatementList()) {
+                if ($consequent = $this->parseSwitchClauseStatementList()) {
                     $node->setConsequent($consequent);
                 }
 
@@ -1398,6 +1424,19 @@ class Parser extends ParserAbstract
     {
         $afterBracketState = $this->scanner->getState();
         if (!($init = $this->parseForDeclaration())) {
+            return null;
+        }
+
+        //The specification forbids a ForDeclaration that starts with "using of"
+        //in for-of and for-in statements, so in that case "using" is the left
+        //side expression (e.g. "for (using of x)"). Only a lexical declaration
+        //is allowed, and it requires an initializer (e.g. "for (using of = x;;)")
+        $declarations = $init->getDeclarations();
+        if ($init->getKind() === $init::KIND_USING &&
+            $declarations[0]->getId()->getName() === "of" &&
+            !$this->scanner->isBefore(array("="))
+        ) {
+            $this->scanner->setState($afterBracketState);
             return null;
         }
 

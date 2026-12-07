@@ -1,0 +1,1 @@
+function f() { switch (1) { default: a(); using x = y; } }
