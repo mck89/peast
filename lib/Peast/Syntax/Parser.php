@@ -2057,8 +2057,21 @@ class Parser extends ParserAbstract
     protected function parseClassElementList()
     {
         $items = array();
+        $hasConstructor = false;
         while ($item = $this->parseClassElement()) {
             if ($item !== true) {
+                //A class can't define more than one constructor
+                if ($item instanceof Node\MethodDefinition &&
+                    $item->getKind() === Node\MethodDefinition::KIND_CONSTRUCTOR
+                ) {
+                    if ($hasConstructor) {
+                        $this->error(
+                            "A class may only have one constructor",
+                            $item->location->start
+                        );
+                    }
+                    $hasConstructor = true;
+                }
                 $items[] = $item;
             }
         }
@@ -3049,9 +3062,40 @@ class Parser extends ParserAbstract
             $this->features->privateMethodsAndFields &&
             ($name = $this->parsePrivateIdentifier())
         ) {
+            if ($this->getClassElementPropName(array($name, false)) === "#constructor") {
+                $this->error(
+                    "Classes can't have an element named '#constructor'",
+                    $name->location->start
+                );
+            }
             return array($name, false);
         }
         return $this->parsePropertyName();
+    }
+
+    /**
+     * Returns the name of a class element as defined by PropName in the
+     * specification, or null if the name is computed. Private names are
+     * returned with the leading "#".
+     *
+     * @param array $prop Array returned by parseClassElementName
+     *
+     * @return string|null
+     */
+    protected function getClassElementPropName($prop)
+    {
+        if ($prop[1]) {
+            return null;
+        }
+        $key = $prop[0];
+        if ($key instanceof Node\Identifier) {
+            return $key->getName();
+        } elseif ($key instanceof Node\StringLiteral) {
+            return $key->getValue();
+        } elseif ($key instanceof Node\PrivateIdentifier) {
+            return "#" . Utils::decodeIdentifierName($key->getName());
+        }
+        return null;
     }
 
     /**
@@ -3096,6 +3140,13 @@ class Parser extends ParserAbstract
     {
         $state = $this->scanner->getState();
         if ($prop = $this->parseClassElementName()) {
+            //Fields, static ones included, can't be named "constructor"
+            if ($this->getClassElementPropName($prop) === "constructor") {
+                $this->error(
+                    "Classes can't have a field named 'constructor'",
+                    $prop[0]->location->start
+                );
+            }
             $value = $this->isolateContext(
                 array(
                     "allowIn" => true,
@@ -3171,14 +3222,23 @@ class Parser extends ParserAbstract
             }
             if ($tokenFn = $this->scanner->consume("(")) {
 
-                //Only the constructor a of derived class can call super
+                //A non-static class method named "constructor" (also as
+                //string or with escapes) is the class constructor and it
+                //can't be a getter, a setter, a generator or async
                 $isConstructor = (
                     $inClass && !$static &&
-                    $kind === Node\MethodDefinition::KIND_METHOD &&
-                    !$generator && !$async && !$prop[1] &&
-                    $prop[0] instanceof Node\Identifier &&
-                    $prop[0]->getName() === "constructor"
+                    $this->getClassElementPropName($prop) === "constructor"
                 );
+                if ($isConstructor && (
+                    $kind !== Node\MethodDefinition::KIND_METHOD ||
+                    $generator || $async
+                )) {
+                    $this->error(
+                        "Class constructor can't be a getter, a setter, a generator or async",
+                        $prop[0]->location->start
+                    );
+                }
+                //Only the constructor a of derived class can call super
                 $flags = array(
                     null,
                     "allowSuperProperty" => true,
@@ -3216,9 +3276,7 @@ class Parser extends ParserAbstract
                     $this->scanner->consume("}")
                 ) {
 
-                    if ($prop[0] instanceof Node\Identifier &&
-                        $prop[0]->getName() === "constructor"
-                    ) {
+                    if ($isConstructor) {
                         $kind = Node\MethodDefinition::KIND_CONSTRUCTOR;
                     }
 

@@ -25,6 +25,7 @@ Changelog
 * Fixed bug where `yield` expressions were allowed in agenerator parameters (e.g. `function* g(x = yield) {}`) and `await` expressions were allowed in async function parameters (e.g. `async function f(x = await 1) {}`), also in arrow function parameters inside generators and async functions
 * Fixed bug where `let` was allowed as a name in let, const and using declarations
 * Fixed bugs in explicit resource management: `for (using of x)` was rejected while `for (using of of x)` was accepted, and using declarations were allowed directly inside `case` and `default` clauses
+* Fixed bug where invalid class constructors were accepted (duplicate constructors, getters, setters, generators and async methods named `constructor`, fields named `constructor` and elements named `#constructor`) and where getters, setters and static methods named `constructor` had the `constructor` kind
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
