@@ -142,6 +142,36 @@ class Parser extends ParserAbstract
     protected $restTrailingComma = array();
 
     /**
+     * Collection of identifiers that have been unwrapped from parentheses
+     * while converting an expression to a pattern, indexed by their start
+     * position. This is useful to throw an error in case of ([(a)]) => b,
+     * because parenthesized identifiers are valid assignment targets but not
+     * valid binding targets
+     *
+     * @var array
+     */
+    protected $parenthesizedTargets = array();
+
+    /**
+     * Start index of the assignment expression that is being parsed. A
+     * parenthesized expression or an "async(...)" call can be converted to
+     * arrow function parameters only if it starts at this index, so that
+     * arrow functions are parsed without backtracking (cover grammar)
+     *
+     * @var int|null
+     */
+    protected $assignmentStart;
+
+    /**
+     * Last yield or await expression parsed outside of nested function
+     * bodies. It is used to reject yield and await expressions in arrow
+     * function parameters, since they are parsed as expressions
+     *
+     * @var Node\YieldExpression|Node\AwaitExpression|null
+     */
+    protected $lastYieldOrAwait;
+
+    /**
      * Array of keywords that depends on a context property
      *
      * @var array
@@ -459,8 +489,12 @@ class Parser extends ParserAbstract
                 );
             }
             //Unwrap parenthized expressions
-            while ($node instanceof Node\ParenthesizedExpression) {
-                $node = $node->getExpression();
+            if ($node instanceof Node\ParenthesizedExpression) {
+                while ($node instanceof Node\ParenthesizedExpression) {
+                    $node = $node->getExpression();
+                }
+                //Remember the identifier, because it can't be a binding target
+                $this->parenthesizedTargets[$node->location->start->getIndex()] = true;
             }
             $retNode = $node;
         }
@@ -1842,6 +1876,7 @@ class Parser extends ParserAbstract
             }
 
             $node = $this->createNode("YieldExpression", $token);
+            $this->lastYieldOrAwait = $node;
             if ($this->scanner->noLineTerminators()) {
 
                 $delegate = $this->scanner->consume("*");
@@ -1904,6 +1939,9 @@ class Parser extends ParserAbstract
      */
     protected function parseFunctionBody()
     {
+        //Yield and await expressions in the body don't belong to the
+        //parameters of an enclosing arrow function
+        $prevYieldOrAwait = $this->lastYieldOrAwait;
         $body = $this->isolateContext(
             array(
                 "allowReturn" => true,
@@ -1914,6 +1952,7 @@ class Parser extends ParserAbstract
             "parseStatementList",
             array(true)
         );
+        $this->lastYieldOrAwait = $prevYieldOrAwait;
         $node = $this->createNode(
             "BlockStatement", $body ?: $this->scanner->getPosition()
         );
@@ -2147,13 +2186,25 @@ class Parser extends ParserAbstract
      * pattern (BoundNames in the specification). Default values and computed
      * keys are not visited since they do not bind names.
      *
-     * @param Node\Node|null $node Binding identifier or pattern
+     * @param Node\Node|null $node   Binding identifier or pattern
+     * @param bool           $assert If true, throws an error if the node is
+     *                               not a valid binding target, for patterns
+     *                               converted from expressions (e.g. arrow
+     *                               function parameters)
      *
      * @return Node\Identifier[]
+     *
+     * @throws Exception
      */
-    protected function getBoundIdentifiers($node)
+    protected function getBoundIdentifiers($node, $assert = false)
     {
         if ($node instanceof Node\Identifier) {
+            if ($assert) {
+                if (isset($this->parenthesizedTargets[$node->location->start->getIndex()])) {
+                    $this->error("Invalid binding target", $node->location->start);
+                }
+                $this->checkStrictBindingName($node);
+            }
             return array($node);
         }
         $children = array();
@@ -2167,10 +2218,14 @@ class Parser extends ParserAbstract
             $children[] = $node->getLeft();
         } elseif ($node instanceof Node\RestElement) {
             $children[] = $node->getArgument();
+        } elseif ($assert && $node) {
+            //Member expressions are valid assignment targets but not valid
+            //binding targets
+            $this->error("Invalid binding target", $node->location->start);
         }
         $ids = array();
         foreach ($children as $child) {
-            $ids = array_merge($ids, $this->getBoundIdentifiers($child));
+            $ids = array_merge($ids, $this->getBoundIdentifiers($child, $assert));
         }
         return $ids;
     }
@@ -3313,29 +3368,6 @@ class Parser extends ParserAbstract
     }
 
     /**
-     * Parses parameters in an arrow function. If the parameters are wrapped in
-     * round brackets, the returned value is an array where the first element
-     * is the parameters list and the second element is the open round brackets,
-     * this is needed to know the start position
-     *
-     * @return Node\Identifier|array|null
-     */
-    protected function parseArrowParameters()
-    {
-        if ($param = $this->parseBindingIdentifier("=>")) {
-            return $param;
-        } elseif ($token = $this->scanner->consume("(")) {
-
-            $params = $this->parseFormalParameterList();
-
-            if ($params !== null && $this->scanner->consume(")")) {
-                return array($params, $token);
-            }
-        }
-        return null;
-    }
-
-    /**
      * Parses the body of an arrow function. The returned value is an array
      * where the first element is the function body and the second element is
      * a boolean indicating if the body is wrapped in curly braces
@@ -3367,10 +3399,11 @@ class Parser extends ParserAbstract
             }
 
             $this->error();
-        } elseif (!$this->scanner->isBefore(array("{")) &&
+        } elseif (!$this->scanner->isBefore(array("{"))) {
+            //The body is not part of the parameters, even if the arrow
+            //function is defined inside a parameter's default value
+            $prevYieldOrAwait = $this->lastYieldOrAwait;
             $body = $this->isolateContext(
-                //The body is not part of the parameters, even if the arrow
-                //function is defined inside a parameter's default value
                 $this->features->asyncAwait ?
                 array(
                     "allowYield" => false,
@@ -3379,67 +3412,124 @@ class Parser extends ParserAbstract
                 ) :
                 array("allowYield" => false, "inFormalParameters" => false),
                 "parseAssignmentExpression"
-            )
-        ) {
-            return array($body, true);
+            );
+            $this->lastYieldOrAwait = $prevYieldOrAwait;
+            if ($body) {
+                return array($body, true);
+            }
         }
         return null;
     }
 
     /**
-     * Parses an arrow function
+     * Parses an arrow function whose parameter is a single identifier, such as
+     * "a => b" or "async a => b". Parameters wrapped in round brackets are
+     * parsed by parsePrimaryExpression and parseLeftHandSideExpression.
      *
      * @return Node\ArrowFunctionExpression|null
      */
     protected function parseArrowFunction()
     {
-        $state = $this->scanner->getState();
-        $async = false;
-        //In "async => 1" async is the name of the parameter, not a modifier
+        $async = $state = null;
+        //In "async => 1" async is the name of the parameter, not a modifier,
+        //and "async(...) =>" is handled by parseLeftHandSideExpression
         if ($this->features->asyncAwait &&
             ($async = $this->checkAsyncFunctionStart(false))) {
-            if ($this->scanner->getNextToken()->value === "=>") {
-                $async = false;
+            $next = $this->scanner->getNextToken()->value;
+            if ($next === "=>" || $next === "(") {
+                $async = null;
             } else {
+                //The state is saved only in this case, since if the next
+                //tokens are not an identifier followed by "=>", async must be
+                //parsed as an identifier
+                $state = $this->scanner->getState();
                 $this->scanner->consumeToken();
             }
         }
-        // We might be parsing a ParenthesizedExpression, return null instead of throwing an exception if we can't parse the parameters.
-        try {
-            $params = $this->parseArrowParameters();
-        } catch (Exception $e) {
-            $params = null;
-        }
-        if ($params !== null) {
-
-            if ($this->scanner->noLineTerminators() &&
-                $this->scanner->consume("=>")
-            ) {
-
-                if ($body = $this->parseConciseBody((bool) $async)) {
-                    if (is_array($params)) {
-                        $pos = $params[1];
-                        $params = $params[0];
-                    } else {
-                        $pos = $params;
-                        $params = array($params);
-                    }
-                    if ($async) {
-                        $pos = $async;
-                    }
-                    $node = $this->createNode("ArrowFunctionExpression", $pos);
-                    $node->setParams($params);
-                    $node->setBody($body[0]);
-                    $node->setExpression($body[1]);
-                    $node->setAsync((bool) $async);
-                    return $this->completeNode($node);
-                }
-
+        if ($param = $this->parseBindingIdentifier("=>")) {
+            if (!$this->scanner->noLineTerminators()) {
                 $this->error();
             }
+            $this->scanner->consume("=>");
+            return $this->parseArrowFunctionBody(
+                array($param), $async ?: $param, (bool) $async
+            );
         }
-        $this->scanner->setState($state);
+        if ($state) {
+            $this->scanner->setState($state);
+        }
         return null;
+    }
+
+    /**
+     * Parses the body of an arrow function, after "=>", and returns the arrow
+     * function node
+     *
+     * @param Node\Node[]           $params Parameters
+     * @param Node\Node|Token       $start  Start node or token
+     * @param bool                  $async  Async mode
+     *
+     * @return Node\ArrowFunctionExpression
+     *
+     * @throws Exception
+     */
+    protected function parseArrowFunctionBody($params, $start, $async)
+    {
+        if (!($body = $this->parseConciseBody($async))) {
+            $this->error();
+        }
+        $node = $this->createNode("ArrowFunctionExpression", $start);
+        $node->setParams($params);
+        $node->setBody($body[0]);
+        $node->setExpression($body[1]);
+        $node->setAsync($async);
+        return $this->completeNode($node);
+    }
+
+    /**
+     * Converts the expressions of a parenthesized expression or the arguments
+     * of an "async(...)" call to the parameters of an arrow function (cover
+     * grammar)
+     *
+     * @param Node\Node[]    $list             Expressions
+     * @param bool           $trailingComma    True if the list ends with a
+     *                                         comma
+     * @param Node\Node|null $lastYieldOrAwait Value of lastYieldOrAwait
+     *                                         before parsing the expressions
+     *
+     * @return Node\Node[]
+     *
+     * @throws Exception
+     */
+    protected function expressionsToArrowParameters(
+        $list, $trailingComma, $lastYieldOrAwait
+    ) {
+        //Parameters have been parsed as expressions, so yield and await
+        //expressions must be rejected here
+        $node = $this->lastYieldOrAwait;
+        if ($node !== $lastYieldOrAwait) {
+            $this->error(
+                ($node instanceof Node\YieldExpression ? "Yield" : "Await") .
+                " expressions are not allowed in formal parameters",
+                $node->location->start
+            );
+        }
+        $params = array();
+        $last = count($list) - 1;
+        foreach ($list as $i => $item) {
+            if ($item instanceof Node\SpreadElement &&
+                ($i !== $last || $trailingComma)
+            ) {
+                $this->error(
+                    "Rest parameter must be last formal parameter",
+                    $item->location->start
+                );
+            }
+            $param = $this->expressionToPattern($item);
+            $this->getBoundIdentifiers($param, true);
+            $params[] = $param;
+        }
+        return $params;
     }
 
     /**
@@ -3695,7 +3785,23 @@ class Parser extends ParserAbstract
             return $expr;
         } elseif ($this->context->allowYield && $expr = $this->parseYieldExpression()) {
             return $expr;
-        } elseif ($expr = $this->parseConditionalExpression()) {
+        }
+
+        //Store the start of this expression, so that a parenthesized
+        //expression or an "async(...)" call that starts here can be converted
+        //to arrow function parameters
+        $prevStart = $this->assignmentStart;
+        $token = $this->scanner->getToken();
+        $this->assignmentStart = $token ? $token->location->start->getIndex() : null;
+        $expr = $this->parseConditionalExpression();
+        $this->assignmentStart = $prevStart;
+
+        if ($expr) {
+
+            //An arrow function can't be followed by an assignment operator
+            if ($expr instanceof Node\ArrowFunctionExpression) {
+                return $expr;
+            }
 
             if ($operator = $this->scanner->consumeOneOf($this->assignmentOperators)) {
 
@@ -3738,7 +3844,10 @@ class Parser extends ParserAbstract
     {
         if ($test = $this->parseLogicalBinaryExpression()) {
 
-            if ($this->scanner->consume("?")) {
+            //An arrow function can't be the test of a conditional expression
+            if (!($test instanceof Node\ArrowFunctionExpression) &&
+                $this->scanner->consume("?")
+            ) {
 
                 $consequent = $this->isolateContext(
                     array("allowIn" => true), "parseAssignmentExpression"
@@ -3792,6 +3901,11 @@ class Parser extends ParserAbstract
                 }
                 return null;
             }
+        }
+
+        //An arrow function can't be an operand
+        if ($exp instanceof Node\ArrowFunctionExpression) {
+            return $exp;
         }
 
         $list = array($exp);
@@ -3898,6 +4012,7 @@ class Parser extends ParserAbstract
                         );
                     }
                     $node = $this->createNode("AwaitExpression", $token);
+                    $this->lastYieldOrAwait = $node;
                 } else {
                     if ($op === "++" || $op === "--") {
                         if ($argument->getType() === "ChainExpression") {
@@ -3936,7 +4051,8 @@ class Parser extends ParserAbstract
     {
         if ($argument = $this->parseLeftHandSideExpression()) {
 
-            if ($this->scanner->noLineTerminators() &&
+            if (!($argument instanceof Node\ArrowFunctionExpression) &&
+                $this->scanner->noLineTerminators() &&
                 $token = $this->scanner->consumeOneOf($this->postfixOperators)
             ) {
 
@@ -4028,9 +4144,46 @@ class Parser extends ParserAbstract
             return null;
         }
 
+        //Arrow functions with parenthesized parameters are returned by
+        //parsePrimaryExpression and they can't be followed by anything else
+        if ($object instanceof Node\ArrowFunctionExpression) {
+            return $object;
+        }
+
         $valid = true;
         $optionalChain = false;
         $properties = array();
+
+        //"async(...)" at the start of an assignment expression can be the
+        //head of an async arrow function: the arguments are parsed only once
+        //and they are converted to parameters if "=>" follows (cover grammar)
+        $lastYieldOrAwait = $this->lastYieldOrAwait;
+        if ($this->features->asyncAwait &&
+            !$newTokensCount &&
+            $object instanceof Node\Identifier &&
+            $object->getRawName() === "async" &&
+            $this->assignmentStart === $object->location->start->getIndex() &&
+            $this->scanner->noLineTerminators() &&
+            ($args = $this->parseArguments($trailingComma)) !== null
+        ) {
+            if ($this->scanner->noLineTerminators() &&
+                $this->scanner->consume("=>")
+            ) {
+                return $this->parseArrowFunctionBody(
+                    $this->expressionsToArrowParameters(
+                        $args, $trailingComma, $lastYieldOrAwait
+                    ),
+                    $object,
+                    true
+                );
+            }
+            $properties[] = array(
+                "type"=> "args",
+                "info" => array($args, $this->scanner->getPosition()),
+                "optional" => false
+            );
+        }
+
         while (true) {
             $optional = false;
             if ($opToken = $this->scanner->consumeOneOf(array("?.", "."))) {
@@ -4256,13 +4409,16 @@ class Parser extends ParserAbstract
     /**
      * Parses an arguments list wrapped in round brackets
      *
+     * @param bool $trailingComma If passed, it will be set to true if the
+     *                            list ends with a comma
+     *
      * @return array|null
      */
-    protected function parseArguments()
+    protected function parseArguments(&$trailingComma = null)
     {
         if ($this->scanner->consume("(")) {
 
-            if (($args = $this->parseArgumentList()) !== null &&
+            if (($args = $this->parseArgumentList($trailingComma)) !== null &&
                 $this->scanner->consume(")")
             ) {
                 return $args;
@@ -4276,12 +4432,15 @@ class Parser extends ParserAbstract
     /**
      * Parses an arguments list
      *
+     * @param bool $trailingComma If passed, it will be set to true if the
+     *                            list ends with a comma
+     *
      * @return array|null
      */
-    protected function parseArgumentList()
+    protected function parseArgumentList(&$trailingComma = null)
     {
         $list = array();
-        $hasComma = false;
+        $hasComma = $trailingComma = false;
         while (true) {
             $spread = $this->scanner->consume("...");
             $exp = $this->isolateContext(
@@ -4297,6 +4456,7 @@ class Parser extends ParserAbstract
                     !$this->features->trailingCommaFunctionCallDeclaration)) {
                     $this->error();
                 }
+                $trailingComma = $hasComma;
                 break;
             }
 
@@ -4404,18 +4564,57 @@ class Parser extends ParserAbstract
             return $exp;
         } elseif ($token = $this->scanner->consume("(")) {
 
-            if (($exp = $this->isolateContext(
-                    array("allowIn" => true), "parseExpression"
-                )) &&
-                $this->scanner->consume(")")
-            ) {
-
-                $node = $this->createNode("ParenthesizedExpression", $token);
-                $node->setExpression($exp);
-                return $this->completeNode($node);
+            //The content is parsed only once, as a list that can contain also
+            //the syntax allowed only in arrow function parameters (rest
+            //element, trailing comma, empty list), then it's converted to
+            //arrow function parameters if "=>" follows (cover grammar)
+            $lastYieldOrAwait = $this->lastYieldOrAwait;
+            $list = $this->parseArgumentList($trailingComma);
+            $spread = null;
+            foreach ($list as $item) {
+                if ($item instanceof Node\SpreadElement) {
+                    $spread = $item;
+                    break;
+                }
+            }
+            $exp = null;
+            if ($list && !$trailingComma && !$spread) {
+                $exp = $list[0];
+                if (count($list) > 1) {
+                    $exp = $this->createNode("SequenceExpression", $list);
+                    $exp->setExpressions($list);
+                    $exp = $this->completeNode($exp);
+                }
             }
 
-            $this->error();
+            if (!($closeToken = $this->scanner->consume(")"))) {
+                $this->error();
+            }
+
+            //Only a parenthesized expression at the start of an assignment
+            //expression can be the parameters list of an arrow function
+            if ($this->assignmentStart === $token->location->start->getIndex() &&
+                $this->scanner->noLineTerminators() &&
+                $this->scanner->consume("=>")
+            ) {
+                return $this->parseArrowFunctionBody(
+                    $this->expressionsToArrowParameters(
+                        $list, $trailingComma, $lastYieldOrAwait
+                    ),
+                    $token,
+                    false
+                );
+            }
+
+            if ($spread) {
+                $this->error("Unexpected: ...", $spread->location->start);
+            } elseif (!$exp) {
+                $this->error("Unexpected: )", $closeToken->location->start);
+            }
+
+            $node = $this->createNode("ParenthesizedExpression", $token);
+            $node->setExpression($exp);
+            return $this->completeNode($node);
         }
         return null;
     }

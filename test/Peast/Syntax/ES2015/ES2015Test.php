@@ -320,4 +320,91 @@ class ES2015Test extends \Peast\test\TestParser
         }
         $this->assertSame($valid, $validResult);
     }
+
+    public function arrowFunctionParametersProvider()
+    {
+        return array(
+            array("(a, b) => a;", true),
+            array("() => {};", true),
+            array("(...a) => a;", true),
+            array("(a, ...[b, c]) => 1;", true),
+            array("({a = 1}, [b] = []) => 1;", true),
+            array("([a] = [1], {b: {c}} = {}) => 1;", true),
+            array("(a = (b), c = (d, e)) => 1;", true),
+            array("(a = (b) => 1) => 2;", true),
+            array("a ? (b) => c : (d) => e;", true),
+            array("x = () => {}\n(1);", true),
+            array("x = () => {}\n+1;", true),
+            array("((a)) = 1; (a) => 1;", true),
+            array("(eval) => 1;", true),
+            array("\"use strict\"; ([a = eval]) => 1;", true),
+            array("function* g(){ (a = function*(){ yield 1; }) => 1; }", true),
+            array("((a)) => 1;", false),
+            array("([(a)]) => 1;", false),
+            array("([(a)] = []) => 1;", false),
+            array("({a: (b)}) => 1;", false),
+            array("(a.b) => 1;", false),
+            array("([a.b] = []) => 1;", false),
+            array("(a()) => 1;", false),
+            array("(a += 1) => 1;", false),
+            array("(1) => 1;", false),
+            array("(...a,) => 1;", false),
+            array("(...a = 1) => 1;", false),
+            array("(a, ...b, c) => 1;", false),
+            array("({...a,}) => 1;", false),
+            array("([...a,]) => 1;", false),
+            array("(...a);", false),
+            array("();", false),
+            array("(a, ...b);", false),
+            array("\"use strict\"; (eval) => 1;", false),
+            array("\"use strict\"; ({a: [arguments]}) => 1;", false),
+            array("function* g(){ (a = yield) => 1; }", false),
+            array("function* g(){ (a = [yield]) => 1; }", false),
+            array("!(a) => 1;", false),
+            array("a + (b) => 1;", false),
+            array("new (a) => 1;", false),
+            array("() => {} + 1;", false),
+            array("() => {}();", false),
+            array("x = () => {}\n? 1 : 2;", false),
+            array("(a)\n=> 1;", false),
+            array("x\n=> 1;", false),
+        );
+    }
+
+    /**
+     * @dataProvider arrowFunctionParametersProvider
+     */
+    public function testArrowFunctionParameters($code, $valid)
+    {
+        $validResult = true;
+        try {
+            \Peast\Peast::{$this->parser}($code)->parse();
+        } catch (\Exception $ex) {
+            $validResult = false;
+        }
+        $this->assertSame($valid, $validResult);
+    }
+
+    public function nestedArrowFunctionCandidatesProvider()
+    {
+        //Each level was parsed twice, as arrow function parameters and as an
+        //expression, so 18 levels took several seconds
+        $n = 18;
+        return array(
+            array(str_repeat("(a=", $n) . "b" . str_repeat(")", $n)),
+            array(str_repeat("([a=", $n) . "b" . str_repeat("])", $n)),
+            array(str_repeat("(a=", $n) . "b" . str_repeat(")=>1", $n)),
+            array(str_repeat("({a=", $n) . "b" . str_repeat("})=>1", $n)),
+        );
+    }
+
+    /**
+     * @dataProvider nestedArrowFunctionCandidatesProvider
+     */
+    public function testNestedArrowFunctionCandidates($code)
+    {
+        $start = microtime(true);
+        \Peast\Peast::{$this->parser}($code)->parse();
+        $this->assertLessThan(1, microtime(true) - $start);
+    }
 }

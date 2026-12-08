@@ -43,4 +43,48 @@ class ES2017Test extends \Peast\test\Syntax\ES2016\ES2016Test
             )
         );
     }
+
+    public function arrowFunctionParametersProvider()
+    {
+        return array_merge(
+            parent::arrowFunctionParametersProvider(),
+            array(
+                array("(a,) => 1;", true),
+                array("async (a, b) => a;", true),
+                array("async () => {};", true),
+                array("async (...a) => a;", true),
+                array("async (a,) => 1;", true),
+                array("async(...a, b);", true),
+                array("async(a,);", true),
+                array("async => 1;", true),
+                array("async x => x;", true),
+                array("x = async () => {}\n(1);", true),
+                array("async function f(){ (a = async () => await b) => 1; }", true),
+                array("async (...a, b) => 1;", false),
+                array("async (...a,) => 1;", false),
+                array("async (a.b) => 1;", false),
+                array("async ((a)) => 1;", false),
+                array("async function f(){ async (a = await b) => 1; }", false),
+                array("async function f(){ (a = await b) => 1; }", false),
+                array("async(a)(b) => 1;", false),
+                array("new async(a) => 1;", false),
+                array("!async (a) => 1;", false),
+                array("async\n(a) => 1;", false),
+                array("async (a)\n=> 1;", false),
+                array("async x\n=> 1;", false),
+            )
+        );
+    }
+
+    public function nestedArrowFunctionCandidatesProvider()
+    {
+        $n = 18;
+        return array_merge(
+            parent::nestedArrowFunctionCandidatesProvider(),
+            array(
+                array(str_repeat("async(a=", $n) . "b" . str_repeat(")", $n)),
+                array(str_repeat("async(a=", $n) . "b" . str_repeat(")=>1", $n)),
+            )
+        );
+    }
 }
