@@ -41,7 +41,14 @@ trait Scanner
 
         $startPosition = $this->getPosition();
         $this->setScanPosition($startPosition);
-        $result = $this->consumeUntil(array("{", "<"), false, false);
+        //Characters ">" and "}" are not allowed in jsx text, they must be written
+        //as expressions (e.g. {">"}) or html entities, so they are stop characters
+        //too and an error is thrown if one of them is found
+        $result = $this->consumeUntil(array("{", "<", ">", "}"), false, false);
+        $char = $this->charAt();
+        if ($char === ">" || $char === "}") {
+            $this->error();
+        }
         if ($result) {
             $this->currentToken = new Token(Token::TYPE_JSX_TEXT, $result[0]);
             $this->currentToken->location->start = $startPosition;

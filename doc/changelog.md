@@ -26,6 +26,7 @@ Changelog
 * Fixed bug where `let` was allowed as a name in let, const and using declarations
 * Fixed bugs in explicit resource management: `for (using of x)` was rejected while `for (using of of x)` was accepted, and using declarations were allowed directly inside `case` and `default` clauses
 * Fixed bug where invalid class constructors were accepted (duplicate constructors, getters, setters, generators and async methods named `constructor`, fields named `constructor` and elements named `#constructor`) and where getters, setters and static methods named `constructor` had the `constructor` kind
+* Fixed bug where unescaped `>` and `}` characters were allowed in JSX text
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
