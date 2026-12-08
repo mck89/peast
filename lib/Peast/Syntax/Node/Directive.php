@@ -27,36 +27,32 @@ class Directive extends ExpressionStatement
     );
 
     /**
-     * Directive's value
-     *
-     * @var string
-     */
-    protected $directive;
-
-    /**
-     * Returns the directive's value
+     * Returns the directive's value: the raw source of the string literal
+     * without the surrounding quotes, as defined by the ESTree spec. If the
+     * wrapped expression is not a string literal, an empty string is returned
      *
      * @return string
      */
     public function getDirective()
     {
-        return $this->expression ? (string)$this->expression->getValue() : "";
+        if (!($this->expression instanceof StringLiteral)) {
+            return "";
+        }
+        return (string) substr($this->expression->getRaw(), 1, -1);
     }
 
     /**
      * Sets the directive's value
      *
-     * @param string $directive Directive flag
+     * @param string $directive Directive's raw value without quotes
      *
      * @return $this
-     *
-     * @codeCoverageIgnore
      */
     public function setDirective($directive)
     {
-        if ($this->expression)
-        {
-            $this->expression->setValue($directive);
+        if ($this->expression instanceof StringLiteral) {
+            $quote = $this->expression->getFormat() === StringLiteral::SINGLE_QUOTED ? "'" : '"';
+            $this->expression->setRaw($quote . $directive . $quote);
         }
         return $this;
     }

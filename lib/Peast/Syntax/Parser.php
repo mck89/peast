@@ -492,8 +492,9 @@ class Parser extends ParserAbstract
                 $node = $this->createNode("Directive", $exp);
                 $node->setExpression($exp);
                 $items[] = $this->completeNode($node);
-                if ($exp->getValue() === "use strict")
-                {
+                //Strict mode is enabled only by the exact raw directive,
+                //escape sequences and line continuations are not allowed
+                if ($node->getDirective() === "use strict") {
                     $this->scanner->setStrictMode(true);
                 }
             } else {

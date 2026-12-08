@@ -51,7 +51,7 @@
 	            "raw": "\"this is a \\\"test\\\"\\r\\n\\t\\\\\\\n\\uC15E\\u{1234}\\xC0\\765\\052\"",
 	            "format": "double"
 	        },
-	        "directive": "this is a \"test\"\r\n\t\\셞ሴÀ>5*"
+	        "directive": "this is a \\\"test\\\"\\r\\n\\t\\\\\\\n\\uC15E\\u{1234}\\xC0\\765\\052"
 	    }
 	],
 	"sourceType": "script"
