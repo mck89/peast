@@ -199,4 +199,25 @@ class Features
      * @var bool
      */
     public $explicitResourceManagement = false;
+
+    /**
+     * Regexp "s" (dotAll) flag
+     *
+     * @var bool
+     */
+    public $regexpDotAllFlag = false;
+
+    /**
+     * Regexp "d" (hasIndices) flag
+     *
+     * @var bool
+     */
+    public $regexpHasIndicesFlag = false;
+
+    /**
+     * Regexp "v" (unicodeSets) flag
+     *
+     * @var bool
+     */
+    public $regexpUnicodeSetsFlag = false;
 }

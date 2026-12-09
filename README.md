@@ -47,6 +47,7 @@ Known limitations
 -------------
 Peast is able to parse the full ECMAScript syntax, but not all the static semantics rules and early errors defined by the specification are checked.
 This means that some code that is syntactically correct but not valid according to the specification is accepted: for example, duplicate declarations in the same scope (such as `let a; let a;`) are not reported as errors.
+Regular expressions are not fully validated: only a basic syntax validation is performed on their body, while their flags are validated according to the ECMAScript version.
 
 Documentation
 -------------

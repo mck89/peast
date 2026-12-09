@@ -120,6 +120,9 @@ abstract class TestParser extends TestBase
         "skipEscapeSeqCheckInTaggedTemplates"=> array(
             array("ES2018", "files", "Templates", "TaggedWrongEscapeSequence.js")
         ),
+        "regexpDotAllFlag"=> array(
+            array("ES2018", "files", "RegexpFlags", "DotAllFlag.js")
+        ),
         "optionalCatchBinding"=> array(
             array("ES2019", "files", "TryStatement", "CatchNoParam.js")
         ),
@@ -164,8 +167,14 @@ abstract class TestParser extends TestBase
             array("ES2022", "files", "modules", "ExportDeclaration", "ArbitraryNamespaceName.js"),
             array("ES2022", "files", "modules", "ImportDeclaration", "ArbitraryNamespaceName.js")
         ),
+        "regexpHasIndicesFlag"=> array(
+            array("ES2022", "files", "RegexpFlags", "HasIndicesFlag.js")
+        ),
         "hashbangComments"=> array(
             array("ES2023", "files", "HashbangComments", "HashbangComments.js")
+        ),
+        "regexpUnicodeSetsFlag"=> array(
+            array("ES2024", "files", "RegexpFlags", "UnicodeSetsFlag.js")
         ),
         "importAttributes"=> array(
             array("ES2025", "files", "modules", "ImportAttributes", "ImportAttributes.js")

@@ -38,4 +38,11 @@ class Features extends \Peast\Syntax\ES2017\Features
      * @var bool
      */
     public $skipEscapeSeqCheckInTaggedTemplates = true;
+
+    /**
+     * Regexp "s" (dotAll) flag
+     *
+     * @var bool
+     */
+    public $regexpDotAllFlag = true;
 }

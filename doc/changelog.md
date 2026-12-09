@@ -28,6 +28,7 @@ Changelog
 * Fixed bug where invalid class constructors were accepted (duplicate constructors, getters, setters, generators and async methods named `constructor`, fields named `constructor` and elements named `#constructor`) and where getters, setters and static methods named `constructor` had the `constructor` kind
 * Fixed bug where unescaped `>` and `}` characters were allowed in JSX text
 * Fixed exponential parsing time with nested parenthesized expressions such as `(a=(a=(a=b)))`: arrow function parameters are now parsed using a cover grammar instead of backtracking
+* Implemented regexp flags validation
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

@@ -311,6 +311,13 @@ class Scanner
     protected $bnumbers = array("0", "1");
 
     /**
+     * Valid regexp flags
+     *
+     * @var array
+     */
+    protected $regexpFlags = array("g", "i", "m", "u", "y");
+
+    /**
      * Class constructor
      *
      * @param string   $source   Source code
@@ -389,6 +396,17 @@ class Scanner
         //Remove await as keyword if async/await is enabled
         if ($this->features->asyncAwait) {
             Utils::removeArrayValue($this->keywords, "await");
+        }
+
+        //Add regexp flags introduced after ES2015
+        if ($this->features->regexpDotAllFlag) {
+            $this->regexpFlags[] = "s";
+        }
+        if ($this->features->regexpHasIndicesFlag) {
+            $this->regexpFlags[] = "d";
+        }
+        if ($this->features->regexpUnicodeSetsFlag) {
+            $this->regexpFlags[] = "v";
         }
 
         $this->linesSplitter = "/" .
@@ -1074,15 +1092,29 @@ class Scanner
         }
 
         //Flags
+        $flags = array();
         while (($char = $this->charAt()) !== null) {
             $lower = strtolower($char);
             if ($lower >= "a" && $lower <= "z") {
+                //Only the flags supported by the current version are allowed
+                //and each flag can appear only once
+                if (!in_array($char, $this->regexpFlags, true) ||
+                    isset($flags[$char])
+                ) {
+                    $this->error("Invalid regular expression flags");
+                }
+                $flags[$char] = true;
                 $buffer .= $char;
                 $this->index++;
                 $this->column++;
             } else {
                 break;
             }
+        }
+
+        //The "u" and "v" flags cannot be used together
+        if (isset($flags["u"]) && isset($flags["v"])) {
+            $this->error("Invalid regular expression flags");
         }
 
         //If next token has already been parsed and it's a bracket exclude it

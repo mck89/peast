@@ -18,4 +18,10 @@ namespace Peast\Syntax\ES2024;
  */
 class Features extends \Peast\Syntax\ES2023\Features
 {
+    /**
+     * Regexp "v" (unicodeSets) flag
+     *
+     * @var bool
+     */
+    public $regexpUnicodeSetsFlag = true;
 }

@@ -59,4 +59,11 @@ class Features extends \Peast\Syntax\ES2021\Features
      * @var bool
      */
     public $arbitraryModuleNSNames = true;
+
+    /**
+     * Regexp "d" (hasIndices) flag
+     *
+     * @var bool
+     */
+    public $regexpHasIndicesFlag = true;
 }
