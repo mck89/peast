@@ -65,6 +65,27 @@ class RendererTest extends TestBase
         $this->assertEquals($source, $res);
     }
 
+    public function generatorsInObjectsProvider()
+    {
+        return array(
+            array("x={*a(){}};"),
+            array("x={async *a(){}};"),
+            array("x={async *[a](){}};"),
+            array("x={a:function*(){}};"),
+            array("x={a:async function*(){}};")
+        );
+    }
+
+    /**
+     * @dataProvider generatorsInObjectsProvider
+     */
+    public function testGeneratorsInObjects($source)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($source, $res);
+    }
+
     public function dontTrustComputedOnMemberExpressionsProvider()
     {
         return array(
