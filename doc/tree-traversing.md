@@ -48,6 +48,7 @@ $traverser->addFunction(function ($node) {
     }
 });
 ```
+Only nodes that are optional for their parent or that are elements of a list can be removed: removing a required node, for example the left side of a binary expression, throws a `TypeError` (a fatal error on PHP < 7), since the parent node would become invalid. In this case replace the node or remove its parent instead.
 
 If you want to control the traversing you can return `Traverser::DONT_TRAVERSE_CHILD_NODES` or `Traverser::STOP_TRAVERSING` constants:
 ```php

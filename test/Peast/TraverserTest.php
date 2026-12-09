@@ -161,4 +161,46 @@ class TraverserTest extends TestBase
             $types
         );
     }
+
+    public function testSettersCalledOnlyForChangedChildren()
+    {
+        // Children changed by the functions through the parent's setters must
+        // not be overwritten by the traverser when no child is replaced
+        $source = "a + b; [c, d];";
+        $replacement = new Node\Identifier;
+        $replacement->setName("x");
+        $tree = \Peast\Peast::latest($source)
+            ->parse()
+            ->traverse(function($node, $parent) use ($replacement) {
+                if ($node->getType() !== "Identifier") {
+                    return;
+                }
+                if ($node->getName() === "a") {
+                    $parent->setLeft($replacement);
+                } elseif ($node->getName() === "c") {
+                    $parent->setElements(array($replacement));
+                }
+            }, array("passParentNode" => true));
+        $body = $tree->getBody();
+        $this->assertSame($replacement, $body[0]->getExpression()->getLeft());
+        $this->assertSame(
+            array($replacement),
+            $body[1]->getExpression()->getElements()
+        );
+    }
+
+    public function testRemoveRequiredChild()
+    {
+        if (version_compare(phpversion(), "7", "<")) {
+            $this->markTestSkipped("TypeError is available from PHP 7");
+        }
+        $this->expectException("TypeError");
+        \Peast\Peast::latest("a + b")
+            ->parse()
+            ->traverse(function($node) {
+                if ($node->getType() === "Identifier" && $node->getName() === "a") {
+                    return Traverser::REMOVE_NODE;
+                }
+            });
+    }
 }

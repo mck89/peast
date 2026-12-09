@@ -88,6 +88,11 @@ class Traverser
      *   ignored since it does not make any sense in this case)
      * - other: nothing
      *
+     * Node setters are called only when a child node is replaced or removed.
+     * Removing a child node that is not optional (for example the left side
+     * of a binary expression) throws a TypeError (a fatal error on PHP < 7),
+     * since the parent node would become invalid.
+     *
      * @param callable $fn Function to add
      *
      * @return $this
@@ -189,20 +194,33 @@ class Traverser
                 continue;
             } elseif (is_array($child)) {
                 $newChildren = array();
+                $changed = false;
                 foreach ($child as $c) {
                     if (!$c || !$continue) {
                         $newChildren[] = $c;
                     } else {
-                        list($c, $continue) = $this->execFunctions($c, $node);
-                        if ($c) {
-                            $newChildren[] = $c;
+                        list($newC, $continue) = $this->execFunctions($c, $node);
+                        if ($newC) {
+                            $newChildren[] = $newC;
+                        }
+                        if ($newC !== $c) {
+                            $changed = true;
                         }
                     }
                 }
-                $node->$setter($newChildren);
+                // Call the setter only if a child has been replaced or
+                // removed, to avoid repeating validations on read-only
+                // traversals
+                if ($changed) {
+                    $node->$setter($newChildren);
+                }
             } else {
-                list($child, $continue) = $this->execFunctions($child, $node);
-                $node->$setter($child);
+                list($newChild, $continue) = $this->execFunctions($child, $node);
+                // Removing a required child makes the setter throw a TypeError
+                // (a fatal error on PHP < 7)
+                if ($newChild !== $child) {
+                    $node->$setter($newChild);
+                }
             }
 
             if (!$continue) {
