@@ -331,6 +331,9 @@ class Utils
      */
     static public function removeArrayValue(&$array, $val)
     {
-        array_splice($array, array_search($val, $array), 1);
+        $index = array_search($val, $array, true);
+        if ($index !== false) {
+            array_splice($array, $index, 1);
+        }
     }
 }
