@@ -270,6 +270,47 @@ class Scanner
     protected $lineTerminators;
 
     /**
+     * Maps of characters used for fast lookups with isset instead of
+     * in_array, built from the corresponding arrays only once and shared
+     * between instances of the same class. Keys are: "whitespaces",
+     * "lineTerminators", "inlineWhitespaces" (whitespaces that are not line
+     * terminators) and "numbers" (digits maps indexed by type)
+     *
+     * @var array
+     *
+     * @static
+     */
+    protected static $charMapsCache = array();
+
+    /**
+     * Whitespaces map
+     *
+     * @var array
+     */
+    protected $whitespacesMap;
+
+    /**
+     * Line terminators characters map
+     *
+     * @var array
+     */
+    protected $lineTerminatorsMap;
+
+    /**
+     * Map of whitespaces that are not line terminators
+     *
+     * @var array
+     */
+    protected $inlineWhitespacesMap;
+
+    /**
+     * Digits maps indexed by type ("", "x", "o", "b")
+     *
+     * @var array
+     */
+    protected $numbersMaps;
+
+    /**
      * Properties to copy when getting the scanner state
      *
      * @var array
@@ -362,6 +403,10 @@ class Scanner
             }
         }
 
+        //Build the maps used to check characters with isset, since in_array
+        //would be executed for every character of the source
+        $this->initCharMaps();
+
         //Remove exponentiation operator if the feature
         //is not enabled
         if (!$this->features->exponentiationOperator) {
@@ -413,6 +458,40 @@ class Scanner
                                implode("|", $this->lineTerminators) .
                                "/uS";
         $this->position = new Position(0, 0, 0);
+    }
+
+    /**
+     * Initializes the maps used for fast characters lookups. The maps are
+     * cached per class since they don't depend on features or options
+     *
+     * @return void
+     */
+    protected function initCharMaps()
+    {
+        $class = get_class($this);
+        if (!isset(self::$charMapsCache[$class])) {
+            $whitespaces = array_fill_keys($this->whitespaces, true);
+            $lineTerminators = array_fill_keys($this->lineTerminators, true);
+            $maps = array(
+                "whitespaces" => $whitespaces,
+                "lineTerminators" => $lineTerminators,
+                "inlineWhitespaces" => array_diff_key(
+                    $whitespaces, $lineTerminators
+                ),
+                "numbers" => array()
+            );
+            foreach (array("", "x", "o", "b") as $type) {
+                $maps["numbers"][$type] = array_fill_keys(
+                    $this->{$type . "numbers"}, true
+                );
+            }
+            self::$charMapsCache[$class] = $maps;
+        }
+        $maps = self::$charMapsCache[$class];
+        $this->whitespacesMap = $maps["whitespaces"];
+        $this->lineTerminatorsMap = $maps["lineTerminators"];
+        $this->inlineWhitespacesMap = $maps["inlineWhitespaces"];
+        $this->numbersMaps = $maps["numbers"];
     }
 
     /**
@@ -1027,7 +1106,7 @@ class Scanner
                 return $idx === 0 || $this->charAt($idx - 1) !== "*";
             }
             //Skip whitespaces but not line terminators since regexps can't be multiline
-            elseif (in_array($char, $this->whitespaces) && !in_array($char, $this->lineTerminators)) {
+            elseif (isset($this->inlineWhitespacesMap[$char])) {
                 $idx--;
             }
             //If "/=" is found, return true, this is the only operator that needs a special treatment
@@ -1164,7 +1243,7 @@ class Scanner
         $secStartIdx = $this->index;
         while (($char = $this->charAt()) !== null) {
             //Whitespace
-            if (in_array($char, $this->whitespaces)) {
+            if (isset($this->whitespacesMap[$char])) {
 
                 $content .= $char;
                 $this->index++;
@@ -1214,7 +1293,7 @@ class Scanner
                             $this->index++;
                             $isEnd = $inline ?
                                      //Inline comment
-                                     in_array($char, $this->lineTerminators) :
+                                     isset($this->lineTerminatorsMap[$char]) :
                                      //Multiline comment
                                      $char === "*" && $this->charAt() === "/";
                         }
@@ -1279,7 +1358,7 @@ class Scanner
                     } else {
                         $content .= $char;
                         $this->index++;
-                        $isEnd = in_array($char, $this->lineTerminators);
+                        $isEnd = isset($this->lineTerminatorsMap[$char]);
                     }
                     if ($isEnd) {
                         if ($this->comments) {
@@ -1316,7 +1395,7 @@ class Scanner
                     $allow = true;
                 } else {
                     for ($index = $this->index - 1; $index >= $secStartIdx; $index--) {
-                        if (in_array($this->charAt($index), $this->lineTerminators)) {
+                        if (isset($this->lineTerminatorsMap[$this->charAt($index)])) {
                             $allow = true;
                             break;
                         }
@@ -1344,7 +1423,7 @@ class Scanner
                         } else {
                             $content .= $char;
                             $this->index++;
-                            $isEnd = in_array($char, $this->lineTerminators);
+                            $isEnd = isset($this->lineTerminatorsMap[$char]);
                         }
 
                         if ($isEnd) {
@@ -1527,7 +1606,7 @@ class Scanner
 
             //Handle hexadecimal (0x), octal (0o) and binary (0b) forms
             if ($buffer === "0" && $lower !== null &&
-                isset($this->{$lower . "numbers"})
+                isset($this->numbersMaps[$lower])
             ) {
 
                 $this->index++;
@@ -1606,7 +1685,7 @@ class Scanner
         $separator = $allowSeparator &&
                      $this->features->numericLiteralSeparator ? "_" : "";
         while (
-            in_array($char, $this->{$type . "numbers"}) ||
+            ($char !== null && isset($this->numbersMaps[$type][$char])) ||
             ($count && $char === $separator)
         ) {
             if ($char === $separator && $buffer[$count - 1] === $separator) {
