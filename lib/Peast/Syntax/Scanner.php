@@ -54,9 +54,9 @@ class Scanner
     protected $length;
 
     /**
-     * Source characters
+     * Source code
      *
-     * @var array
+     * @var Source
      */
     protected $source;
 
@@ -370,25 +370,14 @@ class Scanner
     ) {
         $this->features = $features;
 
-        $encoding = isset($options["sourceEncoding"]) ?
-                    $options["sourceEncoding"] :
-                    null;
-
-        //Strip BOM characters from the source
-        $this->stripBOM($source, $encoding);
-
-        //Convert to UTF8 if needed
-        if ($encoding && !preg_match("/UTF-?8/i", $encoding)) {
-            $source = mb_convert_encoding($source, "UTF-8", $encoding);
-        }
-
-        //Instead of using mb_substr for each character, split the source
-        //into an array of UTF8 characters for performance reasons
-        $this->source = Utils::stringToUTF8Array(
+        //Decode the source and give access to its characters by index,
+        //instead of using mb_substr for each character
+        $this->source = new Source(
             $source,
+            isset($options["sourceEncoding"]) ? $options["sourceEncoding"] : null,
             !isset($options["strictEncoding"]) || $options["strictEncoding"]
         );
-        $this->length = count($this->source);
+        $this->length = $this->source->length;
 
         //Convert character codes to UTF8 characters in whitespaces and line
         //terminators
@@ -492,36 +481,6 @@ class Scanner
         $this->lineTerminatorsMap = $maps["lineTerminators"];
         $this->inlineWhitespacesMap = $maps["inlineWhitespaces"];
         $this->numbersMaps = $maps["numbers"];
-    }
-
-    /**
-     * Strips BOM characters from the source and detects source encoding if not
-     * given by the user
-     *
-     * @param string $source   Source
-     * @param string $encoding User specified encoding
-     */
-    public function stripBOM(&$source, &$encoding)
-    {
-        $boms = array(
-            "\xEF" => array(array("\xBB", "\xBF"), "UTF-8"),
-            "\xFE" => array(array("\xFF"), "UTF-16BE"),
-            "\xFF" => array(array("\xFE"), "UTF-16LE"),
-        );
-        if (!isset($source[0]) || !isset($boms[$source[0]])) {
-            return;
-        }
-        $bom = $boms[$source[0]];
-        $l = count($bom[0]);
-        for ($i = 0; $i < $l; $i++) {
-            if (!isset($source[$i + 1]) || $source[$i + 1] !== $bom[0][$i]) {
-                return;
-            }
-        }
-        $source = substr($source, $l + 1);
-        if (!$encoding) {
-            $encoding = $bom[1];
-        }
     }
 
     /**
@@ -740,7 +699,7 @@ class Scanner
         if ($index === null) {
             $index = $this->index;
         }
-        return $index < $this->length ? $this->source[$index] : null;
+        return $this->source->charAt($index);
     }
 
     /**

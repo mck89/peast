@@ -39,6 +39,34 @@ class ScannerTest extends TestBase
         }
     }
 
+    /**
+     * @dataProvider \Peast\test\Syntax\SourceTest::invalidUTF8Provider
+     */
+    public function testInvalidUTF8SequencesWithoutStrictEncoding($invalid)
+    {
+        if (!function_exists("mb_convert_encoding")) {
+            $this->markTestSkipped("mbstring is required");
+        }
+        //The replacement of invalid sequences depends on mbstring settings
+        //and version, so the expected string is computed in the same way
+        $string = "'" . mb_convert_encoding($invalid, "UTF-8", "UTF-8") . "'";
+        $options = array("strictEncoding" => false);
+        $tokens = \Peast\Peast::latest("var a = '$invalid'; b", $options)
+                    ->tokenize();
+        $this->assertCount(6, $tokens);
+        $this->assertEquals($string, $tokens[3]->value);
+        //Indices are counted in characters, so the tokens that follow the
+        //string must be shifted by the length of the replaced string
+        $stringEnd = 8 + mb_strlen($string, "UTF-8");
+        $this->assertEquals(8, $tokens[3]->location->start->getIndex());
+        $this->assertEquals($stringEnd, $tokens[3]->location->end->getIndex());
+        $this->assertEquals($stringEnd, $tokens[4]->location->start->getIndex());
+        $this->assertEquals(";", $tokens[4]->value);
+        $this->assertEquals($stringEnd + 2, $tokens[5]->location->start->getIndex());
+        $this->assertEquals("b", $tokens[5]->value);
+        $this->assertEquals($stringEnd + 2, $tokens[5]->location->start->getColumn());
+    }
+
     public function BOMProvider()
     {
         return array(
@@ -169,5 +197,54 @@ class ScannerTest extends TestBase
         $tokens = \Peast\Peast::latest($source)->tokenize();
         $this->assertCount(1, $tokens);
         $this->assertEquals($expected, $tokens[0]->value);
+    }
+
+    public function multibyteSourceProvider()
+    {
+        $e = chr(0xc3) . chr(0xa9); //U+00E9
+        $j = chr(0xe6) . chr(0x97) . chr(0xa5); //U+65E5
+        $s = chr(0xe2) . chr(0x98) . chr(0x83); //U+2603
+        $c = chr(0xc2) . chr(0x80); //U+0080, contains the byte 0x80
+        $p = chr(0xf0) . chr(0x9f) . chr(0x98) . chr(0x80); //U+1F600
+        return array(
+            //Few multibyte characters
+            array(
+                "var caf$e = '$j$c$p';\n/*$s*/ x / $e",
+                array(
+                    array("var", 0, 1, 0), array("caf$e", 4, 1, 4),
+                    array("=", 9, 1, 9), array("'$j$c$p'", 11, 1, 11),
+                    array(";", 16, 1, 16), array("x", 24, 2, 6),
+                    array("/", 26, 2, 8), array("$e", 28, 2, 10)
+                )
+            ),
+            //Mostly multibyte characters
+            array(
+                "$j$j$e='$s$s$s';\n$e",
+                array(
+                    array("$j$j$e", 0, 1, 0), array("=", 3, 1, 3),
+                    array("'$s$s$s'", 4, 1, 4), array(";", 9, 1, 9),
+                    array("$e", 11, 2, 0)
+                )
+            )
+        );
+    }
+
+    /**
+     * @dataProvider multibyteSourceProvider
+     */
+    public function testMultibyteSource($source, $expected)
+    {
+        $tokens = \Peast\Peast::latest($source)->tokenize();
+        $this->assertCount(count($expected), $tokens);
+        foreach ($tokens as $i => $token) {
+            $start = $token->location->start;
+            $this->assertEquals(
+                $expected[$i],
+                array(
+                    $token->value, $start->getIndex(),
+                    $start->getLine(), $start->getColumn()
+                )
+            );
+        }
     }
 }

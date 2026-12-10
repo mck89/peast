@@ -63,6 +63,7 @@
         </testsuite>
         <testsuite name="Scanner">
             <file>test/Peast/Syntax/ScannerTest.php</file>
+            <file>test/Peast/Syntax/SourceTest.php</file>
         </testsuite>
     </testsuites>
     <filter>

@@ -14,7 +14,7 @@ Changelog
 * Fixed multiple bugs that allowed invalid assignment and update targets
 * Introduced validations of new.target and super calls usage
 * Improved parser context handling by cloning it only when required and making sure the context restoration mechanism works also when an exception is thrown
-* Performance improvements
+* Performance improvements and memory usage reduction
 * Fixed bug where BigInt literals with leading zeros were accepted
 * Fixed bug where with statements were accepted in strict mode code
 * Fixed bug where async functions were accepted as body of labelled statements and as the single instruction of an if statement with no brackets
