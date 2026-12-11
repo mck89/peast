@@ -388,23 +388,72 @@ class ES2015Test extends \Peast\test\TestParser
     public function nestedArrowFunctionCandidatesProvider()
     {
         //Each level was parsed twice, as arrow function parameters and as an
-        //expression, so 18 levels took several seconds
+        //expression, so 18 levels took several seconds. Every level must
+        //produce exactly one node of each type of its construct
         $n = 18;
         return array(
-            array(str_repeat("(a=", $n) . "b" . str_repeat(")", $n)),
-            array(str_repeat("([a=", $n) . "b" . str_repeat("])", $n)),
-            array(str_repeat("(a=", $n) . "b" . str_repeat(")=>1", $n)),
-            array(str_repeat("({a=", $n) . "b" . str_repeat("})=>1", $n)),
+            array(
+                str_repeat("(a=", $n) . "b" . str_repeat(")", $n),
+                array(
+                    "AssignmentExpression" => $n,
+                    "ExpressionStatement" => 1,
+                    "Identifier" => $n + 1,
+                    "ParenthesizedExpression" => $n,
+                    "Program" => 1
+                )
+            ),
+            array(
+                str_repeat("([a=", $n) . "b" . str_repeat("])", $n),
+                array(
+                    "ArrayExpression" => $n,
+                    "AssignmentExpression" => $n,
+                    "ExpressionStatement" => 1,
+                    "Identifier" => $n + 1,
+                    "ParenthesizedExpression" => $n,
+                    "Program" => 1
+                )
+            ),
+            array(
+                str_repeat("(a=", $n) . "b" . str_repeat(")=>1", $n),
+                array(
+                    "ArrowFunctionExpression" => $n,
+                    "AssignmentPattern" => $n,
+                    "ExpressionStatement" => 1,
+                    "Identifier" => $n + 1,
+                    "Literal" => $n,
+                    "Program" => 1
+                )
+            ),
+            array(
+                str_repeat("({a=", $n) . "b" . str_repeat("})=>1", $n),
+                array(
+                    "ArrowFunctionExpression" => $n,
+                    "AssignmentPattern" => $n,
+                    "ExpressionStatement" => 1,
+                    //Shorthand properties have both the key and the pattern
+                    "Identifier" => $n * 2 + 1,
+                    "Literal" => $n,
+                    "ObjectPattern" => $n,
+                    "Program" => 1,
+                    "Property" => $n
+                )
+            ),
         );
     }
 
     /**
      * @dataProvider nestedArrowFunctionCandidatesProvider
      */
-    public function testNestedArrowFunctionCandidates($code)
+    public function testNestedArrowFunctionCandidates($code, $expected)
     {
-        $start = microtime(true);
-        \Peast\Peast::{$this->parser}($code)->parse();
-        $this->assertLessThan(1, microtime(true) - $start);
+        $counts = array();
+        \Peast\Peast::{$this->parser}($code)->parse()->traverse(
+            function ($node) use (&$counts) {
+                $type = $node->getType();
+                $counts[$type] = isset($counts[$type]) ? $counts[$type] + 1 : 1;
+            }
+        );
+        ksort($counts);
+        $this->assertSame($expected, $counts);
     }
 }

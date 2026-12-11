@@ -82,8 +82,28 @@ class ES2017Test extends \Peast\test\Syntax\ES2016\ES2016Test
         return array_merge(
             parent::nestedArrowFunctionCandidatesProvider(),
             array(
-                array(str_repeat("async(a=", $n) . "b" . str_repeat(")", $n)),
-                array(str_repeat("async(a=", $n) . "b" . str_repeat(")=>1", $n)),
+                array(
+                    str_repeat("async(a=", $n) . "b" . str_repeat(")", $n),
+                    array(
+                        "AssignmentExpression" => $n,
+                        "CallExpression" => $n,
+                        "ExpressionStatement" => 1,
+                        //async callee, assignment target and b
+                        "Identifier" => $n * 2 + 1,
+                        "Program" => 1
+                    )
+                ),
+                array(
+                    str_repeat("async(a=", $n) . "b" . str_repeat(")=>1", $n),
+                    array(
+                        "ArrowFunctionExpression" => $n,
+                        "AssignmentPattern" => $n,
+                        "ExpressionStatement" => 1,
+                        "Identifier" => $n + 1,
+                        "Literal" => $n,
+                        "Program" => 1
+                    )
+                ),
             )
         );
     }
