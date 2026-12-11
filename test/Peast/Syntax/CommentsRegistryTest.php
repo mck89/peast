@@ -827,4 +827,34 @@ class CommentsRegistryTest extends TestBase
             $this->assertEquals($token, $comments[$k]);
         }
     }
+
+    public function testManyInnerComments()
+    {
+        //Inner comments used to scan the whole nodes map for each group of
+        //comments, with a quadratic cost
+        $n = 1000;
+        $source = str_repeat("f(/*a*/);\nfor /*b*/ (;;) { g(h(/*c*/), /*d*/); }\n", $n);
+        $start = microtime(true);
+        $ast = \Peast\Peast::latest($source, array("comments" => true))->parse();
+        $this->assertLessThan(1, microtime(true) - $start);
+        $found = array();
+        $ast->traverse(function ($node) use (&$found) {
+            foreach ($node->getLeadingComments() as $comment) {
+                $key = $node->getType() . " " . $comment->getText();
+                $found[$key] = isset($found[$key]) ? $found[$key] + 1 : 1;
+            }
+            if ($node->getTrailingComments()) {
+                $found["trailing"] = true;
+            }
+        });
+        $this->assertEquals(
+            array(
+                "CallExpression a" => $n,
+                "ForStatement b" => $n,
+                "CallExpression c" => $n,
+                "CallExpression d" => $n
+            ),
+            $found
+        );
+    }
 }

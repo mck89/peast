@@ -186,21 +186,123 @@ class CommentsRegistry
             //Make sure nodes start indices map is sorted
             ksort($this->nodesStartMap);
 
+            //Find the candidate nodes for all the inner comments groups
+            $innerCandidates = $this->findInnerCandidates($this->registry);
+
             //Loop all comment groups in the registry
-            foreach ($this->registry as $group) {
-                $this->findNodeForCommentsGroup($group);
+            foreach ($this->registry as $key => $group) {
+                $this->findNodeForCommentsGroup(
+                    $group,
+                    isset($innerCandidates[$key]) ? $innerCandidates[$key] : null
+                );
             }
+        }
+    }
+
+    /**
+     * Checks if the given comments group is not immediately before or after
+     * a node, so it must be associated to a node that wraps it
+     *
+     * @param array    $group   Comments group
+     *
+     * @return bool
+     */
+    protected function isInnerGroup($group)
+    {
+        return !($group["next"] !== null && isset($this->nodesStartMap[$group["next"]])) &&
+               !($group["prev"] !== null && isset($this->nodesEndMap[$group["prev"]]));
+    }
+
+    /**
+     * Finds, for every inner comments group, the nodes that wrap it. The
+     * nodes start indices map must be sorted.
+     *
+     * @param array    $groups  Comments groups
+     *
+     * @return array Array of candidate nodes for each inner group, indexed
+     *               by the group key
+     */
+    protected function findInnerCandidates($groups)
+    {
+        //Calculate inner comments groups boundaries
+        $starts = $ends = array();
+        foreach ($groups as $key => $group) {
+            if ($this->isInnerGroup($group)) {
+                $comments = $group["comments"];
+                $starts[$key] = $comments[0]->location->start->getIndex();
+                $ends[$key] = $comments[count($comments) - 1]->location->end->getIndex();
+            }
+        }
+        if (!$starts) {
+            return array();
+        }
+
+        //Process groups in source order, so that nodes can be scanned once.
+        //Groups can share the start index only if the same comments are
+        //scanned again after a backtracking: their order doesn't matter,
+        //because the candidates of each group depend only on its boundaries
+        asort($starts, SORT_NUMERIC);
+
+        //The stack contains the nodes that start before the current group,
+        //in the same order as the start indices map. Nodes that end before
+        //the current group are removed from the top: they can't wrap it nor
+        //the next groups, so the candidates are the same that would be found
+        //scanning the whole map, but the stack only contains open nodes
+        $stack = array();
+        $candidates = array();
+        $indices = array_keys($this->nodesStartMap);
+        $count = count($indices);
+        $i = 0;
+        foreach ($starts as $key => $start) {
+            for (; $i < $count && $indices[$i] <= $start; $i++) {
+                foreach ($this->nodesStartMap[$indices[$i]] as $node) {
+                    $this->popClosedNodes($stack, $indices[$i]);
+                    $stack[] = $node;
+                }
+            }
+            $this->popClosedNodes($stack, $start);
+
+            //Collect the nodes that contain the whole group
+            $end = $ends[$key];
+            $nodes = array();
+            foreach ($stack as $node) {
+                if ($node->location->end->getIndex() >= $end) {
+                    $nodes[] = $node;
+                }
+            }
+            $candidates[$key] = $nodes;
+        }
+        return $candidates;
+    }
+
+    /**
+     * Removes from the top of the stack the nodes that end before the given
+     * index
+     *
+     * @param array    $stack   Nodes stack
+     * @param int      $index   Index
+     *
+     * @return void
+     */
+    protected function popClosedNodes(&$stack, $index)
+    {
+        while ($stack &&
+            $stack[count($stack) - 1]->location->end->getIndex() < $index
+        ) {
+            array_pop($stack);
         }
     }
 
     /**
      * Finds the node to attach the given comments group
      *
-     * @param array    $group   Comments group
+     * @param array      $group             Comments group
+     * @param array|null $innerCandidates   Nodes that wrap the group, if it
+     *                                      has already been calculated
      *
      * @return void
      */
-    public function findNodeForCommentsGroup($group)
+    public function findNodeForCommentsGroup($group, $innerCandidates = null)
     {
         $next = $group["next"];
         $prev = $group["prev"];
@@ -228,25 +330,11 @@ class CommentsRegistry
         //This associates inner comments:
         //For example: for /*comment*/ (;;){}
         else {
-            //Calculate comments group boundaries
-            $start = $comments[0]->location->start->getIndex();
-            $end = $comments[count($comments) -1]->location->end->getIndex();
-            $nodes = array();
-
-            //Loop all the entries in the start index map
-            foreach ($this->nodesStartMap as $idx => $ns) {
-                //If the index is higher than the start index of the comments
-                //group, stop
-                if ($idx > $start) {
-                    break;
-                }
-                foreach ($ns as $node) {
-                    //Check if the comments group is inside node indices range
-                    if ($node->location->end->getIndex() >= $end) {
-                        $nodes[] = $node;
-                    }
-                }
+            if ($innerCandidates === null) {
+                $innerCandidates = $this->findInnerCandidates(array($group));
+                $innerCandidates = $innerCandidates[0];
             }
+            $nodes = $innerCandidates;
 
             //If comments can't be associated with any node, associate it as
             //leading comments of the program, this happens when the source is
