@@ -311,6 +311,29 @@ class Scanner
     protected $numbersMaps;
 
     /**
+     * Single byte whitespaces, used to skip sequences of whitespaces at once
+     *
+     * @var string
+     */
+    protected $asciiWhitespaces;
+
+    /**
+     * Line terminators characters (without sequences), used to find the end
+     * of inline comments
+     *
+     * @var array
+     */
+    protected $lineTerminatorsCharsList;
+
+    /**
+     * Single byte characters that can be part of an identifier, used to
+     * consume sequences of identifier characters at once
+     *
+     * @var string
+     */
+    protected $asciiIdentifierPartChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$";
+
+    /**
      * Properties to copy when getting the scanner state
      *
      * @var array
@@ -467,8 +490,20 @@ class Scanner
                 "inlineWhitespaces" => array_diff_key(
                     $whitespaces, $lineTerminators
                 ),
-                "numbers" => array()
+                "numbers" => array(),
+                "asciiWhitespaces" => "",
+                "lineTerminatorsChars" => array_values(
+                    array_diff(
+                        $this->lineTerminators,
+                        self::$lineTerminatorsSequences
+                    )
+                )
             );
+            foreach ($whitespaces as $char => $v) {
+                if (strlen($char) === 1) {
+                    $maps["asciiWhitespaces"] .= $char;
+                }
+            }
             foreach (array("", "x", "o", "b") as $type) {
                 $maps["numbers"][$type] = array_fill_keys(
                     $this->{$type . "numbers"}, true
@@ -481,6 +516,8 @@ class Scanner
         $this->lineTerminatorsMap = $maps["lineTerminators"];
         $this->inlineWhitespacesMap = $maps["inlineWhitespaces"];
         $this->numbersMaps = $maps["numbers"];
+        $this->asciiWhitespaces = $maps["asciiWhitespaces"];
+        $this->lineTerminatorsCharsList = $maps["lineTerminatorsChars"];
     }
 
     /**
@@ -714,7 +751,7 @@ class Scanner
     protected function error($message = null)
     {
         if (!$message) {
-            $message = "Unexpected " . $this->charAt();
+            $message = "Unexpected " . $this->source->charAt($this->index);
         }
         throw new Exception($message, $this->getPosition(true));
     }
@@ -1059,10 +1096,10 @@ class Scanner
         $idx = $position->getIndex() - 1;
         while ($idx >= 0) {
             //Get the char at the index to check
-            $char = $this->charAt($idx);
+            $char = $this->source->charAt($idx);
             //If the char is actually a slash check that it's not a multiline comment closing slash
             if ($char === "/") {
-                return $idx === 0 || $this->charAt($idx - 1) !== "*";
+                return $idx === 0 || $this->source->charAt($idx - 1) !== "*";
             }
             //Skip whitespaces but not line terminators since regexps can't be multiline
             elseif (isset($this->inlineWhitespacesMap[$char])) {
@@ -1070,7 +1107,7 @@ class Scanner
             }
             //If "/=" is found, return true, this is the only operator that needs a special treatment
             //since it can be also the start of a regex
-            elseif ($char === "=" && $this->charAt($idx - 1) === "/") {
+            elseif ($char === "=" && $this->source->charAt($idx - 1) === "/") {
                 return true;
             }
             //Different character, return
@@ -1131,7 +1168,7 @@ class Scanner
 
         //Flags
         $flags = array();
-        while (($char = $this->charAt()) !== null) {
+        while (($char = $this->source->charAt($this->index)) !== null) {
             $lower = strtolower($char);
             if ($lower >= "a" && $lower <= "z") {
                 //Only the flags supported by the current version are allowed
@@ -1197,20 +1234,24 @@ class Scanner
      */
     protected function skipWhitespacesAndComments()
     {
-        $comments = [];
-        $content = "";
-        $secStartIdx = $this->index;
-        while (($char = $this->charAt()) !== null) {
+        $comments = array();
+        //Instead of collecting the skipped text, only the index where it
+        //starts is stored, and the column and the line are updated from that
+        //portion of the source when needed
+        $contentStart = $secStartIdx = $this->index;
+        while (($char = $this->source->charAt($this->index)) !== null) {
             //Whitespace
             if (isset($this->whitespacesMap[$char])) {
-
-                $content .= $char;
+                //Skip all the following single byte whitespaces at once.
+                //Multibyte whitespaces stop the sequence and they are
+                //consumed one at time by the next iterations
                 $this->index++;
-
+                $this->index += $this->source->spanOf(
+                    $this->asciiWhitespaces, $this->index
+                );
+                continue;
             } elseif ($char === "/" || $char === "#") {
-
-                $nextChar = $this->charAt($this->index + 1);
-
+                $nextChar = $this->source->charAt($this->index + 1);
                 if ($char === "#") {
                     //Hashbang comment. This will be parsed only if hashbang comments are enabled
                     //and if it appears at the beginning of the code
@@ -1218,135 +1259,23 @@ class Scanner
                 } else {
                     $valid = $nextChar === "/" || $nextChar === "*";
                 }
-
-                //Comment
-                if ($valid) {
-
-                    //If comments must be handled, empty the current content too
-                    //and get the comment start position
-                    if ($this->comments) {
-                        if ($content !== "") {
-                            $this->adjustColumnAndLine($content);
-                            $content = "";
-                        }
-                        $start = $this->getPosition(true);
-                    }
-
-                    $inline = $nextChar !== "*";
-                    $this->index += 2;
-                    $content .= $char . $nextChar;
-
-                    while (true) {
-                        $char = $this->charAt();
-
-                        if ($char === null) {
-                            if (!$inline) {
-                                //If the end of the source has been reached and
-                                //a multiline comment is still open, it's an
-                                //error
-                                $this->error("Unterminated comment");
-                            }
-                            $isEnd = true;
-                        } else {
-                            $content .= $char;
-                            $this->index++;
-                            $isEnd = $inline ?
-                                     //Inline comment
-                                     isset($this->lineTerminatorsMap[$char]) :
-                                     //Multiline comment
-                                     $char === "*" && $this->charAt() === "/";
-                        }
-
-                        if ($isEnd) {
-                            if (!$inline) {
-                                $content .= "/";
-                                $this->index++;
-                            }
-                            if ($this->comments) {
-                                //For inline comments the closing line
-                                //terminator must be excluded from comment text
-                                if ($inline && $char !== null) {
-                                    $this->index--;
-                                    $content = substr($content, 0, -strlen($char));
-                                }
-                                $this->adjustColumnAndLine($content);
-                                $token = new Token(Token::TYPE_COMMENT, $content);
-                                $token->location->start = $start;
-                                $token->location->end = $this->getPosition(true);
-                                $comments[] = $token;
-                                //For inline comments the new content contains
-                                //the closing line terminator since the char has
-                                //already been processed
-                                $content = "";
-                                if ($inline && $char !== null) {
-                                    $content = $char;
-                                    $this->index++;
-                                }
-                            }
-                            break;
-                        }
-                    }
-
-                } else {
+                if (!$valid) {
                     break;
                 }
-
+                $openerLength = 2;
+                $inline = $nextChar !== "*";
             } elseif (!$this->isModule && $char === "<" &&
-                $this->charAt($this->index + 1) === "!" &&
-                $this->charAt($this->index + 2) === "-" &&
-                $this->charAt($this->index + 3) === "-"
+                $this->source->charAt($this->index + 1) === "!" &&
+                $this->source->charAt($this->index + 2) === "-" &&
+                $this->source->charAt($this->index + 3) === "-"
             ) {
-
-                //If comments must be handled, empty the current content too
-                //and get the comment start position
-                if ($this->comments) {
-                    if ($content !== "") {
-                        $this->adjustColumnAndLine($content);
-                        $content = "";
-                    }
-                    $start = $this->getPosition(true);
-                }
-
                 //Open html comment
-                $this->index += 4;
-                $content .= "<!--";
-                while (true) {
-                    $char = $this->charAt();
-                    if ($char === null) {
-                        $isEnd = true;
-                    } else {
-                        $content .= $char;
-                        $this->index++;
-                        $isEnd = isset($this->lineTerminatorsMap[$char]);
-                    }
-                    if ($isEnd) {
-                        if ($this->comments) {
-                            //Remove the closing line terminator from the
-                            //comment text
-                            if ($char !== null) {
-                                $this->index--;
-                                $content = substr($content, 0, -strlen($char));
-                            }
-                            $this->adjustColumnAndLine($content);
-                            $token = new Token(Token::TYPE_COMMENT, $content);
-                            $token->location->start = $start;
-                            $token->location->end = $this->getPosition(true);
-                            $comments[] = $token;
-                            $content = "";
-                            if ($char !== null) {
-                                $content = $char;
-                                $this->index++;
-                            }
-                        }
-                        break;
-                    }
-                }
-
+                $openerLength = 4;
+                $inline = true;
             } elseif (!$this->isModule && $char === "-" &&
-                $this->charAt($this->index + 1) === "-" &&
-                $this->charAt($this->index + 2) === ">"
+                $this->source->charAt($this->index + 1) === "-" &&
+                $this->source->charAt($this->index + 2) === ">"
             ) {
-
                 //Close html comment
                 //Check if it is on it's own line
                 $allow = false;
@@ -1354,71 +1283,63 @@ class Scanner
                     $allow = true;
                 } else {
                     for ($index = $this->index - 1; $index >= $secStartIdx; $index--) {
-                        if (isset($this->lineTerminatorsMap[$this->charAt($index)])) {
+                        if (isset($this->lineTerminatorsMap[$this->source->charAt($index)])) {
                             $allow = true;
                             break;
                         }
                     }
                 }
-                if ($allow) {
-
-                    //If comments must be handled, empty the current content too
-                    //and get the comment start position
-                    if ($this->comments) {
-                        if ($content !== "") {
-                            $this->adjustColumnAndLine($content);
-                            $content = "";
-                        }
-                        $start = $this->getPosition(true);
-                    }
-
-                    $this->index += 3;
-                    $content .= "-->";
-                    while (true) {
-                        $char = $this->charAt();
-
-                        if ($char === null) {
-                            $isEnd = true;
-                        } else {
-                            $content .= $char;
-                            $this->index++;
-                            $isEnd = isset($this->lineTerminatorsMap[$char]);
-                        }
-
-                        if ($isEnd) {
-                            if ($this->comments) {
-                                //Remove the closing line terminator from the
-                                //comment text
-                                if ($char !== null) {
-                                    $this->index--;
-                                    $content = substr($content, 0, -strlen($char));
-                                }
-                                $this->adjustColumnAndLine($content);
-                                $token = new Token(Token::TYPE_COMMENT, $content);
-                                $token->location->start = $start;
-                                $token->location->end = $this->getPosition(true);
-                                $comments[] = $token;
-                                $content = "";
-                                if ($char !== null) {
-                                    $content = $char;
-                                    $this->index++;
-                                }
-                            }
-                            break;
-                        }
-                    }
-                } else {
+                if (!$allow) {
                     break;
                 }
-
+                $openerLength = 3;
+                $inline = true;
             } else {
                 break;
             }
+
+            //If comments must be handled, update the column and the line with
+            //the text that precedes the comment and get the comment start
+            //position
+            if ($this->comments) {
+                $this->adjustColumnAndLineFrom($contentStart);
+                $contentStart = $this->index;
+                $start = $this->getPosition(true);
+            }
+
+            $this->index += $openerLength;
+            if ($inline) {
+                //Inline comments end before the line terminator, that will be
+                //skipped as a whitespace
+                $end = $this->source->indexOfAny(
+                    $this->lineTerminatorsCharsList, $this->index
+                );
+                $this->index = $end === null ? $this->length : $end;
+            } else {
+                $end = $this->source->indexOf("*/", $this->index);
+                if ($end === null) {
+                    //If the end of the source has been reached and a
+                    //multiline comment is still open, it's an error
+                    $this->index = $this->length;
+                    $this->error("Unterminated comment");
+                }
+                $this->index = $end + 2;
+            }
+
+            if ($this->comments) {
+                $content = $this->source->substr(
+                    $contentStart, $this->index - $contentStart
+                );
+                $this->adjustColumnAndLine($content);
+                $token = new Token(Token::TYPE_COMMENT, $content);
+                $token->location->start = $start;
+                $token->location->end = $this->getPosition(true);
+                $comments[] = $token;
+                $contentStart = $this->index;
+            }
         }
 
-        if ($content !== "") {
-            $this->adjustColumnAndLine($content);
-        }
+        $this->adjustColumnAndLineFrom($contentStart);
 
         return $comments;
     }
@@ -1432,7 +1353,7 @@ class Scanner
      */
     protected function scanString($handleEscape = true)
     {
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
         if ($char === "'" || $char === '"') {
             $this->index++;
             $this->column++;
@@ -1456,7 +1377,7 @@ class Scanner
      */
     protected function scanTemplate()
     {
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
 
         //Get the current number of open curly brackets
         $openCurly = isset($this->openBrackets["{"]) ?
@@ -1485,7 +1406,7 @@ class Scanner
                     $this->error("Unterminated template");
                 }
                 $buffer .= $tempBuffer[0];
-                if ($tempBuffer[1] !== "$" || $this->charAt() === "{") {
+                if ($tempBuffer[1] !== "$" || $this->source->charAt($this->index) === "{") {
                     //If "${" is found it's a new template expression, register
                     //the current number of open curly brackets in the open
                     //templates stack
@@ -1513,7 +1434,7 @@ class Scanner
     {
         $token = $this->scanNumberToken();
         if ($token) {
-            $next = $this->charAt();
+            $next = $this->source->charAt($this->index);
             if ($next !== null && (
                 ($next >= "0" && $next <= "9") ||
                 $next === "\\" ||
@@ -1533,7 +1454,7 @@ class Scanner
     protected function scanNumberToken()
     {
         //Numbers can start with a decimal number or with a dot (.5)
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
         if (!(($char >= "0" && $char <= "9") || $char === ".")) {
             return null;
         }
@@ -1546,7 +1467,7 @@ class Scanner
 
             //Consume all decimal numbers
             $buffer = $this->consumeNumbers();
-            $char = $this->charAt();
+            $char = $this->source->charAt($this->index);
 
             if ($this->features->bigInt && $char === "n") {
                 //Decimal BigInt literals cannot have leading zeros, so legacy
@@ -1581,7 +1502,7 @@ class Scanner
                     $this->error();
                 }
 
-                if ($this->features->bigInt && $this->charAt() === "n") {
+                if ($this->features->bigInt && $this->source->charAt($this->index) === "n") {
                     $this->index++;
                     $this->column++;
                     return new Token(Token::TYPE_BIGINT_LITERAL, $buffer . "n");
@@ -1598,7 +1519,7 @@ class Scanner
         }
 
         //Parse the decimal part
-        if ($allowedDecimals && $this->charAt() === ".") {
+        if ($allowedDecimals && $this->source->charAt($this->index) === ".") {
 
             //Consume the dot
             $this->index++;
@@ -1639,7 +1560,7 @@ class Scanner
     protected function consumeNumbers($type = "", $max = null, $allowSeparator = true)
     {
         $buffer = "";
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
         $count = 0;
         $separator = $allowSeparator &&
                      $this->features->numericLiteralSeparator ? "_" : "";
@@ -1659,7 +1580,7 @@ class Scanner
             if ($count === $max) {
                 break;
             }
-            $char = $this->charAt();
+            $char = $this->source->charAt($this->index);
         }
         if ($count && substr($buffer, -1) === "_") {
             $this->error(
@@ -1677,12 +1598,12 @@ class Scanner
     protected function consumeExponentPart()
     {
         $buffer = "";
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
         if ($char !== null && strtolower($char) === "e") {
             $this->index++;
             $this->column++;
             $buffer .= $char;
-            $char = $this->charAt();
+            $char = $this->source->charAt($this->index);
             if ($char === "+" || $char === "-") {
                 $this->index++;
                 $this->column++;
@@ -1705,7 +1626,7 @@ class Scanner
     protected function scanPunctuator()
     {
         $token = null;
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
 
         //Check if the next char is a bracket
         if (isset($this->brackets[$char])) {
@@ -1738,7 +1659,7 @@ class Scanner
             //Optional chaining punctuator cannot appear before a number, in this
             //case only the question mark must be consumed
             if ($match[1] === "?." &&
-                ($nextChar = $this->charAt($this->index + $match[0])) !== null &&
+                ($nextChar = $this->source->charAt($this->index + $match[0])) !== null &&
                 $nextChar >= "0" && $nextChar <= "9"
             ) {
                 $match = array(1, "?");
@@ -1758,7 +1679,7 @@ class Scanner
     protected function scanKeywordOrIdentifier()
     {
         //Check private identifier start character
-        if ($private = $this->features->privateMethodsAndFields && $this->charAt() === "#") {
+        if ($private = $this->features->privateMethodsAndFields && $this->source->charAt($this->index) === "#") {
             $this->index++;
             $this->column++;
         }
@@ -1768,14 +1689,22 @@ class Scanner
         //parts
         $buffer = "";
         $start = true;
-        while (($char = $this->charAt()) !== null) {
+        while (($char = $this->source->charAt($this->index)) !== null) {
             if (
                 ($char >= "a" && $char <= "z") ||
                 ($char >= "A" && $char <= "Z") ||
                 $char === "_" || $char === "$" ||
-                (!$start && $char >= "0" && $char <= "9") ||
-                $this->isIdentifierChar($char, $start)
+                (!$start && $char >= "0" && $char <= "9")
             ) {
+                //Consume all the following single byte identifier characters
+                //at once
+                $len = 1 + $this->source->spanOf(
+                    $this->asciiIdentifierPartChars, $this->index + 1
+                );
+                $buffer .= $this->source->substr($this->index, $len);
+                $this->index += $len;
+                $this->column += $len;
+            } elseif ($this->isIdentifierChar($char, $start)) {
                 $buffer .= $char;
                 $this->index++;
                 $this->column++;
@@ -1843,8 +1772,8 @@ class Scanner
      */
     protected function consumeUnicodeEscapeSequence()
     {
-        if ($this->charAt() !== "\\" ||
-            $this->charAt($this->index + 1) !== "u"
+        if ($this->source->charAt($this->index) !== "\\" ||
+            $this->source->charAt($this->index + 1) !== "u"
         ) {
             return null;
         }
@@ -1854,7 +1783,7 @@ class Scanner
         $this->index += 2;
         $this->column += 2;
         $brackets = false;
-        if ($this->charAt() === "{") {
+        if ($this->source->charAt($this->index) === "{") {
             //\u{FFF}
             $brackets = true;
             $this->index++;
@@ -1864,7 +1793,7 @@ class Scanner
             //The code point must be closed by a bracket and it can't be
             //greater than 0x10FFFF
             if ($code !== null &&
-                ($this->charAt() !== "}" || hexdec($code) > 0x10FFFF)
+                ($this->source->charAt($this->index) !== "}" || hexdec($code) > 0x10FFFF)
             ) {
                 $code = null;
             } else {
@@ -1921,6 +1850,17 @@ class Scanner
      */
     protected function adjustColumnAndLine($buffer)
     {
+        //A single space is the most common whitespace between tokens
+        if ($buffer === " ") {
+            $this->column++;
+            return;
+        }
+        //Fast path for strings without line terminators: "\xE2" is the first
+        //byte of the line and paragraph separators
+        if (strpbrk($buffer, "\n\r\xE2") === false) {
+            $this->column += mb_strlen($buffer, "UTF-8");
+            return;
+        }
         $lines = preg_split($this->linesSplitter, $buffer);
         $linesCount = count($lines) - 1;
         $this->line += $linesCount;
@@ -1929,6 +1869,23 @@ class Scanner
             $this->column = $columns;
         } else {
             $this->column += $columns;
+        }
+    }
+
+    /**
+     * Increases columns and lines count according to the portion of the source
+     * between the given index and the current one
+     *
+     * @param int $start Start index
+     *
+     * @return void
+     */
+    protected function adjustColumnAndLineFrom($start)
+    {
+        if ($this->index > $start) {
+            $this->adjustColumnAndLine(
+                $this->source->substr($start, $this->index - $start)
+            );
         }
     }
 
@@ -1945,38 +1902,53 @@ class Scanner
         $stops, $handleEscape = true, $collectStop = true
     ) {
         $isLSM = $stops instanceof LSM;
-        $buffer = "";
-        $escaped = false;
-        while (($char = $this->charAt()) !== null) {
+        //Search the stop characters (the first ones of the sequences for LSM)
+        //and the escape character in the source, instead of reading every
+        //character
+        $chars = $isLSM ? $stops->getFirstChars() : $stops;
+        if ($handleEscape) {
+            $chars[] = "\\";
+        }
+        $start = $this->index;
+        while (
+            ($index = $this->source->indexOfAny($chars, $this->index)) !== null
+        ) {
+            $this->index = $index;
+            $char = $this->source->charAt($index);
+            if ($handleEscape && $char === "\\") {
+                //The escaped character can't be a stop, but if it's the start
+                //of a stop sequence (for example "\r\n") the whole sequence
+                //is skipped
+                $this->index++;
+                $char = $this->source->charAt($this->index);
+                if ($char === null) {
+                    break;
+                }
+                $m = $isLSM ? $stops->match($this, $this->index, $char) : null;
+                $this->index += $m ? $m[0] : 1;
+                continue;
+            }
             $incrIndex = 1;
-            $isStop = false;
             if ($isLSM) {
                 $m = $stops->match($this, $this->index, $char);
-                if ($m) {
-                    $isStop = true;
-                    $incrIndex = $m[0];
-                    $char = $m[1];
+                if (!$m) {
+                    $this->index++;
+                    continue;
                 }
-            } else {
-                $isStop = in_array($char, $stops);
+                list($incrIndex, $char) = $m;
             }
-            $validStop = $isStop && !$escaped;
-            if (!$validStop || $collectStop) {
+            if ($collectStop) {
                 $this->index += $incrIndex;
-                $buffer .= $char;
+            } elseif ($this->index === $start) {
+                return null;
             }
-            if ($validStop) {
-                if (!$collectStop && $buffer === "") {
-                    return null;
-                }
-                $this->adjustColumnAndLine($buffer);
-                return array($buffer, $char);
-            } elseif (!$escaped && $char === "\\" && $handleEscape) {
-                $escaped = true;
-            } else {
-                $escaped = false;
-            }
+            $buffer = $this->source->substr($start, $this->index - $start);
+            $this->adjustColumnAndLine($buffer);
+            return array($buffer, $char);
         }
+        //Like when consuming one character at time, the index is moved to the
+        //end of the source if no stop is found
+        $this->index = $this->length;
         return null;
     }
 }

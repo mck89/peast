@@ -45,7 +45,7 @@ trait Scanner
         //as expressions (e.g. {">"}) or html entities, so they are stop characters
         //too and an error is thrown if one of them is found
         $result = $this->consumeUntil(array("{", "<", ">", "}"), false, false);
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
         if ($char === ">" || $char === "}") {
             $this->error();
         }
@@ -93,7 +93,7 @@ trait Scanner
     {
         //The ">" character in jsx mode must be emitted in its own token
         //without matching longer sequences like ">>"
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
         if ($char === ">") {
             $this->index++;
             $this->column++;
@@ -110,14 +110,14 @@ trait Scanner
     public function scanJSXIdentifier()
     {
         $buffer = "";
-        $char = $this->charAt();
+        $char = $this->source->charAt($this->index);
         if ($char !== null && $this->isIdentifierChar($char)) {
 
             do {
                 $buffer .= $char;
                 $this->index++;
                 $this->column++;
-                $char = $this->charAt();
+                $char = $this->source->charAt($this->index);
             } while (
                 $char !== null &&
                 ($this->isIdentifierChar($char, false) || $char === "-")

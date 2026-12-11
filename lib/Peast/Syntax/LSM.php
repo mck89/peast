@@ -110,6 +110,18 @@ class LSM
     }
 
     /**
+     * Returns the characters that start the sequences
+     *
+     * @return array
+     */
+    public function getFirstChars()
+    {
+        //Array keys that are numeric strings are converted to integers, so
+        //they must be converted back to strings
+        return array_map("strval", array_keys($this->map));
+    }
+
+    /**
      * Executes the match. It returns an array where the first element is the
      * number of consumed characters and the second element is the match. If
      * no match is found it returns null.

@@ -247,4 +247,75 @@ class ScannerTest extends TestBase
             );
         }
     }
+
+    public function sequencesProvider()
+    {
+        $e = chr(0xc3) . chr(0xa9); //U+00E9
+        $j = chr(0xe6) . chr(0x97) . chr(0xa5); //U+65E5
+        $ls = chr(0xe2) . chr(0x80) . chr(0xa8); //U+2028
+        return array(
+            //Inline comment closed by a multibyte line terminator
+            array(
+                "a // c$j{$ls}b",
+                array(
+                    array("a", 0, 1, 0), array("// c$j", 2, 1, 2),
+                    array("b", 8, 2, 0)
+                )
+            ),
+            //String with an escaped line terminator sequence
+            array(
+                "x = 'a\\\r\nb$e';\r\ny",
+                array(
+                    array("x", 0, 1, 0), array("=", 2, 1, 2),
+                    array("'a\\\r\nb$e'", 4, 1, 4), array(";", 12, 2, 3),
+                    array("y", 15, 3, 0)
+                )
+            ),
+            //Multiline comments and identifiers with multibyte characters
+            array(
+                "/* $j\n * */ ab1_\$cd{$e}f; /**/g",
+                array(
+                    array("/* $j\n * */", 0, 1, 0),
+                    array("ab1_\$cd{$e}f", 11, 2, 6), array(";", 20, 2, 15),
+                    array("/**/", 22, 2, 17), array("g", 26, 2, 21)
+                )
+            ),
+            //Template with escapes, expressions and line terminators
+            array(
+                "`a$j\r\n\${b}c\\`d`",
+                array(
+                    array("`a$j\r\n\${", 0, 1, 0), array("b", 7, 2, 2),
+                    array("}c\\`d`", 8, 2, 3)
+                )
+            ),
+            //Html comments
+            array(
+                "a\n<!--x$j\n--> y\nb",
+                array(
+                    array("a", 0, 1, 0), array("<!--x$j", 2, 2, 0),
+                    array("--> y", 9, 3, 0), array("b", 15, 4, 0)
+                )
+            )
+        );
+    }
+
+    /**
+     * @dataProvider sequencesProvider
+     */
+    public function testSequences($source, $expected)
+    {
+        $tokens = \Peast\Peast::latest($source, array("comments" => true))
+                  ->tokenize();
+        $this->assertCount(count($expected), $tokens);
+        foreach ($tokens as $i => $token) {
+            $start = $token->location->start;
+            $this->assertEquals(
+                $expected[$i],
+                array(
+                    $token->value, $start->getIndex(),
+                    $start->getLine(), $start->getColumn()
+                )
+            );
+        }
+    }
 }

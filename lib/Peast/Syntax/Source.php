@@ -161,4 +161,119 @@ class Source
                $this->multibyteChars[$index] :
                $char;
     }
+
+    /**
+     * Returns the portion of the source that starts at the given index and
+     * has the given length in characters
+     *
+     * @param int $index  Start index
+     * @param int $length Length in characters
+     *
+     * @return string
+     */
+    public function substr($index, $length)
+    {
+        if ($length <= 0 || $index >= $this->length) {
+            return "";
+        }
+        $str = substr($this->source, $index, $length);
+        if (!$this->multibyteChars ||
+            ($pos = strpos($str, self::MULTIBYTE_PLACEHOLDER)) === false
+        ) {
+            return $str;
+        }
+        //Restore the original multibyte characters
+        $ret = "";
+        $offset = 0;
+        do {
+            $ret .= substr($str, $offset, $pos - $offset) .
+                    $this->multibyteChars[$index + $pos];
+            $offset = $pos + 1;
+        } while (
+            ($pos = strpos($str, self::MULTIBYTE_PLACEHOLDER, $offset)) !== false
+        );
+        return $ret . substr($str, $offset);
+    }
+
+    /**
+     * Returns the length of the sequence that starts at the given index and
+     * is composed only by the given characters. Only single byte characters
+     * are supported, so the sequence always stops at multibyte characters
+     *
+     * @param string $chars Allowed characters
+     * @param int    $index Start index
+     *
+     * @return int
+     */
+    public function spanOf($chars, $index)
+    {
+        //The placeholder is never in $chars so multibyte characters stop the
+        //sequence
+        return $index < $this->length ?
+               strspn($this->source, $chars, $index) :
+               0;
+    }
+
+    /**
+     * Returns the index of the first occurrence of the given string starting
+     * from the given index, or null if it's not found. Only strings composed
+     * by single byte characters are supported
+     *
+     * @param string $needle String to search
+     * @param int    $index  Start index
+     *
+     * @return int|null
+     */
+    public function indexOf($needle, $index)
+    {
+        if ($index >= $this->length) {
+            return null;
+        }
+        $pos = strpos($this->source, $needle, $index);
+        return $pos === false ? null : $pos;
+    }
+
+    /**
+     * Returns the index of the first of the given characters starting from
+     * the given index, or null if none of them is found
+     *
+     * @param array $chars Characters to search
+     * @param int   $index Start index
+     *
+     * @return int|null
+     */
+    public function indexOfAny($chars, $index)
+    {
+        //Single byte characters are searched with strcspn. If there are
+        //multibyte characters, the search stops at every placeholder too, and
+        //it continues if the original character is not one of those searched
+        $mask = "";
+        $multibyte = array();
+        foreach ($chars as $char) {
+            if (strlen($char) === 1) {
+                $mask .= $char;
+            } else {
+                $multibyte[$char] = true;
+            }
+        }
+        if ($multibyte && $this->multibyteChars) {
+            $mask .= self::MULTIBYTE_PLACEHOLDER;
+        } else {
+            $multibyte = null;
+        }
+        while ($index < $this->length) {
+            $index += strcspn($this->source, $mask, $index);
+            if ($index >= $this->length) {
+                break;
+            }
+            if (!$multibyte ||
+                $this->source[$index] !== self::MULTIBYTE_PLACEHOLDER ||
+                isset($multibyte[$this->multibyteChars[$index]])
+            ) {
+                return $index;
+            }
+            $index++;
+        }
+        return null;
+    }
 }

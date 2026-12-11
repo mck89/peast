@@ -130,4 +130,70 @@ class SourceTest extends TestBase
         );
         $this->assertSourceChars($expected, new Source($str, null, false));
     }
+
+    /**
+     * @dataProvider sourceProvider
+     */
+    public function testSubstr($str)
+    {
+        //Every portion must match the one obtained from the characters array
+        $source = new Source($str);
+        $chars = Utils::stringToUTF8Array($str);
+        $len = count($chars);
+        for ($start = 0; $start <= $len; $start++) {
+            for ($l = 0; $l <= $len - $start + 1; $l++) {
+                $this->assertSame(
+                    implode("", array_slice($chars, $start, $l)),
+                    $source->substr($start, $l)
+                );
+            }
+        }
+        $this->assertSame("", $source->substr($len + 5, 2));
+    }
+
+    public function testSpanOf()
+    {
+        $e = chr(0xc3) . chr(0xa9); //U+00E9
+        $source = new Source("ab1{$e}c  \t\nx");
+        $this->assertSame(3, $source->spanOf("abc123", 0));
+        $this->assertSame(1, $source->spanOf("abc123", 2));
+        //Multibyte characters stop the sequence
+        $this->assertSame(0, $source->spanOf("abc123", 3));
+        $this->assertSame(1, $source->spanOf("abc", 4));
+        $this->assertSame(4, $source->spanOf(" \t\n", 5));
+        $this->assertSame(0, $source->spanOf("abc", 10));
+        $this->assertSame(0, $source->spanOf("abc", 20));
+    }
+
+    public function testIndexOf()
+    {
+        $j = chr(0xe6) . chr(0x97) . chr(0xa5); //U+65E5
+        $source = new Source("/* {$j}{$j} * / */ x */");
+        $this->assertSame(10, $source->indexOf("*/", 2));
+        $this->assertSame(15, $source->indexOf("*/", 11));
+        $this->assertNull($source->indexOf("*/", 16));
+        $this->assertNull($source->indexOf("*/", 30));
+    }
+
+    public function testIndexOfAny()
+    {
+        $j = chr(0xe6) . chr(0x97) . chr(0xa5); //U+65E5
+        $ls = chr(0xe2) . chr(0x80) . chr(0xa8); //U+2028
+        $ps = chr(0xe2) . chr(0x80) . chr(0xa9); //U+2029
+        $source = new Source("a{$j}b{$ls}c\nd{$ps}");
+        $lt = array("\n", "\r", $ls, $ps);
+        $this->assertSame(3, $source->indexOfAny($lt, 0));
+        $this->assertSame(5, $source->indexOfAny($lt, 4));
+        $this->assertSame(7, $source->indexOfAny($lt, 6));
+        $this->assertNull($source->indexOfAny($lt, 8));
+        //Multibyte characters that are not searched are skipped
+        $this->assertSame(2, $source->indexOfAny(array("b"), 0));
+        $this->assertSame(1, $source->indexOfAny(array($j), 0));
+        $this->assertNull($source->indexOfAny(array("x", $j), 2));
+        //ASCII only source
+        $source = new Source("abc'def\\'");
+        $this->assertSame(3, $source->indexOfAny(array("'", "\\", $ls), 0));
+        $this->assertSame(7, $source->indexOfAny(array("'", "\\", $ls), 4));
+        $this->assertNull($source->indexOfAny(array($ls), 0));
+    }
 }
