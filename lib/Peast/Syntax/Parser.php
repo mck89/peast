@@ -117,6 +117,22 @@ class Parser extends ParserAbstract
     );
 
     /**
+     * Logical and binary operators without "in", used when the context
+     * does not allow it (it's precalculated in postInit so that it's not
+     * rebuilt at every call to parseLogicalBinaryExpression)
+     *
+     * @var array
+     */
+    protected $logicalBinaryOperatorsNoIn;
+
+    /**
+     * Highest precedence grade in logical and binary operators
+     *
+     * @var int
+     */
+    protected $logicalBinaryMaxGrade;
+
+    /**
      * Unary operators
      *
      * @var array
@@ -237,6 +253,12 @@ class Parser extends ParserAbstract
         if (!$this->features->coalescingOperator) {
             unset($this->logicalBinaryOperators["??"]);
         }
+
+        //Precalculate the operators tables used by
+        //parseLogicalBinaryExpression
+        $this->logicalBinaryOperatorsNoIn = $this->logicalBinaryOperators;
+        unset($this->logicalBinaryOperatorsNoIn["in"]);
+        $this->logicalBinaryMaxGrade = max($this->logicalBinaryOperators);
 
         //Remove logical assignment operators if the
         //feature is not enabled
@@ -3878,10 +3900,9 @@ class Parser extends ParserAbstract
      */
     protected function parseLogicalBinaryExpression()
     {
-        $operators = $this->logicalBinaryOperators;
-        if (!$this->context->allowIn) {
-            unset($operators["in"]);
-        }
+        $operators = $this->context->allowIn ?
+                     $this->logicalBinaryOperators :
+                     $this->logicalBinaryOperatorsNoIn;
 
         if (!($exp = $this->parseUnaryExpression())) {
             if (
@@ -3910,7 +3931,14 @@ class Parser extends ParserAbstract
 
         $list = array($exp);
         $coalescingFound = $andOrFound = false;
-        while ($token = $this->scanner->consumeOneOf(array_keys($operators))) {
+        //Operators are checked with isset on the table keys instead of
+        //consumeOneOf, that would require array_keys and in_array at every
+        //iteration
+        while (
+            ($token = $this->scanner->getToken()) &&
+            isset($operators[$token->value])
+        ) {
+            $this->scanner->consumeToken();
             $op = $token->value;
             // Coalescing and logical expressions can't be used together
             if ($op === "??") {
@@ -3942,8 +3970,7 @@ class Parser extends ParserAbstract
 
         $len = count($list);
         if ($len > 1) {
-            $maxGrade = max($operators);
-            for ($grade = $maxGrade; $grade >= 0; $grade--) {
+            for ($grade = $this->logicalBinaryMaxGrade; $grade >= 0; $grade--) {
                 $class = $grade < 2 ? "LogicalExpression" : "BinaryExpression";
                 $r2l = $grade === 10;
                 //Exponentiation operator must be parsed right to left
