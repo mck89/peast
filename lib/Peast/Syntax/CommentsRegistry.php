@@ -346,11 +346,18 @@ class CommentsRegistry
         }
 
         //If there are multiple possible nodes to associate the comments to,
-        //find the shortest one
-        if (count($nodes) > 1) {
-            usort($nodes, array($this, "compareNodesLength"));
+        //find the shortest one. When nodes have the same length the last one
+        //wins (e.g. the statement that wraps an expression, since it's
+        //completed later). A linear search is used instead of usort because
+        //compareNodesLength never returns 0, so the result of usort on nodes
+        //with the same length would depend on the PHP sorting algorithm
+        $node = $nodes[0];
+        for ($i = 1, $count = count($nodes); $i < $count; $i++) {
+            if ($this->compareNodesLength($node, $nodes[$i]) > 0) {
+                $node = $nodes[$i];
+            }
         }
-        $this->associateComments($nodes[0], $comments, $leading);
+        $this->associateComments($node, $comments, $leading);
     }
 
     /**
