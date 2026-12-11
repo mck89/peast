@@ -47,6 +47,52 @@ class Utils
     }
 
     /**
+     * Converts a binary, octal or hexadecimal string to a number, like bindec,
+     * octdec and hexdec do, but without triggering the deprecation emitted
+     * by newer PHP versions when the result is larger than PHP_INT_MAX: in
+     * that case the result is a float. Invalid characters are ignored.
+     *
+     * @param string $digits Digits to convert
+     * @param int    $base   Base: 2, 8 or 16
+     *
+     * @return int|float
+     */
+    static public function baseToNumber($digits, $base)
+    {
+        $digits = strtolower($digits);
+        $len = strlen($digits);
+        //Fast path: the number fits in an integer, so the native function
+        //can be used
+        $bits = $base === 16 ? 4 : ($base === 8 ? 3 : 1);
+        if ($len * $bits < PHP_INT_SIZE * 8) {
+            if ($base === 16) {
+                return hexdec($digits);
+            } elseif ($base === 8) {
+                return octdec($digits);
+            }
+            return bindec($digits);
+        }
+        //Same algorithm used by PHP: accumulate in an integer until it
+        //overflows, then continue with a float
+        $cutoff = (PHP_INT_MAX - PHP_INT_MAX % $base) / $base;
+        $cutlim = PHP_INT_MAX % $base;
+        $value = 0;
+        $isInt = true;
+        for ($i = 0; $i < $len; $i++) {
+            $c = strpos("0123456789abcdef", $digits[$i]);
+            if ($c === false || $c >= $base) {
+                continue;
+            }
+            if ($isInt && ($value > $cutoff || ($value === $cutoff && $c > $cutlim))) {
+                $isInt = false;
+                $value = (float) $value;
+            }
+            $value = $value * $base + $c;
+        }
+        return $value;
+    }
+
+    /**
      * Converts an unicode code point to UTF-8
      *
      * @param int $num Unicode code point
@@ -92,7 +138,9 @@ class Utils
         return preg_replace_callback(
             "#\\\\u(?:\{([a-fA-F0-9]+)\}|([a-fA-F0-9]{4}))#",
             function ($match) {
-                return Utils::unicodeToUtf8(hexdec($match[1] ? : $match[2]));
+                return Utils::unicodeToUtf8(
+                    Utils::baseToNumber($match[1] ? : $match[2], 16)
+                );
             },
             $name
         );
@@ -206,7 +254,7 @@ class Utils
                 // \uFFFF, \u{FFFF}, \xFF
                 $code = substr($m[1], 1);
                 $code = str_replace(array("{", "}"), "", $code);
-                return Utils::unicodeToUtf8(hexdec($code));
+                return Utils::unicodeToUtf8(Utils::baseToNumber($code, 16));
             } elseif ($type >= "0" && $type <= "7") {
                 //Invalid octal sequences
                 if (strlen($m[1]) === 1) {

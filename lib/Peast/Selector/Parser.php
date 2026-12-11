@@ -9,6 +9,8 @@
  */
 namespace Peast\Selector;
 
+use Peast\Syntax\Utils;
+
 /**
  * Selector parser class
  *
@@ -414,12 +416,8 @@ class Parser
         ) {
             $form = strtolower($val[1]);
             $val = substr($val, 2);
-            if ($form === "x") {
-                return hexdec($val);
-            } elseif ($form === "o") {
-                return octdec($val);
-            }
-            return bindec($val);
+            $bases = array("x" => 16, "o" => 8, "b" => 2);
+            return Utils::baseToNumber($val, $bases[$form]);
         }
         $reg = "-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|-?\.\d+(?:[eE][+-]?\d+)?";
         if (!($val = $this->consumeRegex($reg))) {

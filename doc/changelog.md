@@ -29,6 +29,7 @@ Changelog
 * Fixed bug where unescaped `>` and `}` characters were allowed in JSX text
 * Fixed exponential parsing time with nested parenthesized expressions such as `(a=(a=(a=b)))`: arrow function parameters are now parsed using a cover grammar instead of backtracking
 * Implemented regexp flags validation
+* Fixed PHP 8.6 deprecation warning raised when parsing hexadecimal, octal or binary numbers and unicode escape sequences larger than PHP_INT_MAX
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

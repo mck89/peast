@@ -4990,7 +4990,7 @@ class Parser extends ParserAbstract
             // Range dei code point
             if (preg_match_all('#(\\\\+)u\{([0-9a-fA-F]+)\}#', $val, $m, PREG_SET_ORDER)) {
                 foreach ($m as $match) {
-                    if (strlen($match[1]) % 2 && hexdec($match[2]) > 0x10FFFF) {
+                    if (strlen($match[1]) % 2 && Utils::baseToNumber($match[2], 16) > 0x10FFFF) {
                         $this->error("Undefined Unicode code-point");
                     }
                 }

@@ -9,6 +9,8 @@
  */
 namespace Peast\Syntax\Node;
 
+use Peast\Syntax\Utils;
+
 /**
  * A node that represents a numeric literal.
  *
@@ -61,17 +63,17 @@ class NumericLiteral extends Literal
     protected $forms = array(
         "b" => array(
             "check" => "/^0b[01]+[01_]*$/i",
-            "conv" => "bindec",
+            "base" => 2,
             "format" => self::BINARY
         ),
         "o" => array(
             "check" => "/^0o[0-7]+[0-7_]*$/i",
-            "conv" => "octdec",
+            "base" => 8,
             "format" => self::OCTAL
         ),
         "x" => array(
             "check" => "/^0x[0-9a-f]+[0-9a-f_]*$/i",
-            "conv" => "hexdec",
+            "base" => 16,
             "format" => self::HEXADECIMAL
         ),
     );
@@ -121,12 +123,12 @@ class NumericLiteral extends Literal
                     throw new \Exception("Invalid " . $formDef["format"]);
                 }
                 $value = str_replace("_", "", $value);
-                $value = $formDef["conv"]($value);
+                $value = Utils::baseToNumber(substr($value, 2), $formDef["base"]);
                 $format = $formDef["format"];
             } elseif ($startZero && preg_match("/^0[0-7_]+$/", $value)) {
                 //Legacy octal form
                 $value = str_replace("_", "", $value);
-                $value = octdec($value);
+                $value = Utils::baseToNumber($value, 8);
                 $format = self::OCTAL;
             } elseif (
                 preg_match("/^([\d_]*\.?[\d_]*)(?:e[+\-]?[\d_]+)?$/i", $value, $match) &&

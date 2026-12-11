@@ -1793,7 +1793,7 @@ class Scanner
             //The code point must be closed by a bracket and it can't be
             //greater than 0x10FFFF
             if ($code !== null &&
-                ($this->source->charAt($this->index) !== "}" || hexdec($code) > 0x10FFFF)
+                ($this->source->charAt($this->index) !== "}" || Utils::baseToNumber($code, 16) > 0x10FFFF)
             ) {
                 $code = null;
             } else {
@@ -1819,7 +1819,7 @@ class Scanner
         //and the second one is the decoded character
         return array(
             $brackets ? "\\u{" . $code . "}" : "\\u" . $code,
-            Utils::unicodeToUtf8(hexdec($code))
+            Utils::unicodeToUtf8(Utils::baseToNumber($code, 16))
         );
     }
 

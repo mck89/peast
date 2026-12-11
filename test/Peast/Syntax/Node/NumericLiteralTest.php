@@ -42,6 +42,12 @@ class NumericLiteralTest extends TestBase
             array("0B00001111", 15, "0B00001111", Node\NumericLiteral::BINARY),
             array("0777", 511, "0777", Node\NumericLiteral::OCTAL),
             array("088", 88, "088", Node\NumericLiteral::DECIMAL),
+            //Values larger than PHP_INT_MAX
+            array("0x10000000000000000", 18446744073709551616.0, "0x10000000000000000", Node\NumericLiteral::HEXADECIMAL),
+            array("0x1_0000_0000_0000_0000", 18446744073709551616.0, "0x1_0000_0000_0000_0000", Node\NumericLiteral::HEXADECIMAL),
+            array("0o2000000000000000000000", 18446744073709551616.0, "0o2000000000000000000000", Node\NumericLiteral::OCTAL),
+            array("02000000000000000000000", 18446744073709551616.0, "02000000000000000000000", Node\NumericLiteral::OCTAL),
+            array("0b1" . str_repeat("0", 64), 18446744073709551616.0, "0b1" . str_repeat("0", 64), Node\NumericLiteral::BINARY),
         );
     }
 
