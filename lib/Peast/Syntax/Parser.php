@@ -317,6 +317,22 @@ class Parser extends ParserAbstract
     }
 
     /**
+     * Returns the expression wrapped by the given node, removing any number of
+     * enclosing parentheses
+     *
+     * @param Node\Node $node Node to unwrap
+     *
+     * @return Node\Node
+     */
+    protected function unwrapParentheses($node)
+    {
+        while ($node instanceof Node\ParenthesizedExpression) {
+            $node = $node->getExpression();
+        }
+        return $node;
+    }
+
+    /**
      * Checks if the given node is a valid left-hand side for an assignment
      * or an update
      *
@@ -512,9 +528,7 @@ class Parser extends ParserAbstract
             }
             //Unwrap parenthized expressions
             if ($node instanceof Node\ParenthesizedExpression) {
-                while ($node instanceof Node\ParenthesizedExpression) {
-                    $node = $node->getExpression();
-                }
+                $node = $this->unwrapParentheses($node);
                 //Remember the identifier, because it can't be a binding target
                 $this->parenthesizedTargets[$node->location->start->getIndex()] = true;
             }
@@ -4020,14 +4034,26 @@ class Parser extends ParserAbstract
 
                 $op = $token->value;
 
-                //Deleting a variable without accessing its properties is a
-                //syntax error in strict mode
-                if ($op === "delete" &&
-                    $this->scanner->getStrictMode() &&
-                    $argument instanceof Node\Identifier) {
-                    $this->error(
-                        "Deleting an unqualified identifier is not allowed in strict mode"
-                    );
+                if ($op === "delete") {
+                    //The checks on the operand of delete apply also when it
+                    //is wrapped in parentheses
+                    $target = $this->unwrapParentheses($argument);
+                    if ($target instanceof Node\ChainExpression) {
+                        $target = $target->getExpression();
+                    }
+                    //Deleting a variable without accessing its properties is
+                    //a syntax error in strict mode
+                    if ($target instanceof Node\Identifier &&
+                        $this->scanner->getStrictMode()) {
+                        $this->error(
+                            "Deleting an unqualified identifier is not allowed in strict mode"
+                        );
+                    }
+                    //Private class members can't be deleted
+                    if ($target instanceof Node\MemberExpression &&
+                        $target->getProperty() instanceof Node\PrivateIdentifier) {
+                        $this->error("Private class members can't be deleted");
+                    }
                 }
 
                 if ($this->features->asyncAwait && $op === "await") {

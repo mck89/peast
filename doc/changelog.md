@@ -13,6 +13,7 @@ Changelog
 * Fixed bug where object shorthand properties with initializer were alloed outside patterns
 * Fixed multiple bugs that allowed invalid assignment and update targets
 * Introduced validations of new.target and super calls usage
+* Fixed bug where delete was allowed on parenthesized identifiers in strict mode and on private class members
 * Improved parser context handling by cloning it only when required and making sure the context restoration mechanism works also when an exception is thrown
 * Performance improvements and memory usage reduction
 * Fixed bug where BigInt literals with leading zeros were accepted
