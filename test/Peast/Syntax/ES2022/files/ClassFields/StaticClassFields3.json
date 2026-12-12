@@ -1,0 +1,250 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 5,
+            "column": 1,
+            "index": 87
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "ClassDeclaration",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 5,
+                    "column": 1,
+                    "index": 87
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "id": {
+                "type": "Identifier",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 6,
+                        "index": 6
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 7,
+                        "index": 7
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "name": "A",
+                "rawName": "A"
+            },
+            "superClass": null,
+            "body": {
+                "type": "ClassBody",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 8,
+                        "index": 8
+                    },
+                    "end": {
+                        "line": 5,
+                        "column": 1,
+                        "index": 87
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "body": [
+                    {
+                        "type": "PropertyDefinition",
+                        "location": {
+                            "start": {
+                                "line": 2,
+                                "column": 4,
+                                "index": 14
+                            },
+                            "end": {
+                                "line": 2,
+                                "column": 29,
+                                "index": 39
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "key": {
+                            "type": "Literal",
+                            "location": {
+                                "start": {
+                                    "line": 2,
+                                    "column": 12,
+                                    "index": 22
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 23,
+                                    "index": 33
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "value": "prototype",
+                            "raw": "\"prototype\"",
+                            "format": "double"
+                        },
+                        "value": {
+                            "type": "Literal",
+                            "location": {
+                                "start": {
+                                    "line": 2,
+                                    "column": 27,
+                                    "index": 37
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 28,
+                                    "index": 38
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "value": 1,
+                            "raw": "1",
+                            "format": "decimal"
+                        },
+                        "computed": true,
+                        "static": true
+                    },
+                    {
+                        "type": "PropertyDefinition",
+                        "location": {
+                            "start": {
+                                "line": 3,
+                                "column": 4,
+                                "index": 44
+                            },
+                            "end": {
+                                "line": 3,
+                                "column": 18,
+                                "index": 58
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "key": {
+                            "type": "Identifier",
+                            "location": {
+                                "start": {
+                                    "line": 3,
+                                    "column": 4,
+                                    "index": 44
+                                },
+                                "end": {
+                                    "line": 3,
+                                    "column": 13,
+                                    "index": 53
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": "prototype",
+                            "rawName": "prototype"
+                        },
+                        "value": {
+                            "type": "Literal",
+                            "location": {
+                                "start": {
+                                    "line": 3,
+                                    "column": 16,
+                                    "index": 56
+                                },
+                                "end": {
+                                    "line": 3,
+                                    "column": 17,
+                                    "index": 57
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "value": 2,
+                            "raw": "2",
+                            "format": "decimal"
+                        },
+                        "computed": false,
+                        "static": false
+                    },
+                    {
+                        "type": "PropertyDefinition",
+                        "location": {
+                            "start": {
+                                "line": 4,
+                                "column": 4,
+                                "index": 63
+                            },
+                            "end": {
+                                "line": 4,
+                                "column": 26,
+                                "index": 85
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "key": {
+                            "type": "PrivateIdentifier",
+                            "location": {
+                                "start": {
+                                    "line": 4,
+                                    "column": 11,
+                                    "index": 70
+                                },
+                                "end": {
+                                    "line": 4,
+                                    "column": 21,
+                                    "index": 80
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": "prototype"
+                        },
+                        "value": {
+                            "type": "Literal",
+                            "location": {
+                                "start": {
+                                    "line": 4,
+                                    "column": 24,
+                                    "index": 83
+                                },
+                                "end": {
+                                    "line": 4,
+                                    "column": 25,
+                                    "index": 84
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "value": 3,
+                            "raw": "3",
+                            "format": "decimal"
+                        },
+                        "computed": false,
+                        "static": true
+                    }
+                ]
+            }
+        }
+    ],
+    "sourceType": "script"
+}

@@ -2182,7 +2182,7 @@ class Parser extends ParserAbstract
             return $def;
         } else {
             if ($this->features->classFields) {
-                if ($field = $this->parseFieldDefinition()) {
+                if ($field = $this->parseFieldDefinition($staticToken != null)) {
                     if ($staticToken) {
                         $field->setStatic(true);
                         $field->location->start = $staticToken->location->start;
@@ -3225,16 +3225,26 @@ class Parser extends ParserAbstract
     /**
      * Parses a field definition
      *
+     * @param bool $static True if the field is declared static
+     *
      * @return Node\PropertyDefinition|null
      */
-    protected function parseFieldDefinition()
+    protected function parseFieldDefinition($static = false)
     {
         $state = $this->scanner->getState();
         if ($prop = $this->parseClassElementName()) {
             //Fields, static ones included, can't be named "constructor"
-            if ($this->getClassElementPropName($prop) === "constructor") {
+            $propName = $this->getClassElementPropName($prop);
+            if ($propName === "constructor") {
                 $this->error(
                     "Classes can't have a field named 'constructor'",
+                    $prop[0]->location->start
+                );
+            }
+            //Static fields can't be named "prototype"
+            if ($static && $propName === "prototype") {
+                $this->error(
+                    "Classes can't have a static element named 'prototype'",
                     $prop[0]->location->start
                 );
             }
@@ -3326,6 +3336,17 @@ class Parser extends ParserAbstract
                 )) {
                     $this->error(
                         "Class constructor can't be a getter, a setter, a generator or async",
+                        $prop[0]->location->start
+                    );
+                }
+                //Static methods, getters and setters can't be named
+                //"prototype", otherwise they would clash with the class
+                //prototype property
+                if ($inClass && $static &&
+                    $this->getClassElementPropName($prop) === "prototype"
+                ) {
+                    $this->error(
+                        "Classes can't have a static element named 'prototype'",
                         $prop[0]->location->start
                     );
                 }
