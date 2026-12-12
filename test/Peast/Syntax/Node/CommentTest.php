@@ -26,6 +26,30 @@ class CommentTest extends TestBase
         $node->setRawText("test");
     }
 
+    public function emptyRawTextProvider()
+    {
+        return array(
+            array("//", Node\Comment::KIND_INLINE),
+            array("/**/", Node\Comment::KIND_MULTILINE),
+            array("#!", Node\Comment::KIND_HASHBANG),
+            array("<!--", Node\Comment::KIND_HTML_OPEN),
+            array("-->", Node\Comment::KIND_HTML_CLOSE),
+        );
+    }
+
+    /**
+     * @dataProvider emptyRawTextProvider
+     */
+    public function testEmptyRawText($rawText, $kind)
+    {
+        $node = new Node\Comment;
+        $node->setRawText($rawText);
+
+        $this->assertSame($kind, $node->getKind());
+        $this->assertSame("", $node->getText());
+        $this->assertSame($rawText, $node->getRawText());
+    }
+
     public function testJsonConversion()
     {
         $node = new Node\Comment;

@@ -30,6 +30,7 @@ Changelog
 * Fixed exponential parsing time with nested parenthesized expressions such as `(a=(a=(a=b)))`: arrow function parameters are now parsed using a cover grammar instead of backtracking
 * Implemented regexp flags validation
 * Fixed PHP 8.6 deprecation warning raised when parsing hexadecimal, octal or binary numbers and unicode escape sequences larger than PHP_INT_MAX
+* Fixed bug where the text of empty comments (e.g. `//`, `#!`, `<!--`, `-->`) was `false` instead of an empty string on PHP 5
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

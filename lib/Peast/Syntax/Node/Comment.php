@@ -170,7 +170,7 @@ class Comment extends Node
         } else {
             throw new \Exception("Invalid comment");
         }
-        return $this->setKind($kind)->setText($text);
+        return $this->setKind($kind)->setText((string) $text);
     }
 
     /**
