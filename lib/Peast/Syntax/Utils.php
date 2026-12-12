@@ -292,6 +292,30 @@ class Utils
     }
 
     /**
+     * This function converts a string to the raw value of a template element,
+     * without delimiters
+     *
+     * @param string $str String to escape
+     *
+     * @return string
+     */
+    static public function escapeTemplateString($str)
+    {
+        //Backslashes, backticks and "${" must be escaped to avoid ending the
+        //template or starting a substitution. Line terminators are allowed in
+        //templates, so they are kept as they are (an escaped line terminator
+        //would be a line continuation), except for CR that would be
+        //normalized to LF in the cooked value
+        return preg_replace_callback(
+            "/\\\\|`|\\$\{|\r/",
+            function ($m) {
+                return $m[0] === "\r" ? "\\r" : "\\" . $m[0];
+            },
+            $str
+        );
+    }
+
+    /**
      * Returns the properties map for the given node
      *
      * @param mixed $node Node or class to consider

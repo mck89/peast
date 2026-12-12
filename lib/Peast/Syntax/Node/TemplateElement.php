@@ -71,7 +71,7 @@ class TemplateElement extends Node
     public function setValue($value)
     {
         $this->value = $value;
-        $this->rawValue = Utils::quoteLiteralString($value, "`");
+        $this->rawValue = Utils::escapeTemplateString($value);
         return $this;
     }
 

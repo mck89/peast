@@ -31,6 +31,7 @@ Changelog
 * Implemented regexp flags validation
 * Fixed PHP 8.6 deprecation warning raised when parsing hexadecimal, octal or binary numbers and unicode escape sequences larger than PHP_INT_MAX
 * Fixed bug where the text of empty comments (e.g. `//`, `#!`, `<!--`, `-->`) was `false` instead of an empty string on PHP 5
+* Fixed bug where `TemplateElement::setValue` produced invalid code: the raw value included the backticks, line terminators became line continuations and `${` was not escaped
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
