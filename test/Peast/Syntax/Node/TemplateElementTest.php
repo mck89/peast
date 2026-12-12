@@ -55,4 +55,29 @@ class TemplateElementTest extends TestBase
             $this->assertEquals($value, $quasi->getValue());
         }
     }
+
+    public function rawValueProvider()
+    {
+        return array(
+            array("\\0", "\0"),
+            array("\\0a", "\0a"),
+            //Invalid sequences in tagged templates are kept as they are
+            array("\\08", "\\08"),
+            array("\\12", "\\12"),
+            array("\\8", "\\8"),
+            array("a\\\r\nb", "ab"),
+            array("a\\\xE2\x80\xA8b", "ab"),
+        );
+    }
+
+    /**
+     * @dataProvider rawValueProvider
+     */
+    public function testSetRawValue($rawValue, $value)
+    {
+        $node = new Node\TemplateElement;
+        $node->setRawValue($rawValue);
+        $this->assertSame($value, $node->getValue());
+        $this->assertSame($rawValue, $node->getRawValue());
+    }
 }

@@ -120,7 +120,7 @@ class TemplateElement extends Node
     public function setRawValue($rawValue)
     {
         $rawValue = preg_replace("#^[`}]|(?:`|\\\$\{)$#", "", $rawValue);
-        $this->setValue(Utils::unquoteLiteralString("`$rawValue`"));
+        $this->setValue(Utils::unquoteLiteralString("`$rawValue`", true));
         $this->rawValue = $rawValue;
         return $this;
     }

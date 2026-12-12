@@ -83,7 +83,7 @@
 	                },
 	                "leadingComments": [],
 	                "trailingComments": [],
-	                "value": "\\0􏿿",
+	                "value": "\u0000􏿿",
 	                "raw": "\"\\0\\u{10FFFF}\"",
 	                "format": "double"
 	            }

@@ -192,11 +192,13 @@ class Utils
      * This function takes a string as it appears in the source code and returns
      * an unquoted version of it
      *
-     * @param string $str The string to unquote
+     * @param string $str      The string to unquote
+     * @param bool   $template True if the string is the raw value of a
+     *                         template element
      *
      * @return string
      */
-    static public function unquoteLiteralString($str)
+    static public function unquoteLiteralString($str, $template = false)
     {
         //Remove quotes
         $str = substr($str, 1, -1);
@@ -219,11 +221,25 @@ class Utils
             $surrogatePairsReg,
             "u\{[a-fA-F0-9]+\}",
             "u[a-fA-F0-9]{4}",
-            "x[a-fA-F0-9]{2}",
-            "0[0-7]{2}",
-            "[1-7][0-7]",
-            "."
+            "x[a-fA-F0-9]{2}"
         );
+        if ($template) {
+            //Templates don't allow legacy octal sequences: only \0 not
+            //followed by a digit is valid, other digit sequences are invalid
+            //and they are kept as they are
+            $patterns[] = "0(?![0-9])";
+            $patterns[] = "[0-9]+";
+        } else {
+            //Legacy octal sequences: the regex is greedy, so it takes the
+            //longest sequence allowed by the grammar (\377 but \40 + "0")
+            $patterns[] = "[0-3][0-7]{0,2}";
+            $patterns[] = "[4-7][0-7]?";
+        }
+        //Line continuations: CRLF is a single line terminator, while LS and PS
+        //are multibyte, so they must be matched explicitly because "."
+        //matches a single byte
+        $patterns[] = "\r\n";
+        $patterns = array_merge($patterns, $lineTerminators, array("."));
         $reg = "/\\\\(" . implode("|", $patterns) . ")/s";
         $simpleSequence = array(
             "n" => "\n",
@@ -233,7 +249,9 @@ class Utils
             "v" => "\v",
             "b" => "\x8"
         );
-        $replacement = function ($m) use ($simpleSequence, $lineTerminators) {
+        $replacement = function ($m) use (
+            $simpleSequence, $lineTerminators, $template
+        ) {
             $type = $m[1][0];
             if (isset($simpleSequence[$type])) {
                 // \n, \r, \t ...
@@ -255,14 +273,17 @@ class Utils
                 $code = substr($m[1], 1);
                 $code = str_replace(array("{", "}"), "", $code);
                 return Utils::unicodeToUtf8(Utils::baseToNumber($code, 16));
-            } elseif ($type >= "0" && $type <= "7") {
-                //Invalid octal sequences
-                if (strlen($m[1]) === 1) {
-                    return "\\$type";
+            } elseif ($template && $type >= "0" && $type <= "9") {
+                //Invalid digit sequences in templates
+                if ($m[1] !== "0") {
+                    return "\\" . $m[1];
                 }
-                // \123
+                // \0
+                return "\0";
+            } elseif ($type >= "0" && $type <= "7") {
+                // \0, \1, \12, \123
                 return Utils::unicodeToUtf8(octdec($m[1]));
-            } elseif (in_array($m[1], $lineTerminators)) {
+            } elseif ($m[1] === "\r\n" || in_array($m[1], $lineTerminators)) {
                 // Escaped line terminators
                 return "";
             } else {
@@ -283,12 +304,20 @@ class Utils
      */
     static public function quoteLiteralString($str, $quote)
     {
-        $escape = self::getLineTerminators();
-        $escape[] = $quote;
-        $escape[] = "\\\\";
-        $reg = "/(" . implode("|", $escape) . ")/";
-        $str = preg_replace($reg, "\\\\$1", $str);
-        return $quote . $str . $quote;
+        //Line terminators are not allowed in string literals and an escaped
+        //line terminator would be a line continuation, so they are converted
+        //to escape sequences. NUL is converted to \x00 because \0 followed
+        //by a digit would be a legacy octal sequence
+        $map = array(
+            "\\" => "\\\\",
+            $quote => "\\$quote",
+            "\n" => "\\n",
+            "\r" => "\\r",
+            "\xE2\x80\xA8" => "\\u2028",
+            "\xE2\x80\xA9" => "\\u2029",
+            "\0" => "\\x00"
+        );
+        return $quote . strtr($str, $map) . $quote;
     }
 
     /**

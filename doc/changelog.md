@@ -31,7 +31,9 @@ Changelog
 * Implemented regexp flags validation
 * Fixed PHP 8.6 deprecation warning raised when parsing hexadecimal, octal or binary numbers and unicode escape sequences larger than PHP_INT_MAX
 * Fixed bug where the text of empty comments (e.g. `//`, `#!`, `<!--`, `-->`) was `false` instead of an empty string on PHP 5
-* Fixed bug where `TemplateElement::setValue` produced invalid code: the raw value included the backticks, line terminators became line continuations and `${` was not escaped
+* Fixed bugs in `setValue` of `TemplateElement` and `StringLiteral` that produced invalid code or changed the value: in templates the raw value included the backticks, line terminators became line continuations and `${` was not escaped; in strings line terminators became line continuations, now they are converted to `\n`, `\r`, `\u2028` and `\u2029` (NUL is converted to `\x00`)
+* Fixed decoding of legacy octal escape sequences (e.g. `"\0"`, `"\1"`, `"\377"`) and of line continuations with CRLF, U+2028 and U+2029 in string literals
+* Invalid digit escape sequences in tagged templates (e.g. ``tag`\8` ``, ``tag`\12` ``) are now kept as they are in the cooked value, like the other invalid escape sequences (e.g. `\uG`): previously `\8` and `\9` were converted to the digit and sequences like `\12` were decoded as octal escapes. According to the specification the cooked value is undefined in these cases
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
