@@ -412,7 +412,7 @@ class Parser
     {
         if (
             $this->getChar() === "0" &&
-            ($val = $this->consumeRegex("0[xX][a-fA-F]+|0[bB][01]+|0[oO][0-7]+"))
+            ($val = $this->consumeRegex("0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+"))
         ) {
             $form = strtolower($val[1]);
             $val = substr($val, 2);

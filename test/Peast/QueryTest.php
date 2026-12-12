@@ -267,6 +267,20 @@ class QueryTest extends TestBase
                 )
             ),
             array(
+                "Literal[value=0x1E]", 1,
+                "selector attr hex with digits",
+                array(
+                    array("Literal", 30)
+                )
+            ),
+            array(
+                "Literal[value=0X1e]", 1,
+                "selector attr hex with digits uppercase prefix",
+                array(
+                    array("Literal", 30)
+                )
+            ),
+            array(
                 "Literal[value=0o7766]", 1,
                 "selector attr octal",
                 array(

@@ -37,6 +37,7 @@ Changelog
 * Invalid digit escape sequences in tagged templates (e.g. ``tag`\8` ``, ``tag`\12` ``) are now kept as they are in the cooked value, like the other invalid escape sequences (e.g. `\uG`): previously `\8` and `\9` were converted to the digit and sequences like `\12` were decoded as octal escapes. According to the specification the cooked value is undefined in these cases
 * Lone surrogate escape sequences (e.g. `"\uD800"`) in strings and templates are now decoded as the replacement character U+FFFD: previously they produced invalid UTF-8 (CESU-8 bytes) in the node value, so `json_encode` of the AST failed. The raw value is unchanged
 * Fixed bug where static class methods, accessors and fields named `prototype` were allowed
+* Fixed bug where hexadecimal numbers containing digits (e.g. `0x1F`) were not recognized in selectors
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
