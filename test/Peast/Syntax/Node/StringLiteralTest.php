@@ -48,6 +48,13 @@ class StringLiteralTest extends TestBase
             array("'a\\\r\nb'", "ab"),
             array("'a\\\xE2\x80\xA8b'", "ab"),
             array("'a\\\xE2\x80\xA9b'", "ab"),
+            //Lone surrogates are replaced with U+FFFD, valid pairs are decoded
+            array("'\\uD800'", "\xEF\xBF\xBD"),
+            array("'\\uDFFF'", "\xEF\xBF\xBD"),
+            array("'\\u{D800}'", "\xEF\xBF\xBD"),
+            array("'a\\uDC00\\uD800b'", "a\xEF\xBF\xBD\xEF\xBF\xBDb"),
+            array("'\\uD83D\\uDE00'", "\xF0\x9F\x98\x80"),
+            array("'\\uD7FF\\uE000'", "\xED\x9F\xBF\xEE\x80\x80"),
         );
     }
 
@@ -59,6 +66,15 @@ class StringLiteralTest extends TestBase
         $node = new Node\StringLiteral;
         $node->setRaw($raw);
         $this->assertSame($value, $node->getValue());
+    }
+
+    public function testLoneSurrogateProducesValidUtf8()
+    {
+        $ast = \Peast\Peast::latest('x = "\\uD800"')->parse();
+        $literal = $ast->getBody()[0]->getExpression()->getRight();
+        $this->assertSame("\xEF\xBF\xBD", $literal->getValue());
+        $this->assertSame('"\\uD800"', $literal->getRaw());
+        $this->assertNotFalse(json_encode($ast));
     }
 
     public function roundTripProvider()

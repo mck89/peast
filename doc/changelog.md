@@ -34,6 +34,7 @@ Changelog
 * Fixed bugs in `setValue` of `TemplateElement` and `StringLiteral` that produced invalid code or changed the value: in templates the raw value included the backticks, line terminators became line continuations and `${` was not escaped; in strings line terminators became line continuations, now they are converted to `\n`, `\r`, `\u2028` and `\u2029` (NUL is converted to `\x00`)
 * Fixed decoding of legacy octal escape sequences (e.g. `"\0"`, `"\1"`, `"\377"`) and of line continuations with CRLF, U+2028 and U+2029 in string literals
 * Invalid digit escape sequences in tagged templates (e.g. ``tag`\8` ``, ``tag`\12` ``) are now kept as they are in the cooked value, like the other invalid escape sequences (e.g. `\uG`): previously `\8` and `\9` were converted to the digit and sequences like `\12` were decoded as octal escapes. According to the specification the cooked value is undefined in these cases
+* Lone surrogate escape sequences (e.g. `"\uD800"`) in strings and templates are now decoded as the replacement character U+FFFD: previously they produced invalid UTF-8 (CESU-8 bytes) in the node value, so `json_encode` of the AST failed. The raw value is unchanged
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

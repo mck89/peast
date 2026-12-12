@@ -93,7 +93,8 @@ class Utils
     }
 
     /**
-     * Converts an unicode code point to UTF-8
+     * Converts an unicode code point to UTF-8. Lone surrogates
+     * (U+D800-U+DFFF) are converted to the replacement character U+FFFD
      *
      * @param int $num Unicode code point
      *
@@ -104,7 +105,11 @@ class Utils
     static public function unicodeToUtf8($num)
     {
         //From: http://stackoverflow.com/questions/1805802/php-convert-unicode-codepoint-to-utf-8#answer-7153133
-        if ($num <= 0x7F) {
+        if ($num >= 0xD800 && $num <= 0xDFFF) {
+            //Lone surrogates (e.g. "\uD800") cannot be encoded in UTF-8, so
+            //they are replaced with U+FFFD to always produce valid UTF-8
+            return "\xEF\xBF\xBD";
+        } elseif ($num <= 0x7F) {
             return chr($num);
         } elseif ($num <= 0x7FF) {
             return chr(($num >> 6) + 192) .

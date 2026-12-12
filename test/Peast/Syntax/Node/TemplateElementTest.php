@@ -67,6 +67,9 @@ class TemplateElementTest extends TestBase
             array("\\8", "\\8"),
             array("a\\\r\nb", "ab"),
             array("a\\\xE2\x80\xA8b", "ab"),
+            //Lone surrogates are replaced with U+FFFD
+            array("\\uD800", "\xEF\xBF\xBD"),
+            array("\\u{DC00}", "\xEF\xBF\xBD"),
         );
     }
 
