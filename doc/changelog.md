@@ -15,7 +15,7 @@ Changelog
 * Introduced validations of new.target and super calls usage
 * Fixed bug where delete was allowed on parenthesized identifiers in strict mode and on private class members
 * Improved parser context handling by cloning it only when required and making sure the context restoration mechanism works also when an exception is thrown
-* Performance improvements and memory usage reduction
+* Performance improvements and memory usage reduction in parser, traverser, selector and renderer
 * Fixed bug where BigInt literals with leading zeros were accepted
 * Fixed bug where with statements were accepted in strict mode code
 * Fixed bug where async functions were accepted as body of labelled statements and as the single instruction of an if statement with no brackets

@@ -442,4 +442,21 @@ class Utils
             array_splice($array, $index, 1);
         }
     }
+
+    /**
+     * Returns a string that identifies the given object while it exists.
+     * spl_object_id is used when available (PHP >= 7.2), otherwise it falls
+     * back to spl_object_hash
+     *
+     * @param object $obj Object
+     *
+     * @return string
+     */
+    static public function getObjectId($obj)
+    {
+        if (function_exists("spl_object_id")) {
+            return (string) spl_object_id($obj);
+        }
+        return spl_object_hash($obj);
+    }
 }

@@ -10,6 +10,7 @@
 namespace Peast\Selector;
 
 use Peast\Syntax\Node\Node;
+use Peast\Syntax\Utils;
 
 /**
  * Selector matches class
@@ -102,7 +103,9 @@ class Matches
         foreach ($this->matches as $match) {
             $res = $fn($match[0], $match[1]);
             if ($res) {
-                $newMatches = array_merge($newMatches, $res);
+                foreach ($res as $r) {
+                    $newMatches[] = $r;
+                }
             }
         }
         $this->matches = $newMatches;
@@ -133,12 +136,14 @@ class Matches
      */
     public function unique()
     {
+        // Nodes already found, indexed by their object id
         $newMatches = array();
-        $newNodes = array();
+        $found = array();
         foreach ($this->matches as $match) {
-            if (!in_array($match[0], $newNodes, true)) {
+            $id = Utils::getObjectId($match[0]);
+            if (!isset($found[$id])) {
                 $newMatches[] = $match;
-                $newNodes[] = $match[0];
+                $found[$id] = true;
             }
         }
         $this->matches = $newMatches;

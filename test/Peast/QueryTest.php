@@ -816,6 +816,53 @@ class QueryTest extends TestBase
         }
     }
 
+    public function testMatchesUnique()
+    {
+        $tree = \Peast\Peast::latest("a; b; c")->parse();
+        $body = $tree->getBody();
+        $a = $body[0]->getExpression();
+        $b = $body[1]->getExpression();
+        $c = $body[2]->getExpression();
+
+        // unique keeps the first occurrence of each node and the order
+        $matches = new \Peast\Selector\Matches(array(
+            array($b, $body[1]), array($a, $body[0]), array($b, null),
+            array($c, $body[2]), array($a, null)
+        ));
+        $matches->unique();
+        $this->assertSame(
+            array(array($b, $body[1]), array($a, $body[0]), array($c, $body[2])),
+            $matches->getMatches()
+        );
+
+        // map concatenates the results in order and removes duplicates
+        $matches = new \Peast\Selector\Matches(array(
+            array($body[0], $tree), array($body[1], $tree), array($body[2], $tree)
+        ));
+        $matches->map(function ($node) use ($a, $b, $c) {
+            $exp = $node->getExpression();
+            if ($exp === $b) {
+                return array();
+            }
+            return array(array($exp, $node), array($b, $node), array($a, $node));
+        });
+        $this->assertSame(
+            array(array($a, $body[0]), array($b, $body[0]), array($c, $body[2])),
+            $matches->getMatches()
+        );
+
+        // merge appends the other matches and removes duplicates
+        $matches = new \Peast\Selector\Matches(array(array($a, null)));
+        $matches->merge(array(
+            new \Peast\Selector\Matches(array(array($b, null), array($a, null))),
+            new \Peast\Selector\Matches(array(array($c, null), array($b, null)))
+        ));
+        $this->assertSame(array($a, $b, $c), $matches->getNodes());
+
+        // Selector groups that match the same nodes don't produce duplicates
+        $this->assertEquals(3, count($tree->query("Identifier, Identifier, Identifier")));
+    }
+
     public function testInvalidIndex()
     {
         $this->expectException('Exception');
