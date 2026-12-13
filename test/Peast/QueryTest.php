@@ -881,6 +881,44 @@ class QueryTest extends TestBase
         $this->assertEquals(1, count($tree->query('[value*="/"]')));
     }
 
+    public function testStringCompareCaseInsensitiveUnicode()
+    {
+        // Values: "ÀBC", "ſ" (long s), "K" (Kelvin sign), "abc"
+        $tree = \Peast\Peast::latest('"ÀBC"; "ſ"; "K"; "abc"')->parse();
+        $this->assertEquals(1, count($tree->query("[value=\"\xC3\xA0bc\" i]")));
+        $this->assertEquals(0, count($tree->query("[value=\"\xC3\xA0bc\"]")));
+        $this->assertEquals(1, count($tree->query("[value^=\"\xC3\xA0B\" i]")));
+        $this->assertEquals(1, count($tree->query("[value\$=\"\xC3\xA0bC\" i]")));
+        $this->assertEquals(1, count($tree->query('[value="S" i]')));
+        $this->assertEquals(0, count($tree->query('[value="S"]')));
+        $this->assertEquals(1, count($tree->query('[value="k" i]')));
+        $this->assertEquals(2, count($tree->query('[value*="b" i]')));
+        $this->assertEquals(1, count($tree->query('[value*="b"]')));
+        $this->assertEquals(1, count($tree->query('[value="ABC" i]')));
+    }
+
+    public function testStringCompareEdgeCases()
+    {
+        $tree = \Peast\Peast::latest('"abc\n"; x = 12; y = null; f(a)')->parse();
+        // The final newline is part of the value
+        $this->assertEquals(0, count($tree->query('[value="abc"]')));
+        $this->assertEquals(0, count($tree->query('[value$="abc"]')));
+        $this->assertEquals(0, count($tree->query('[value$="abc" i]')));
+        // Empty search values match every scalar value
+        $this->assertEquals(3, count($tree->query('Literal[value^=""]')));
+        $this->assertEquals(3, count($tree->query('Literal[value*=""]')));
+        $this->assertEquals(3, count($tree->query('Literal[value$=""]')));
+        // Numbers are compared using their string representation
+        $this->assertEquals(1, count($tree->query('[value^=1]')));
+        $this->assertEquals(1, count($tree->query('[value$="2"]')));
+        // Nodes and arrays never match
+        $this->assertEquals(0, count($tree->query('[callee^="f"]')));
+        $this->assertEquals(0, count($tree->query('[arguments*="a"]')));
+        // Longer search values do not match
+        $this->assertEquals(0, count($tree->query('[name^="aa"]')));
+        $this->assertEquals(0, count($tree->query('[name$="aa" i]')));
+    }
+
     public function testRegexRuntimeError()
     {
         // Force a PCRE runtime error with a low backtrack limit and without

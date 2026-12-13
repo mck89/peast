@@ -404,6 +404,21 @@ class Utils
     }
 
     /**
+     * Returns the name of the getter method of the given node property,
+     * or null if the node does not have that property
+     *
+     * @param Node\Node $node Node to consider
+     * @param string    $name Property name
+     *
+     * @return string|null
+     */
+    static public function getNodePropertyGetter(Node\Node $node, $name)
+    {
+        $props = self::getPropertiesMap($node);
+        return array_key_exists($name, $props) ? "get" . ucfirst($name) : null;
+    }
+
+    /**
      * Returns an expanded version of the traversable node properties.
      * The return of the function is an array of node properties
      * values with arrays flattened

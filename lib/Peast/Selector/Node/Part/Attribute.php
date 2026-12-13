@@ -142,20 +142,14 @@ class Attribute extends Part
     {
         $attr = $node;
         foreach ($this->names as $name) {
-            $attrFound = false;
-            if ($attr instanceof Node) {
-                $props = Utils::getNodeProperties($attr);
-                foreach ($props as $prop) {
-                    if ($prop["name"] === $name) {
-                        $attrFound = true;
-                        $attr = $attr->{$prop["getter"]}();
-                        break;
-                    }
-                }
-            }
-            if (!$attrFound) {
+            if (!($attr instanceof Node)) {
                 return false;
             }
+            $getter = Utils::getNodePropertyGetter($attr, $name);
+            if ($getter === null) {
+                return false;
+            }
+            $attr = $attr->$getter();
         }
         $bothStrings = is_string($attr) && is_string($this->value);
         switch ($this->operator) {
@@ -214,26 +208,78 @@ class Attribute extends Part
     }
 
     /**
-     * Compares two strings
+     * Compares two strings. Values that are not strings are compared
+     * using their string representation, while arrays and objects never
+     * match
      *
-     * @param string $v1                Search value
-     * @param string $v2                Compare value
-     * @param bool   $caseInsensitive   True if the search must be case insensitive
-     * @param bool   $matchStart        True if the search must be executed from the
+     * @param mixed $v1                 Search value
+     * @param mixed $v2                 Compare value
+     * @param bool  $caseInsensitive    True if the search must be case insensitive
+     * @param bool  $matchStart         True if the search must be executed from the
      *                                  beginning of the string
-     * @param bool   $matchEnd          True if the search must be executed from the
+     * @param bool  $matchEnd           True if the search must be executed from the
      *                                  end of the string
      *
      * @return bool
      */
     protected function compareStr($v1, $v2, $caseInsensitive, $matchStart, $matchEnd)
     {
+        if (is_array($v2) || is_object($v2)) {
+            return false;
+        }
+        $v1 = (string) $v1;
+        $v2 = (string) $v2;
+        // String functions fold only ASCII letters, while Unicode case folding
+        // can also match ASCII letters with other characters (for example "k"
+        // and the Kelvin sign), so non ASCII strings are compared with a regex
+        if ($caseInsensitive &&
+            (!mb_check_encoding($v1, "ASCII") || !mb_check_encoding($v2, "ASCII"))
+        ) {
+            return $this->compareStrUnicode($v1, $v2, $matchStart, $matchEnd);
+        }
+        $len1 = strlen($v1);
+        $len2 = strlen($v2);
+        if ($matchStart && $matchEnd) {
+            if ($len1 !== $len2) {
+                return false;
+            }
+            return $caseInsensitive ? strcasecmp($v1, $v2) === 0 : $v1 === $v2;
+        }
+        // Empty search values are handled here because substr_compare and
+        // strpos do not accept them on older PHP versions
+        if ($len1 === 0) {
+            return true;
+        } elseif ($len1 > $len2) {
+            return false;
+        } elseif ($matchStart) {
+            return substr_compare($v2, $v1, 0, $len1, $caseInsensitive) === 0;
+        } elseif ($matchEnd) {
+            return substr_compare($v2, $v1, -$len1, $len1, $caseInsensitive) === 0;
+        }
+        $pos = $caseInsensitive ? stripos($v2, $v1) : strpos($v2, $v1);
+        return $pos !== false;
+    }
+
+    /**
+     * Compares two strings using Unicode case insensitive matching
+     *
+     * @param string $v1            Search value
+     * @param string $v2            Compare value
+     * @param bool   $matchStart    True if the search must be executed from the
+     *                              beginning of the string
+     * @param bool   $matchEnd      True if the search must be executed from the
+     *                              end of the string
+     *
+     * @return bool
+     */
+    protected function compareStrUnicode($v1, $v2, $matchStart, $matchEnd)
+    {
+        // The D modifier prevents $ from matching before a final newline
         $regex = "#" .
                  ($matchStart ? "^" : "") .
                  preg_quote($v1, "#") .
                  ($matchEnd ? "$" : "") .
-                 "#u" .
-                 ($caseInsensitive ? "i" : "");
-        return (bool) preg_match($regex, $v2);
+                 "#uiD";
+        return preg_match($regex, $v2) === 1;
     }
 }

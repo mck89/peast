@@ -39,6 +39,7 @@ Changelog
 * Fixed bug where static class methods, accessors and fields named `prototype` were allowed
 * Fixed bug where hexadecimal numbers containing digits (e.g. `0x1F`) were not recognized in selectors
 * Fixed bug where invalid regexps in selectors attributes emitted warnings and regexp runtime errors were silently ignored: a `Selector\Exception` is now thrown. Fixed escaping of `#` in string attribute comparisons on PHP < 7.3
+* Fixed bug in selector where `^=`, `$=` and `*=` attribute comparisons on nodes or arrays (e.g. `[callee^="f"]`) threw a `TypeError` instead of not matching, and where `$=` and `=` comparisons ignored a final newline in the value
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
