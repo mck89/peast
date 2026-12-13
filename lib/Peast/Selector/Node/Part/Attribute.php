@@ -11,6 +11,7 @@ namespace Peast\Selector\Node\Part;
 
 use Peast\Syntax\Node\Node;
 use Peast\Syntax\Utils;
+use Peast\Selector\Exception;
 
 /**
  * Selector part attribute class
@@ -134,6 +135,8 @@ class Attribute extends Part
      * @param Node $parent  Parent node
      *
      * @return bool
+     *
+     * @throws Exception
      */
     public function check(Node $node, $parent = null)
     {
@@ -159,7 +162,15 @@ class Attribute extends Part
             case "=":
                 if ($bothStrings) {
                     if ($this->regex) {
-                        return preg_match($this->value, $attr);
+                        $match = preg_match($this->value, $attr);
+                        if ($match === false) {
+                            throw new Exception(
+                                "Error executing attribute regex " .
+                                $this->value . " (preg error code " .
+                                preg_last_error() . ")"
+                            );
+                        }
+                        return $match === 1;
                     }
                     return $this->compareStr(
                         $this->value, $attr, $this->caseInsensitive, true, true
@@ -219,7 +230,7 @@ class Attribute extends Part
     {
         $regex = "#" .
                  ($matchStart ? "^" : "") .
-                 preg_quote($v1) .
+                 preg_quote($v1, "#") .
                  ($matchEnd ? "$" : "") .
                  "#u" .
                  ($caseInsensitive ? "i" : "");

@@ -38,6 +38,7 @@ Changelog
 * Lone surrogate escape sequences (e.g. `"\uD800"`) in strings and templates are now decoded as the replacement character U+FFFD: previously they produced invalid UTF-8 (CESU-8 bytes) in the node value, so `json_encode` of the AST failed. The raw value is unchanged
 * Fixed bug where static class methods, accessors and fields named `prototype` were allowed
 * Fixed bug where hexadecimal numbers containing digits (e.g. `0x1F`) were not recognized in selectors
+* Fixed bug where invalid regexps in selectors attributes emitted warnings and regexp runtime errors were silently ignored: a `Selector\Exception` is now thrown. Fixed escaping of `#` in string attribute comparisons on PHP < 7.3
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

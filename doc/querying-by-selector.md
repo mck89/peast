@@ -102,7 +102,7 @@ Strings can be escaped using the backslash character, for example `[value='That\
 
 You can perform case-insensitive comparison using this syntax `[value='search' i]`.
 
-You can also search using a regexp in this way: `[value=/test\d+/i]`.
+You can also search using a regexp in this way: `[value=/test\d+/i]`. An invalid regexp throws a `Peast\Selector\Exception`, and so does an error during its execution (for example when PCRE backtrack limit is reached). Regexps are executed with `preg_match` on every checked node: if selectors come from untrusted input, be aware that a badly written regexp can be very slow (ReDoS).
 
 Sometimes it's useful to check also inner attributes, you can do it by separating attributes name with a dot.
 For example `FunctionDeclaration[id.name='funcName']` matches all `FunctionDeclaration` whose `id` attribute has a `name` attribute with the value "funcName".

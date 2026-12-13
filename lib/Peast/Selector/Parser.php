@@ -442,7 +442,14 @@ class Parser
             throw new Exception("Unterminated regex in attribute value");
         }
         $modifiers = $this->consumeWord();
-        return $sep . $reg . ($modifiers ?: "");
+        $regex = $sep . $reg . ($modifiers ?: "");
+        // Validate the regex now, so that an invalid pattern or modifier
+        // throws an exception instead of emitting a warning for every node
+        // and silently matching nothing
+        if (@preg_match($regex, "") === false) {
+            throw new Exception("Invalid regex in attribute value: " . $regex);
+        }
+        return $regex;
     }
 
     /**

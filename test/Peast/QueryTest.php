@@ -823,6 +823,37 @@ class QueryTest extends TestBase
         $q->get(1000);
     }
 
+    public function testStringCompareWithRegexChars()
+    {
+        $tree = \Peast\Peast::latest('"a#b"; "Ab#c"; "x.y"; "a/b"')->parse();
+        $this->assertEquals(1, count($tree->query('[value^="a#b"]')));
+        $this->assertEquals(1, count($tree->query('[value$="#c"]')));
+        $this->assertEquals(1, count($tree->query('[value*="B#" i]')));
+        $this->assertEquals(1, count($tree->query('[value="x.y"]')));
+        $this->assertEquals(0, count($tree->query('[value="x?y"]')));
+        $this->assertEquals(1, count($tree->query('[value*="/"]')));
+    }
+
+    public function testRegexRuntimeError()
+    {
+        // Force a PCRE runtime error with a low backtrack limit and without
+        // JIT, that has its own limits
+        $tree = \Peast\Peast::latest('"aaaaaaaaaaaaaaaaaaaab"')->parse();
+        $backtrackLimit = ini_get("pcre.backtrack_limit");
+        $jit = ini_get("pcre.jit");
+        ini_set("pcre.backtrack_limit", "10");
+        ini_set("pcre.jit", "0");
+        $exception = null;
+        try {
+            $tree->query("Literal[value=/(a+)+$/]");
+        } catch (\Exception $e) {
+            $exception = $e;
+        }
+        ini_set("pcre.backtrack_limit", $backtrackLimit);
+        ini_set("pcre.jit", $jit);
+        $this->assertInstanceOf('Peast\Selector\Exception', $exception);
+    }
+
     public function invalidSelectorsProvider()
     {
         return array(
@@ -840,6 +871,8 @@ class QueryTest extends TestBase
             array("[value='val]"),
             array("[value=/val]"),
             array("[value$=/val/]"),
+            array("[value=/[/]"),
+            array("[value=/val/z]"),
             array("[value=invalid]"),
             array("[value=1 i]"),
             array(":first-child()"),
