@@ -70,8 +70,17 @@ abstract class Node implements \JSONSerializable
      */
     public function getType()
     {
-        $class = explode("\\", get_class($this));
-        return array_pop($class);
+        // The type is requested for every node by the parser, the renderer,
+        // the traverser and the selectors, so it is computed once per class.
+        // Since this method is called so many times during rendering and
+        // traversing, the result is cached for a faster access
+        static $types = array();
+        $class = get_class($this);
+        if (!isset($types[$class])) {
+            $pos = strrpos($class, "\\");
+            $types[$class] = $pos === false ? $class : substr($class, $pos + 1);
+        }
+        return $types[$class];
     }
 
     /**
