@@ -43,6 +43,7 @@ Changelog
 * Fixed bug where U+2E2F (VERTICAL TILDE) was accepted as part of an identifier
 * Fixed bug where await expressions, for-await statements and "await using" declarations were allowed inside class static blocks
 * Fixed bug where "arguments" was allowed inside class field initializers and class static blocks
+* Fixed wrong start position of class fields with computed names
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

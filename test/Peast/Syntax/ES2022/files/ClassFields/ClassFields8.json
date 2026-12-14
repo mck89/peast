@@ -453,8 +453,8 @@
                         "location": {
                             "start": {
                                 "line": 11,
-                                "column": 2,
-                                "index": 121
+                                "column": 1,
+                                "index": 120
                             },
                             "end": {
                                 "line": 11,

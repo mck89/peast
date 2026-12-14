@@ -3287,7 +3287,10 @@ class Parser extends ParserAbstract
                 "parseInitializer"
             );
             $this->assertEndOfStatement();
-            $node = $this->createNode("PropertyDefinition", $prop);
+            //Computed names start from the opening bracket
+            $node = $this->createNode(
+                "PropertyDefinition", isset($prop[2]) ? $prop[2] : $prop[0]
+            );
             $node->setKey($prop[0]);
             if ($value) {
                 $node->setValue($value);
