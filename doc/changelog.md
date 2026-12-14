@@ -42,6 +42,7 @@ Changelog
 * Fixed bug in selector where `^=`, `$=` and `*=` attribute comparisons on nodes or arrays (e.g. `[callee^="f"]`) threw a `TypeError` instead of not matching, and where `$=` and `=` comparisons ignored a final newline in the value
 * Fixed bug where U+2E2F (VERTICAL TILDE) was accepted as part of an identifier
 * Fixed bug where await expressions, for-await statements and "await using" declarations were allowed inside class static blocks
+* Fixed bug where "arguments" was allowed inside class field initializers and class static blocks
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

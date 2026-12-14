@@ -221,6 +221,7 @@ class Parser extends ParserAbstract
             "inForLexDeclaration" => false,
             "inFormalParameters" => false,
             "inStaticBlock" => false,
+            "inClassInitializer" => false,
             "labels" => array()
         );
         //If async/await is not enabled remove the
@@ -395,6 +396,28 @@ class Parser extends ParserAbstract
         return $this->checkStrictBindingName(
             $this->parseIdentifier(static::$bindingIdentifier, $after)
         );
+    }
+
+    /**
+     * Parses an identifier reference. Class field initializers and static
+     * blocks can't reference "arguments", also inside arrow functions, since
+     * they are not evaluated in the scope of a function
+     *
+     * @return Node\Identifier|null
+     */
+    protected function parseIdentifierReference()
+    {
+        $node = $this->parseIdentifier(static::$identifierReference);
+        if ($node &&
+            $this->context->inClassInitializer &&
+            $node->getName() === "arguments"
+        ) {
+            $this->error(
+                "'arguments' is not allowed in class field initializers and static blocks",
+                $node->location->start
+            );
+        }
+        return $node;
     }
 
     /**
@@ -3213,6 +3236,7 @@ class Parser extends ParserAbstract
                 "allowSuperProperty" => true,
                 "allowSuperCall" => false,
                 "allowNewTarget" => true,
+                "inClassInitializer" => true,
                 "labels" => array()
             ), "parseStatementList"
         );
@@ -3257,7 +3281,8 @@ class Parser extends ParserAbstract
                     "allowIn" => true,
                     "allowSuperProperty" => true,
                     "allowSuperCall" => false,
-                    "allowNewTarget" => true
+                    "allowNewTarget" => true,
+                    "inClassInitializer" => true
                 ),
                 "parseInitializer"
             );
@@ -3445,7 +3470,9 @@ class Parser extends ParserAbstract
                 null,
                 "allowSuperProperty" => $this->context->allowSuperProperty,
                 "allowSuperCall" => $this->context->allowSuperCall,
-                "allowNewTarget" => $this->context->allowNewTarget
+                "allowNewTarget" => $this->context->allowNewTarget,
+                //Arrow functions don't have their own arguments
+                "inClassInitializer" => $this->context->inClassInitializer
             );
             if ($async) {
                 $flags["allowAwait"] = true;
@@ -3682,7 +3709,7 @@ class Parser extends ParserAbstract
             }
             return $this->completeNode($node);
 
-        } elseif ($key = $this->parseIdentifier(static::$identifierReference)) {
+        } elseif ($key = $this->parseIdentifierReference()) {
 
             $node = $this->createNode("Property", $key);
             $node->setShorthand(true);
@@ -4625,7 +4652,7 @@ class Parser extends ParserAbstract
             return $exp;
         } elseif ($exp = $this->parseClassExpression()) {
             return $exp;
-        } elseif ($exp = $this->parseIdentifier(static::$identifierReference)) {
+        } elseif ($exp = $this->parseIdentifierReference()) {
             return $exp;
         } elseif ($exp = $this->parseLiteral()) {
             return $exp;

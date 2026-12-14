@@ -1,0 +1,24 @@
+class foo {
+	static {
+		arguments:
+		;
+		function f () {
+			return arguments;
+		}
+	}
+}
+/**************************************************/
+class foo{static{arguments:;function f(){return arguments;}}}
+/**************************************************/
+class foo
+{
+	static
+	{
+		arguments:
+		;
+		function f (  )
+		{
+			return arguments;
+		}
+	}
+}
