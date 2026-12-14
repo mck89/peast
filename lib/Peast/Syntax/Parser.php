@@ -220,6 +220,7 @@ class Parser extends ParserAbstract
             "inBlock" => false,
             "inForLexDeclaration" => false,
             "inFormalParameters" => false,
+            "inStaticBlock" => false,
             "labels" => array()
         );
         //If async/await is not enabled remove the
@@ -3200,7 +3201,10 @@ class Parser extends ParserAbstract
         $this->scanner->consume("{");
         $statements = $this->isolateContext(
             array(
-                "allowAwait" => true,
+                //Await expressions are not allowed, but await is still
+                //reserved and can't be used as identifier
+                "allowAwait" => false,
+                "inStaticBlock" => true,
                 "inBlock" => true,
                 "allowReturn" => false,
                 "allowYield" => false,
@@ -3465,7 +3469,8 @@ class Parser extends ParserAbstract
                 array(
                     "allowYield" => false,
                     "allowAwait" => $async,
-                    "inFormalParameters" => false
+                    "inFormalParameters" => false,
+                    "inStaticBlock" => false
                 ) :
                 array("allowYield" => false, "inFormalParameters" => false),
                 "parseAssignmentExpression"
@@ -4761,10 +4766,13 @@ class Parser extends ParserAbstract
             break;
         }
 
-        //Exclude keywords that depend on parser context
+        //Exclude keywords that depend on parser context. Await is
+        //reserved also in class static blocks, where await expressions
+        //are not allowed
         if ($mode === self::ID_MIXED &&
             isset($this->contextKeywords[$value]) &&
-            $this->context->{$this->contextKeywords[$value]}
+            ($this->context->{$this->contextKeywords[$value]} ||
+            ($value === "await" && $this->context->inStaticBlock))
         ) {
             return null;
         }
