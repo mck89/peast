@@ -1834,7 +1834,12 @@ class Scanner
                ($char >= "A" && $char <= "Z") ||
                $char === "_" || $char === "$" ||
                (!$start && $char >= "0" && $char <= "9") ||
-               preg_match($start ? $this->idStartRegex : $this->idPartRegex, $char);
+               (
+                    // U+2E2F (VERTICAL TILDE) is in the Lm category but has the
+                    // Pattern_Syntax property, so it's neither ID_Start nor ID_Continue
+                    $char !== "\xE2\xB8\xAF" &&
+                    preg_match($start ? $this->idStartRegex : $this->idPartRegex, $char)
+                );
     }
 
     /**
