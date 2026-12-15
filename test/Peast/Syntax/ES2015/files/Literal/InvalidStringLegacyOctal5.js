@@ -1,0 +1,1 @@
+function f() { "\8"; "use strict"; }

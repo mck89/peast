@@ -1,0 +1,1 @@
+function f() { "\052"; "use strict"; }

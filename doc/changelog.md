@@ -53,6 +53,7 @@ Changelog
 * Fixed bug where filtering the root node of a query with `:first-child`, `:last-child`, `:nth-child` or `:nth-last-child` threw a `TypeError` instead of not matching
 * Fixed bug in selectors where leading spaces and spaces after commas were treated as a descendant combinator in `filter`, `:is` and `:not` (e.g. `:is(Literal, Identifier)`)
 * Fixed bug where selectors with trailing spaces or spaces before commas and closing parentheses (e.g. `Literal , Identifier`, `:is( Literal )`) were rejected
+* Fixed bug where legacy octal, `\8` and `\9` escape sequences were accepted in directives that precede `"use strict"` (e.g. `function f() { "\1"; "use strict"; }`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

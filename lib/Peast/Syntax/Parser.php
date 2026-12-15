@@ -588,8 +588,18 @@ class Parser extends ParserAbstract
                 $items[] = $this->completeNode($node);
                 //Strict mode is enabled only by the exact raw directive,
                 //escape sequences and line continuations are not allowed
-                if ($node->getDirective() === "use strict") {
+                if ($node->getDirective() === "use strict" &&
+                    !$this->scanner->getStrictMode()) {
                     $this->scanner->setStrictMode(true);
+                    //Strict mode applies to the whole prologue, so the
+                    //directives that precede this one must be validated too
+                    foreach ($items as $directive) {
+                        $literal = $directive->getExpression();
+                        $this->checkInvalidEscapeSequences(
+                            $literal->getRaw(), false, false, false,
+                            $literal->location->start
+                        );
+                    }
                 }
             } else {
                 $inPrologue = false;
@@ -5032,18 +5042,20 @@ class Parser extends ParserAbstract
     /**
      * Checks if the given string or number contains invalid escape sequences
      *
-     * @param string  $val                      Value to check
-     * @param bool    $number                   True if the value is a number
-     * @param bool    $forceLegacyOctalCheck    True to force legacy octal
-     *                                          form check
-     * @param bool    $taggedTemplate           True if the value is a tagged
-     *                                          template
+     * @param string   $val                      Value to check
+     * @param bool     $number                   True if the value is a number
+     * @param bool     $forceLegacyOctalCheck    True to force legacy octal
+     *                                           form check
+     * @param bool     $taggedTemplate           True if the value is a tagged
+     *                                           template
+     * @param Position $position                 Error position, by default the
+     *                                           current scanner position
      *
      * @return void
      */
     protected function checkInvalidEscapeSequences(
         $val, $number = false, $forceLegacyOctalCheck = false,
-        $taggedTemplate = false
+        $taggedTemplate = false, $position = null
     ) {
         if ($this->features->skipEscapeSeqCheckInTaggedTemplates &&
             $taggedTemplate) {
@@ -5054,14 +5066,16 @@ class Parser extends ParserAbstract
             if ($val && $val[0] === "0" && preg_match("#^0[0-9_]+$#", $val)) {
                 if ($checkLegacyOctal) {
                     $this->error(
-                        "Octal literals are not allowed in strict mode"
+                        "Octal literals are not allowed in strict mode",
+                        $position
                     );
                 }
                 if ($this->features->numericLiteralSeparator &&
                     strpos($val, '_') !== false
                 ) {
                     $this->error(
-                        "Numeric separators are not allowed in legacy octal numbers"
+                        "Numeric separators are not allowed in legacy octal numbers",
+                        $position
                     );
                 }
             }
@@ -5095,7 +5109,7 @@ class Parser extends ParserAbstract
                         } else {
                             $err = "Octal literals are not allowed in strict mode";
                         }
-                        $this->error($err);
+                        $this->error($err, $position);
                     }
                 }
             }
@@ -5103,7 +5117,7 @@ class Parser extends ParserAbstract
             if (preg_match_all('#(\\\\+)u\{([0-9a-fA-F]+)\}#', $val, $m, PREG_SET_ORDER)) {
                 foreach ($m as $match) {
                     if (strlen($match[1]) % 2 && Utils::baseToNumber($match[2], 16) > 0x10FFFF) {
-                        $this->error("Undefined Unicode code-point");
+                        $this->error("Undefined Unicode code-point", $position);
                     }
                 }
             }
