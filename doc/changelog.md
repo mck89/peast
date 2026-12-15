@@ -47,6 +47,7 @@ Changelog
 * Fixed bug where dynamic imports were accepted as callee of new expressions without parentheses (e.g. `new import("a")`)
 * Fixed bug where super calls were accepted as callee of new expressions without parentheses (e.g. `new super()`)
 * Fixed bug where `import.meta` was rejected as callee of new expressions (e.g. `new import.meta.X()`)
+* Fixed bug where `let` followed by a new line and `yield` or `await` was accepted inside generators and async functions
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
