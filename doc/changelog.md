@@ -52,6 +52,7 @@ Changelog
 * Fixed bug in selectors where `:nth-child(0)` and `:nth-last-child(0)` were rejected, and `:nth-child(0n)` and `:nth-last-child(0n)` matched respectively the last and the first child instead of nothing
 * Fixed bug where filtering the root node of a query with `:first-child`, `:last-child`, `:nth-child` or `:nth-last-child` threw a `TypeError` instead of not matching
 * Fixed bug in selectors where leading spaces and spaces after commas were treated as a descendant combinator in `filter`, `:is` and `:not` (e.g. `:is(Literal, Identifier)`)
+* Fixed bug where selectors with trailing spaces or spaces before commas and closing parentheses (e.g. `Literal , Identifier`, `:is( Literal )`) were rejected
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

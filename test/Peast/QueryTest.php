@@ -926,7 +926,19 @@ class QueryTest extends TestBase
             array(":has(DebuggerStatement, Literal)", 1),
             array(" > IfStatement", 1),
             array("Literal, > IfStatement", 1),
-            array("Literal, > Literal", 0)
+            array("Literal, > Literal", 0),
+            array("Program ", 1),
+            array("Program\n\t", 1),
+            array("Literal , Program", 1),
+            array(":is(Program )", 1),
+            array(":is( Literal , Program ) ", 1),
+            array(":not( Program )", 0),
+            array(":has( Literal )", 1),
+            array(":has( DebuggerStatement )", 0),
+            array("Program > IfStatement ", 1),
+            array("Program IfStatement ", 1),
+            array(":is( Program ) > IfStatement ", 1),
+            array(":is( Program ) IfStatement , Literal ", 1)
         );
     }
 
@@ -1047,6 +1059,16 @@ class QueryTest extends TestBase
             array(":not()"),
             array(":not(Literal>)"),
             array(":invalid"),
+            array(" "),
+            array("Literal,"),
+            array("Literal , "),
+            array("Literal , , Literal"),
+            array("Literal > "),
+            array("Literal > , Literal"),
+            array("Literal )"),
+            array(":is( )"),
+            array(":is(Literal , )"),
+            array(":is(Literal > )"),
         );
     }
 

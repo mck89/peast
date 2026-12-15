@@ -547,8 +547,9 @@ class Parser
         $ws = $this->consumeWhitespaces();
         if ($combinator = $this->consumeAny($this->combinators, true)) {
             $this->consumeWhitespaces();
-        } elseif ($ws) {
-            //If there's no other combinators use the space
+        } elseif ($ws && !in_array($this->getChar(), array(null, ",", ")"), true)) {
+            //If there's no other combinators use the space, unless it's a
+            //trailing space at the end of the selector group
             $combinator = " ";
         } else {
             $combinator = null;
