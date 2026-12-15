@@ -42,8 +42,35 @@ class Utils
             } else {
                 throw new EncodingException("String contains invalid UTF-8");
             }
+        } elseif ($ret === false) {
+            //PCRE runtime errors, for example when its limits are reached
+            throw new EncodingException(
+                "Unable to split the string (PCRE error code: " .
+                preg_last_error() . ")"
+            );
         }
         return $ret;
+    }
+
+    /**
+     * Converts a string to UTF-8
+     *
+     * @param string $str      String to convert
+     * @param string $encoding Encoding of the string
+     *
+     * @return string
+     *
+     * @throws EncodingException
+     */
+    static public function convertToUTF8($str, $encoding)
+    {
+        try {
+            return mb_convert_encoding($str, "UTF-8", $encoding);
+        } catch (\ValueError $e) {
+            //Thrown by PHP 8+ if the encoding is invalid, previous versions
+            //emit a warning
+            throw new EncodingException($e->getMessage());
+        }
     }
 
     /**

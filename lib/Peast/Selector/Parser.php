@@ -87,12 +87,14 @@ class Parser
      * @param string $selector  Selector string
      * @param array  $options   Options array. See Query class
      *                          documentation for available options
+     *
+     * @throws \Peast\Syntax\EncodingException
      */
     public function __construct($selector, $options = array())
     {
         $encoding = isset($options["encoding"]) ? $options["encoding"] : null;
         if ($encoding && !preg_match("/UTF-?8/i", $encoding)) {
-            $selector = mb_convert_encoding($selector, "UTF-8", $encoding);
+            $selector = Utils::convertToUTF8($selector, $encoding);
         }
         $this->selector = $selector;
         $this->length = strlen($selector);

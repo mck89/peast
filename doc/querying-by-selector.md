@@ -26,7 +26,7 @@ Options
 -------------
 The Query class constructor takes an optional associative array of options.
 Available options are:
-* "encoding": to specify the encoding of the selector, if not specified the parser will assume UTF-8.
+* "encoding": to specify the encoding of the selector, if not specified the parser will assume UTF-8. On PHP 8+ an invalid encoding throws a `Peast\Syntax\EncodingException`.
 
 Methods
 -------------

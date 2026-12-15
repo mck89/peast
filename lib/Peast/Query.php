@@ -54,6 +54,7 @@ class Query implements \IteratorAggregate, \Countable
      * @return $this
      *
      * @throws Selector\Exception
+     * @throws Syntax\EncodingException
      */
     public function find($selector)
     {
@@ -72,6 +73,7 @@ class Query implements \IteratorAggregate, \Countable
      * @return $this
      *
      * @throws Selector\Exception
+     * @throws Syntax\EncodingException
      */
     public function filter($selector)
     {

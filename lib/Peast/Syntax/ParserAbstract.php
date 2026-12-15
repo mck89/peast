@@ -222,6 +222,10 @@ abstract class ParserAbstract
             //Restore the context and re-throw the exception
             $this->context = $oldContext;
             throw $e;
+        } catch (\Throwable $e) {
+            //PHP 7+ errors don't extend Exception
+            $this->context = $oldContext;
+            throw $e;
         }
 
         //Restore previous context

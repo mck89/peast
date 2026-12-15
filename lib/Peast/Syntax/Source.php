@@ -70,7 +70,7 @@ class Source
 
         //Convert to UTF8 if needed
         if ($encoding && !preg_match("/UTF-?8/i", $encoding)) {
-            $source = mb_convert_encoding($source, "UTF-8", $encoding);
+            $source = Utils::convertToUTF8($source, $encoding);
         }
 
         if (!preg_match('//u', $source)) {

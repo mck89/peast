@@ -1,6 +1,7 @@
 <?php
 namespace Peast\test\Syntax;
 
+use Peast\Syntax\EncodingException;
 use Peast\Syntax\Source;
 use Peast\Syntax\Utils;
 use Peast\test\TestBase;
@@ -88,6 +89,35 @@ class SourceTest extends TestBase
             mb_convert_encoding($str, "UTF-16BE", "UTF-8"), "UTF-16BE"
         );
         $this->assertSourceChars(Utils::stringToUTF8Array($str), $source);
+    }
+
+    public function testExceptionOnInvalidSourceEncoding()
+    {
+        if (!class_exists("ValueError")) {
+            $this->markTestSkipped("Invalid encodings throw only on PHP 8+");
+        }
+        $this->expectException('Peast\Syntax\EncodingException');
+        new Source("a", "INVALID");
+    }
+
+    public function testExceptionOnPCREErrorInStringToUTF8Array()
+    {
+        $oldJit = ini_set("pcre.jit", "0");
+        $oldLimit = ini_set("pcre.backtrack_limit", "0");
+        $exception = $result = null;
+        try {
+            $result = Utils::stringToUTF8Array("abc");
+        } catch (EncodingException $e) {
+            $exception = $e;
+        }
+        ini_set("pcre.backtrack_limit", $oldLimit);
+        if ($oldJit !== false) {
+            ini_set("pcre.jit", $oldJit);
+        }
+        if ($result) {
+            $this->markTestSkipped("The PCRE limit is not applied");
+        }
+        $this->assertNotNull($exception);
     }
 
     public function invalidUTF8Provider()

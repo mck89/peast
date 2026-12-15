@@ -54,6 +54,8 @@ Changelog
 * Fixed bug in selectors where leading spaces and spaces after commas were treated as a descendant combinator in `filter`, `:is` and `:not` (e.g. `:is(Literal, Identifier)`)
 * Fixed bug where selectors with trailing spaces or spaces before commas and closing parentheses (e.g. `Literal , Identifier`, `:is( Literal )`) were rejected
 * Fixed bug where legacy octal, `\8` and `\9` escape sequences were accepted in directives that precede `"use strict"` (e.g. `function f() { "\1"; "use strict"; }`)
+* Fixed bug where an invalid `sourceEncoding` option, or an invalid `encoding` option in queries, threw a `ValueError` on PHP 8: a `Syntax\EncodingException` is now thrown. The same exception is thrown when a PCRE error occurs while splitting a string in characters
+* Fixed bug where the parser context was not restored when a PHP `Error` was thrown during the parsing
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

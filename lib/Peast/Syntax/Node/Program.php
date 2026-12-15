@@ -102,6 +102,7 @@ class Program extends Node
      * @return Query
      *
      * @throws Selector\Exception
+     * @throws \Peast\Syntax\EncodingException
      */
     public function query($selector, $options = array())
     {

@@ -854,6 +854,16 @@ class QueryTest extends TestBase
         }
     }
 
+    public function testExceptionOnInvalidEncoding()
+    {
+        if (!class_exists("ValueError")) {
+            $this->markTestSkipped("Invalid encodings throw only on PHP 8+");
+        }
+        $tree = \Peast\Peast::latest("a")->parse();
+        $this->expectException('Peast\Syntax\EncodingException');
+        $tree->query("Identifier", array("encoding" => "INVALID"));
+    }
+
     public function testMatchesUnique()
     {
         $tree = \Peast\Peast::latest("a; b; c")->parse();
