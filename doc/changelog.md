@@ -51,6 +51,7 @@ Changelog
 * Fixed bug where `eval` and `arguments` were accepted as shorthand properties with initializer in destructuring assignments in strict mode code (e.g. `({ eval = 0 } = {})`)
 * Fixed bug in selectors where `:nth-child(0)` and `:nth-last-child(0)` were rejected, and `:nth-child(0n)` and `:nth-last-child(0n)` matched respectively the last and the first child instead of nothing
 * Fixed bug where filtering the root node of a query with `:first-child`, `:last-child`, `:nth-child` or `:nth-last-child` threw a `TypeError` instead of not matching
+* Fixed bug in selectors where leading spaces and spaces after commas were treated as a descendant combinator in `filter`, `:is` and `:not` (e.g. `:is(Literal, Identifier)`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

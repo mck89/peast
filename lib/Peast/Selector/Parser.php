@@ -130,6 +130,9 @@ class Parser
     {
         $selector = new Node\Selector;
         do {
+            //Leading spaces are not significant, so they must be consumed here
+            //otherwise they would be treated as a descendant combinator
+            $this->consumeWhitespaces();
             $first = true;
             $group = new Node\Group;
             while (true) {

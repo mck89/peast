@@ -913,7 +913,20 @@ class QueryTest extends TestBase
             array(":nth-last-child(n)", 0),
             array(":not(:first-child)", 1),
             array(":not(:nth-child(1))", 1),
-            array(":is(:first-child,Program)", 1)
+            array(":is(:first-child,Program)", 1),
+            array(" Program", 1),
+            array("Literal, Program", 1),
+            array("Literal,\n\tProgram", 1),
+            array("Literal, Identifier", 0),
+            array(":is( Program)", 1),
+            array(":is(Literal, Program)", 1),
+            array(":not( Program)", 0),
+            array(":not(Literal, Program)", 0),
+            array(":has( Literal)", 1),
+            array(":has(DebuggerStatement, Literal)", 1),
+            array(" > IfStatement", 1),
+            array("Literal, > IfStatement", 1),
+            array("Literal, > Literal", 0)
         );
     }
 
