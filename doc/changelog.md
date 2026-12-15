@@ -45,6 +45,8 @@ Changelog
 * Fixed bug where "arguments" was allowed inside class field initializers and class static blocks
 * Fixed wrong start position of class fields with computed names
 * Fixed bug where dynamic imports were accepted as callee of new expressions without parentheses (e.g. `new import("a")`)
+* Fixed bug where super calls were accepted as callee of new expressions without parentheses (e.g. `new super()`)
+* Fixed bug where `import.meta` was rejected as callee of new expressions (e.g. `new import.meta.X()`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

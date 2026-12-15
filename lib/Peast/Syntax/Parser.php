@@ -4221,11 +4221,14 @@ class Parser extends ParserAbstract
                 }
                 $newTokens[] = $newToken;
             }
-        } elseif ($this->features->importMeta &&
+        }
+
+        //import.meta, it can also be the operand of "new"
+        if (!$object &&
+            $this->features->importMeta &&
             $this->sourceType === \Peast\Peast::SOURCE_TYPE_MODULE &&
             $this->scanner->isBefore(array(array("import", ".")), true)
         ) {
-            //import.meta
             $importToken = $this->scanner->consume("import");
             $this->scanner->consume(".");
             if (!$this->scanner->consume("meta")) {
@@ -4253,13 +4256,21 @@ class Parser extends ParserAbstract
             return null;
         }
 
-        //Import calls are call expressions, so they can be the operand of "new"
-        //only if they are wrapped in parentheses
-        if ($newTokensCount && $object instanceof Node\ImportExpression) {
-            $this->error(
-                "Import call can't appear in new expressions",
-                $object->location->start
-            );
+        //Import and super calls are call expressions, so they can be the operand
+        //of "new" only if they are wrapped in parentheses. At this point a
+        //CallExpression can only be a super call
+        if ($newTokensCount) {
+            if ($object instanceof Node\ImportExpression) {
+                $this->error(
+                    "Import call can't appear in new expressions",
+                    $object->location->start
+                );
+            } elseif ($object instanceof Node\CallExpression) {
+                $this->error(
+                    "Super call can't appear in new expressions",
+                    $object->location->start
+                );
+            }
         }
 
         //Arrow functions with parenthesized parameters are returned by
