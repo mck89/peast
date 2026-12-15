@@ -72,7 +72,7 @@ class Combinator
             $pr2 = $p2->getPriority();
             if ($pr1 === $pr2) {
                 return 0;
-            } elseif ($pr1 < $pr2) {
+            } elseif ($pr1 > $pr2) {
                 return -1;
             } else {
                 return 1;
