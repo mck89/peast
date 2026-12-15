@@ -4253,6 +4253,15 @@ class Parser extends ParserAbstract
             return null;
         }
 
+        //Import calls are call expressions, so they can be the operand of "new"
+        //only if they are wrapped in parentheses
+        if ($newTokensCount && $object instanceof Node\ImportExpression) {
+            $this->error(
+                "Import call can't appear in new expressions",
+                $object->location->start
+            );
+        }
+
         //Arrow functions with parenthesized parameters are returned by
         //parsePrimaryExpression and they can't be followed by anything else
         if ($object instanceof Node\ArrowFunctionExpression) {

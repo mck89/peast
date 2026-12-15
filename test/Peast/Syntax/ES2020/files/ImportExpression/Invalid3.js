@@ -1,0 +1,1 @@
+new import("module.js");

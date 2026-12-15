@@ -44,6 +44,7 @@ Changelog
 * Fixed bug where await expressions, for-await statements and "await using" declarations were allowed inside class static blocks
 * Fixed bug where "arguments" was allowed inside class field initializers and class static blocks
 * Fixed wrong start position of class fields with computed names
+* Fixed bug where dynamic imports were accepted as callee of new expressions without parentheses (e.g. `new import("a")`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
