@@ -52,6 +52,10 @@ class PseudoSimple extends Pseudo
                 return $node instanceof Declaration;
             case "last-child":
             case "first-child":
+                //The root node has no parent, so it isn't a child of any node
+                if (!$parent) {
+                    return false;
+                }
                 $first = $this->name === "first-child";
                 $props = Utils::getExpandedNodeProperties($parent);
                 return count($props) > 0 && (

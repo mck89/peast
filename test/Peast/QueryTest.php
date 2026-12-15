@@ -668,6 +668,44 @@ class QueryTest extends TestBase
                 "selector pseudo nth-last-child -n", null
             ),
             array(
+                "AssignmentExpression > ArrayExpression > :nth-child(0)", 0,
+                "selector pseudo nth-child 0", null
+            ),
+            array(
+                "AssignmentExpression > ArrayExpression > :nth-child(0n)", 0,
+                "selector pseudo nth-child 0n", null
+            ),
+            array(
+                "AssignmentExpression > ArrayExpression > :nth-child(0n+0)", 0,
+                "selector pseudo nth-child 0n+0", null
+            ),
+            array(
+                "AssignmentExpression > ArrayExpression > :nth-last-child(0)", 0,
+                "selector pseudo nth-last-child 0", null
+            ),
+            array(
+                "AssignmentExpression > ArrayExpression > :nth-last-child(0n)", 0,
+                "selector pseudo nth-last-child 0n", null
+            ),
+            array(
+                "AssignmentExpression > ArrayExpression > :nth-last-child(0n+0)", 0,
+                "selector pseudo nth-last-child 0n+0", null
+            ),
+            array(
+                "AssignmentExpression > ArrayExpression > :nth-child(0n+2)", 1,
+                "selector pseudo nth-child 0n+2",
+                array(
+                    array("Literal", 2)
+                )
+            ),
+            array(
+                "AssignmentExpression > ArrayExpression > :nth-last-child(0n+2)", 1,
+                "selector pseudo nth-last-child 0n+2",
+                array(
+                    array("Literal", 29)
+                )
+            ),
+            array(
                 "AssignmentExpression > ArrayExpression > :not([value<29])", 2,
                 "selector pseudo not filter",
                 array(
@@ -861,6 +899,31 @@ class QueryTest extends TestBase
 
         // Selector groups that match the same nodes don't produce duplicates
         $this->assertEquals(3, count($tree->query("Identifier, Identifier, Identifier")));
+    }
+
+    public function rootFilterProvider()
+    {
+        return array(
+            array("Program", 1),
+            array(":first-child", 0),
+            array(":last-child", 0),
+            array(":nth-child(1)", 0),
+            array(":nth-child(n)", 0),
+            array(":nth-last-child(1)", 0),
+            array(":nth-last-child(n)", 0),
+            array(":not(:first-child)", 1),
+            array(":not(:nth-child(1))", 1),
+            array(":is(:first-child,Program)", 1)
+        );
+    }
+
+    /**
+     * @dataProvider rootFilterProvider
+     */
+    public function testFilterOnRoot($selector, $count)
+    {
+        $query = new \Peast\Query($this->getTree());
+        $this->assertSame($count, $query->filter($selector)->count());
     }
 
     public function testInvalidIndex()

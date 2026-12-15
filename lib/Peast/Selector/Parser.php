@@ -283,7 +283,9 @@ class Parser
             }
             if (!$error) {
                 $this->consumeWhitespaces();
-                if ($indices = $this->consumeRegex("-?\d*n(?:\+\d+)?|\d+")) {
+                $indices = $this->consumeRegex("-?\d*n(?:\+\d+)?|\d+");
+                //Strict comparison is required because "0" is falsy
+                if ($indices !== null) {
                     $indices = explode("n", $indices);
                     if (count($indices) === 1) {
                         $part->setOffset((int) $indices[0]);

@@ -77,6 +77,12 @@ class PseudoIndex extends Pseudo
      */
     public function check(Node $node, $parent = null)
     {
+        //The root node has no parent, so it isn't a child of any node.
+        //If step and offset are both 0 the only selected index is 0, but
+        //indices start from 1, so nothing can match
+        if (!$parent || (!$this->step && !$this->offset)) {
+            return false;
+        }
         $props = Utils::getExpandedNodeProperties($parent);
         $count = count($props);
         $reverse = $this->name === "nth-last-child";
