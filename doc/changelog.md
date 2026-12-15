@@ -48,6 +48,7 @@ Changelog
 * Fixed bug where super calls were accepted as callee of new expressions without parentheses (e.g. `new super()`)
 * Fixed bug where `import.meta` was rejected as callee of new expressions (e.g. `new import.meta.X()`)
 * Fixed bug where `let` followed by a new line and `yield` or `await` was accepted inside generators and async functions
+* Fixed bug where `eval` and `arguments` were accepted as shorthand properties with initializer in destructuring assignments in strict mode code (e.g. `({ eval = 0 } = {})`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

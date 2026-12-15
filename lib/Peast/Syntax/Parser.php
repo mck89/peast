@@ -485,7 +485,7 @@ class Parser extends ParserAbstract
             if ($value && $node->getShorthand() && $key !== $value) {
                 $loc = $node->location;
                 $valNode = $this->createNode("AssignmentPattern", $loc->start);
-                $valNode->setLeft($key);
+                $valNode->setLeft($this->checkStrictBindingName($key));
                 $valNode->setRight($value);
                 $this->completeNode($valNode, $loc->end);
                 unset($this->coverInitNames[$loc->start->getIndex()]);
