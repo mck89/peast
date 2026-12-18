@@ -1,0 +1,1 @@
+var a・b, c･d, e\u30FBf, g\u{FF65}h;
