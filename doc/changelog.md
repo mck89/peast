@@ -58,6 +58,7 @@ Changelog
 * Fixed bug where the parser context was not restored when a PHP `Error` was thrown during the parsing
 * Fixed bug where U+30FB (KATAKANA MIDDLE DOT) and U+FF65 (HALFWIDTH KATAKANA MIDDLE DOT) were not allowed in identifiers
 * Fixed bug where the closing tag of JSX fragments was not validated, so invalid code like `<></a>` or `<></;` was accepted
+* Fixed bug where the `in` operator was rejected inside JSX expressions and spreads when the JSX element was in the head of a `for` statement (e.g. `for (var x = <a b={c in d}/>;;);`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

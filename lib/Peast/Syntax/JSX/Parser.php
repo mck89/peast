@@ -32,6 +32,20 @@ trait Parser
     }
 
     /**
+     * Parses an assignment expression inside jsx braces
+     *
+     * @return \Peast\Syntax\Node\Node|null
+     */
+    protected function parseJSXAssignmentExpression()
+    {
+        // Expressions between braces always allow the "in" operator, even
+        // when the jsx element is inside the head of a "for" statement
+        return $this->isolateContext(
+            array("allowIn" => true), "parseAssignmentExpression"
+        );
+    }
+
+    /**
      * Parses a jsx fragment
      *
      * @return \Peast\Syntax\Node\JSX\JSXFragment|null
@@ -117,7 +131,7 @@ trait Parser
             return $node;
         } elseif ($startToken = $this->scanner->consume("{")) {
             $spread = $this->scanner->consume("...");
-            $exp = $this->parseAssignmentExpression();
+            $exp = $this->parseJSXAssignmentExpression();
             $midPos = $this->scanner->getPosition();
             if (($spread && !$exp) || !$this->scanner->consume("}")) {
                 $this->error();
@@ -343,7 +357,7 @@ trait Parser
 
         if (
             $this->scanner->consume("...") &&
-            ($exp = $this->parseAssignmentExpression()) &&
+            ($exp = $this->parseJSXAssignmentExpression()) &&
             $this->scanner->consume("}")
         ) {
             $node = $this->createJSXNode("JSXSpreadAttribute", $openToken);
@@ -376,7 +390,7 @@ trait Parser
             } elseif ($startExp = $this->scanner->consume("{")) {
 
                 if (
-                    ($exp = $this->parseAssignmentExpression()) &&
+                    ($exp = $this->parseJSXAssignmentExpression()) &&
                     $this->scanner->consume("}")
                 ) {
 
