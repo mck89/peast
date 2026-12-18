@@ -2678,10 +2678,10 @@ class Parser extends ParserAbstract
                 $node->setSpecifiers($specifiers);
                 if ($source = $this->parseFromClause()) {
                     $node->setSource($source);
-                }
-                if ($this->features->importAttributes &&
-                    ($attrs = $this->parseWithClause())) {
-                    $node->setAttributes($attrs);
+                    if ($this->features->importAttributes &&
+                        ($attrs = $this->parseWithClause())) {
+                        $node->setAttributes($attrs);
+                    }
                 }
                 $this->assertEndOfStatement();
                 return $this->completeNode($node);
