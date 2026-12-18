@@ -416,18 +416,25 @@ class Utils
      */
     static public function getNodeProperties(Node\Node $node, $traversable = false)
     {
-        $props = self::getPropertiesMap($node);
-        return array_map(
-            function ($prop) {
-                $ucProp = ucfirst($prop);
-                return array(
-                    "name" => $prop,
-                    "getter" => "get$ucProp",
-                    "setter" => "set$ucProp"
-                );
-            },
-            array_keys($traversable ? array_filter($props) : $props)
-        );
+        static $cache = array();
+
+        $className = get_class($node);
+        $key = $traversable ? 1 : 0;
+        if (!isset($cache[$className][$key])) {
+            $props = self::getPropertiesMap($node);
+            $cache[$className][$key] = array_map(
+                function ($prop) {
+                    $ucProp = ucfirst($prop);
+                    return array(
+                        "name" => $prop,
+                        "getter" => "get$ucProp",
+                        "setter" => "set$ucProp"
+                    );
+                },
+                array_keys($traversable ? array_filter($props) : $props)
+            );
+        }
+        return $cache[$className][$key];
     }
 
     /**
