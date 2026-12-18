@@ -57,6 +57,7 @@ Changelog
 * Fixed bug where an invalid `sourceEncoding` option, or an invalid `encoding` option in queries, threw a `ValueError` on PHP 8: a `Syntax\EncodingException` is now thrown. The same exception is thrown when a PCRE error occurs while splitting a string in characters
 * Fixed bug where the parser context was not restored when a PHP `Error` was thrown during the parsing
 * Fixed bug where U+30FB (KATAKANA MIDDLE DOT) and U+FF65 (HALFWIDTH KATAKANA MIDDLE DOT) were not allowed in identifiers
+* Fixed bug where the closing tag of JSX fragments was not validated, so invalid code like `<></a>` or `<></;` was accepted
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

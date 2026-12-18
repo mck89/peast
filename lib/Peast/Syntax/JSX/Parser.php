@@ -55,8 +55,8 @@ trait Parser
 
         if (!($startClosingToken = $this->scanner->consume("<")) ||
             !$this->scanner->consume("/") ||
-            !$this->scanner->reconsumeCurrentTokenInJSXMode() ||
-            $endOpeningToken->value !== ">") {
+            !($endClosingToken = $this->scanner->reconsumeCurrentTokenInJSXMode()) ||
+            $endClosingToken->value !== ">") {
             $this->error();
         }
         $this->scanner->consumeToken();
