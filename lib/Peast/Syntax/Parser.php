@@ -5025,7 +5025,9 @@ class Parser extends ParserAbstract
                     $options = $this->isolateContext(
                         array("allowIn" => true), "parseAssignmentExpression"
                     );
-                    $this->scanner->consume(",");
+                    if ($options) {
+                        $this->scanner->consume(",");
+                    }
                 }
                 if ($this->scanner->consume(")")) {
                     $node = $this->createNode("ImportExpression", $token);
