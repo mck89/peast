@@ -86,6 +86,42 @@ class RendererTest extends TestBase
         $this->assertEquals($result . ";", $res);
     }
 
+    public function shorthandPropertyChangedProvider()
+    {
+        return array(
+            array("x={a,b}", "setValue", "x={a:c,b};"),
+            array("x={a,b}", "setKey", "x={c:a,b};"),
+            array("({a=1}=b)", "setValue", "({a:c}=b);"),
+            array("({a=1}=b)", "setKey", "({c:a=1}=b);")
+        );
+    }
+
+    /**
+     * @dataProvider shorthandPropertyChangedProvider
+     */
+    public function testShorthandPropertyChanged($source, $method, $result)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $query = $tree->query("Property");
+        $identifier = new \Peast\Syntax\Node\Identifier;
+        $identifier->setName("c");
+        $query->get(0)->$method($identifier);
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($result, $res);
+    }
+
+    public function testDeeplyNestedPatternsWithDefaults()
+    {
+        $levels = 40;
+        $source = "(" . str_repeat("{a:", $levels) . "a=1" .
+                  str_repeat("}=1", $levels - 1) . "}=x);";
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $expected = "(" . str_repeat("{a:", $levels - 1) . "{a=1}" .
+                    str_repeat("=1}", $levels - 1) . "=x);";
+        $this->assertEquals($expected, $res);
+    }
+
     public function commentsRenderingProvider()
     {
         return array(

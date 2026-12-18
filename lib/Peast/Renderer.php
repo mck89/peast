@@ -683,7 +683,12 @@ class Renderer
                 //A computed key is never equal to the value, even when the
                 //code is the same, so it can't use the shorthand form
                 $computed = $node->getComputed();
-                if (!$computed && $valueType === "AssignmentPattern" &&
+                //Only an identifier on the left can be equal to the key: the
+                //check avoids rendering again nested patterns, whose cost
+                //would double at every level
+                if (!$computed && $keyType === "Identifier" &&
+                    $valueType === "AssignmentPattern" &&
+                    $value->getLeft()->getType() === "Identifier" &&
                     $compiledKey === $this->renderNode($value->getLeft())) {
                     $code .= $compiledValue;
                 } else {
@@ -712,9 +717,16 @@ class Renderer
                                  preg_replace("/^[^(]+/", "", $compiledValue);
                     } elseif ($computed || $keyType !== "Identifier" ||
                               $valueType !== "Identifier" ||
-                              $compiledKey !== $compiledValue
+                              $compiledKey !== $compiledValue ||
+                              //{__proto__:__proto__} sets the prototype,
+                              //while {__proto__} defines a property
+                              ($key->getName() === "__proto__" &&
+                               !$node->getShorthand())
                     ) {
-                        $code .= ($node->getShorthand() ? "=" : ":") .
+                        //The shorthand flag can be true even here if key or
+                        //value have been changed after parsing, but only the
+                        //colon form is valid when they differ
+                        $code .= ":" .
                                  $this->renderOpts->sao .
                                  $compiledValue;
                     }

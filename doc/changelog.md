@@ -62,6 +62,9 @@ Changelog
 * Fixed bug where a double trailing comma was accepted in import calls without options (e.g. `import(a,,)`)
 * Fixed bug where import attributes were accepted in export declarations without a `from` clause (e.g. `export {a} with {type: "json"}`)
 * Fixed bug where object properties with a computed key equal to their value were rendered in shorthand form (e.g. `{[a]: a}` rendered as `{[a]}`)
+* Fixed bug where `{__proto__: __proto__}` was rendered as `{__proto__}`, which defines a property instead of setting the prototype
+* Fixed bug where shorthand properties whose key or value had been changed after parsing were rendered with an invalid or different code (e.g. `{a=c}` instead of `{a: c}`)
+* Fixed exponential rendering time of nested object patterns with default values
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

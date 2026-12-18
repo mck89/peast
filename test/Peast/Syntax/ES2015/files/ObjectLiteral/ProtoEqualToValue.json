@@ -1,0 +1,388 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 1,
+            "column": 62,
+            "index": 62
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "ExpressionStatement",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 1,
+                    "column": 62,
+                    "index": 62
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "expression": {
+                "type": "AssignmentExpression",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 0,
+                        "index": 0
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 61,
+                        "index": 61
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "left": {
+                    "type": "Identifier",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 0,
+                            "index": 0
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 1,
+                            "index": 1
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": "x",
+                    "rawName": "x"
+                },
+                "operator": "=",
+                "right": {
+                    "type": "ObjectExpression",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 4,
+                            "index": 4
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 61,
+                            "index": 61
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "properties": [
+                        {
+                            "type": "Property",
+                            "location": {
+                                "start": {
+                                    "line": 1,
+                                    "column": 5,
+                                    "index": 5
+                                },
+                                "end": {
+                                    "line": 1,
+                                    "column": 25,
+                                    "index": 25
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "key": {
+                                "type": "Identifier",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 5,
+                                        "index": 5
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 14,
+                                        "index": 14
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "__proto__",
+                                "rawName": "__proto__"
+                            },
+                            "value": {
+                                "type": "Identifier",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 16,
+                                        "index": 16
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 25,
+                                        "index": 25
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "__proto__",
+                                "rawName": "__proto__"
+                            },
+                            "kind": "init",
+                            "method": false,
+                            "shorthand": false,
+                            "computed": false
+                        },
+                        {
+                            "type": "Property",
+                            "location": {
+                                "start": {
+                                    "line": 1,
+                                    "column": 27,
+                                    "index": 27
+                                },
+                                "end": {
+                                    "line": 1,
+                                    "column": 41,
+                                    "index": 41
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "key": {
+                                "type": "Identifier",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 27,
+                                        "index": 27
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 28,
+                                        "index": 28
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "y",
+                                "rawName": "y"
+                            },
+                            "value": {
+                                "type": "ObjectExpression",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 30,
+                                        "index": 30
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 41,
+                                        "index": 41
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "properties": [
+                                    {
+                                        "type": "Property",
+                                        "location": {
+                                            "start": {
+                                                "line": 1,
+                                                "column": 31,
+                                                "index": 31
+                                            },
+                                            "end": {
+                                                "line": 1,
+                                                "column": 40,
+                                                "index": 40
+                                            }
+                                        },
+                                        "leadingComments": [],
+                                        "trailingComments": [],
+                                        "key": {
+                                            "type": "Identifier",
+                                            "location": {
+                                                "start": {
+                                                    "line": 1,
+                                                    "column": 31,
+                                                    "index": 31
+                                                },
+                                                "end": {
+                                                    "line": 1,
+                                                    "column": 40,
+                                                    "index": 40
+                                                }
+                                            },
+                                            "leadingComments": [],
+                                            "trailingComments": [],
+                                            "name": "__proto__",
+                                            "rawName": "__proto__"
+                                        },
+                                        "value": {
+                                            "type": "Identifier",
+                                            "location": {
+                                                "start": {
+                                                    "line": 1,
+                                                    "column": 31,
+                                                    "index": 31
+                                                },
+                                                "end": {
+                                                    "line": 1,
+                                                    "column": 40,
+                                                    "index": 40
+                                                }
+                                            },
+                                            "leadingComments": [],
+                                            "trailingComments": [],
+                                            "name": "__proto__",
+                                            "rawName": "__proto__"
+                                        },
+                                        "kind": "init",
+                                        "method": false,
+                                        "shorthand": true,
+                                        "computed": false
+                                    }
+                                ]
+                            },
+                            "kind": "init",
+                            "method": false,
+                            "shorthand": false,
+                            "computed": false
+                        },
+                        {
+                            "type": "Property",
+                            "location": {
+                                "start": {
+                                    "line": 1,
+                                    "column": 43,
+                                    "index": 43
+                                },
+                                "end": {
+                                    "line": 1,
+                                    "column": 60,
+                                    "index": 60
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "key": {
+                                "type": "Identifier",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 43,
+                                        "index": 43
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 44,
+                                        "index": 44
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "z",
+                                "rawName": "z"
+                            },
+                            "value": {
+                                "type": "ObjectExpression",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 46,
+                                        "index": 46
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 60,
+                                        "index": 60
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "properties": [
+                                    {
+                                        "type": "Property",
+                                        "location": {
+                                            "start": {
+                                                "line": 1,
+                                                "column": 47,
+                                                "index": 47
+                                            },
+                                            "end": {
+                                                "line": 1,
+                                                "column": 59,
+                                                "index": 59
+                                            }
+                                        },
+                                        "leadingComments": [],
+                                        "trailingComments": [],
+                                        "key": {
+                                            "type": "Identifier",
+                                            "location": {
+                                                "start": {
+                                                    "line": 1,
+                                                    "column": 47,
+                                                    "index": 47
+                                                },
+                                                "end": {
+                                                    "line": 1,
+                                                    "column": 56,
+                                                    "index": 56
+                                                }
+                                            },
+                                            "leadingComments": [],
+                                            "trailingComments": [],
+                                            "name": "__proto__",
+                                            "rawName": "__proto__"
+                                        },
+                                        "value": {
+                                            "type": "Identifier",
+                                            "location": {
+                                                "start": {
+                                                    "line": 1,
+                                                    "column": 58,
+                                                    "index": 58
+                                                },
+                                                "end": {
+                                                    "line": 1,
+                                                    "column": 59,
+                                                    "index": 59
+                                                }
+                                            },
+                                            "leadingComments": [],
+                                            "trailingComments": [],
+                                            "name": "a",
+                                            "rawName": "a"
+                                        },
+                                        "kind": "init",
+                                        "method": false,
+                                        "shorthand": false,
+                                        "computed": false
+                                    }
+                                ]
+                            },
+                            "kind": "init",
+                            "method": false,
+                            "shorthand": false,
+                            "computed": false
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "sourceType": "script"
+}

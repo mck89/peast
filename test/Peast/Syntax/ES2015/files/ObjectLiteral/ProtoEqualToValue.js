@@ -1,0 +1,1 @@
+x = {__proto__: __proto__, y: {__proto__}, z: {__proto__: a}};
