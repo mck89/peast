@@ -1,0 +1,530 @@
+[
+    {
+        "type": "Keyword",
+        "value": "var",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 0,
+                "index": 0
+            },
+            "end": {
+                "line": 1,
+                "column": 3,
+                "index": 3
+            }
+        }
+    },
+    {
+        "type": "Identifier",
+        "value": "obj",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 4,
+                "index": 4
+            },
+            "end": {
+                "line": 1,
+                "column": 7,
+                "index": 7
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "=",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 8,
+                "index": 8
+            },
+            "end": {
+                "line": 1,
+                "column": 9,
+                "index": 9
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 10,
+                "index": 10
+            },
+            "end": {
+                "line": 1,
+                "column": 11,
+                "index": 11
+            }
+        }
+    },
+    {
+        "type": "Identifier",
+        "value": "async",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 4,
+                "index": 16
+            },
+            "end": {
+                "line": 2,
+                "column": 9,
+                "index": 21
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "*",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 10,
+                "index": 22
+            },
+            "end": {
+                "line": 2,
+                "column": 11,
+                "index": 23
+            }
+        }
+    },
+    {
+        "type": "Identifier",
+        "value": "gen",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 11,
+                "index": 23
+            },
+            "end": {
+                "line": 2,
+                "column": 14,
+                "index": 26
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "(",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 14,
+                "index": 26
+            },
+            "end": {
+                "line": 2,
+                "column": 15,
+                "index": 27
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ")",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 15,
+                "index": 27
+            },
+            "end": {
+                "line": 2,
+                "column": 16,
+                "index": 28
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 16,
+                "index": 28
+            },
+            "end": {
+                "line": 2,
+                "column": 17,
+                "index": 29
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 17,
+                "index": 29
+            },
+            "end": {
+                "line": 2,
+                "column": 18,
+                "index": 30
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ",",
+        "location": {
+            "start": {
+                "line": 2,
+                "column": 18,
+                "index": 30
+            },
+            "end": {
+                "line": 2,
+                "column": 19,
+                "index": 31
+            }
+        }
+    },
+    {
+        "type": "Identifier",
+        "value": "async",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 4,
+                "index": 36
+            },
+            "end": {
+                "line": 3,
+                "column": 9,
+                "index": 41
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "*",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 10,
+                "index": 42
+            },
+            "end": {
+                "line": 3,
+                "column": 11,
+                "index": 43
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "[",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 11,
+                "index": 43
+            },
+            "end": {
+                "line": 3,
+                "column": 12,
+                "index": 44
+            }
+        }
+    },
+    {
+        "type": "String",
+        "value": "\"gen2\"",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 12,
+                "index": 44
+            },
+            "end": {
+                "line": 3,
+                "column": 18,
+                "index": 50
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "]",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 18,
+                "index": 50
+            },
+            "end": {
+                "line": 3,
+                "column": 19,
+                "index": 51
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "(",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 19,
+                "index": 51
+            },
+            "end": {
+                "line": 3,
+                "column": 20,
+                "index": 52
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ")",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 20,
+                "index": 52
+            },
+            "end": {
+                "line": 3,
+                "column": 21,
+                "index": 53
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 21,
+                "index": 53
+            },
+            "end": {
+                "line": 3,
+                "column": 22,
+                "index": 54
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 22,
+                "index": 54
+            },
+            "end": {
+                "line": 3,
+                "column": 23,
+                "index": 55
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ",",
+        "location": {
+            "start": {
+                "line": 3,
+                "column": 23,
+                "index": 55
+            },
+            "end": {
+                "line": 3,
+                "column": 24,
+                "index": 56
+            }
+        }
+    },
+    {
+        "type": "Identifier",
+        "value": "method",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 4,
+                "index": 61
+            },
+            "end": {
+                "line": 4,
+                "column": 10,
+                "index": 67
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ":",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 10,
+                "index": 67
+            },
+            "end": {
+                "line": 4,
+                "column": 11,
+                "index": 68
+            }
+        }
+    },
+    {
+        "type": "Identifier",
+        "value": "async",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 12,
+                "index": 69
+            },
+            "end": {
+                "line": 4,
+                "column": 17,
+                "index": 74
+            }
+        }
+    },
+    {
+        "type": "Keyword",
+        "value": "function",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 18,
+                "index": 75
+            },
+            "end": {
+                "line": 4,
+                "column": 26,
+                "index": 83
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "*",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 26,
+                "index": 83
+            },
+            "end": {
+                "line": 4,
+                "column": 27,
+                "index": 84
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "(",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 27,
+                "index": 84
+            },
+            "end": {
+                "line": 4,
+                "column": 28,
+                "index": 85
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ")",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 28,
+                "index": 85
+            },
+            "end": {
+                "line": 4,
+                "column": 29,
+                "index": 86
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 29,
+                "index": 86
+            },
+            "end": {
+                "line": 4,
+                "column": 30,
+                "index": 87
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 4,
+                "column": 30,
+                "index": 87
+            },
+            "end": {
+                "line": 4,
+                "column": 31,
+                "index": 88
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 5,
+                "column": 0,
+                "index": 89
+            },
+            "end": {
+                "line": 5,
+                "column": 1,
+                "index": 90
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ";",
+        "location": {
+            "start": {
+                "line": 5,
+                "column": 1,
+                "index": 90
+            },
+            "end": {
+                "line": 5,
+                "column": 2,
+                "index": 91
+            }
+        }
+    }
+]

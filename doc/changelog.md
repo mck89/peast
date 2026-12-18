@@ -1,6 +1,9 @@
 Changelog
 ==========
 
+#### 1.18.4
+* Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
+
 #### 1.18.3
 * Removed usage of deprecated function spl_object_hash on PHP 8.6
 

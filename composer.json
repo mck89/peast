@@ -34,7 +34,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "1.18.3-dev"
+            "dev-master": "1.18.4-dev"
         }
     }
 }
