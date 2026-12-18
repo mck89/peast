@@ -680,7 +680,10 @@ class Renderer
                 $compiledValue = $this->renderNode($value);
                 $keyType = $key->getType();
                 $valueType = $value->getType();
-                if ($valueType === "AssignmentPattern" &&
+                //A computed key is never equal to the value, even when the
+                //code is the same, so it can't use the shorthand form
+                $computed = $node->getComputed();
+                if (!$computed && $valueType === "AssignmentPattern" &&
                     $compiledKey === $this->renderNode($value->getLeft())) {
                     $code .= $compiledValue;
                 } else {
@@ -699,7 +702,7 @@ class Renderer
                                      $this->renderOpts->sao;
                         }
                     }
-                    if ($node->getComputed()) {
+                    if ($computed) {
                         $code .= "[" . $compiledKey . "]";
                     } else {
                         $code .= $compiledKey;
@@ -707,7 +710,7 @@ class Renderer
                     if ($node->getMethod() || $getterSetter) {
                         $code .= $this->renderOpts->sao .
                                  preg_replace("/^[^(]+/", "", $compiledValue);
-                    } elseif ($keyType !== "Identifier" ||
+                    } elseif ($computed || $keyType !== "Identifier" ||
                               $valueType !== "Identifier" ||
                               $compiledKey !== $compiledValue
                     ) {

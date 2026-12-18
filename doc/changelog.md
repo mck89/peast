@@ -61,6 +61,7 @@ Changelog
 * Fixed bug where the `in` operator was rejected inside JSX expressions and spreads when the JSX element was in the head of a `for` statement (e.g. `for (var x = <a b={c in d}/>;;);`)
 * Fixed bug where a double trailing comma was accepted in import calls without options (e.g. `import(a,,)`)
 * Fixed bug where import attributes were accepted in export declarations without a `from` clause (e.g. `export {a} with {type: "json"}`)
+* Fixed bug where object properties with a computed key equal to their value were rendered in shorthand form (e.g. `{[a]: a}` rendered as `{[a]}`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
