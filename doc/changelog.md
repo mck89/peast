@@ -65,6 +65,8 @@ Changelog
 * Fixed bug where `{__proto__: __proto__}` was rendered as `{__proto__}`, which defines a property instead of setting the prototype
 * Fixed bug where shorthand properties whose key or value had been changed after parsing were rendered with an invalid or different code (e.g. `{a=c}` instead of `{a: c}`)
 * Fixed exponential rendering time of nested object patterns with default values
+* Fixed bug where the renderer removed curly brackets around class and function declarations and around if statements preceded by labels, producing invalid code or binding the else clause to the wrong if, and added curly brackets around lexical declarations inside switch cases, changing their scope
+* Fixed bug where comments between the key and the parameters of methods, getters and setters broke the rendered code
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

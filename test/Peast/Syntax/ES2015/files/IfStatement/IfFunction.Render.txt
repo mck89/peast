@@ -6,7 +6,7 @@ if (true) {
 	}
 }
 /**************************************************/
-if(true)function a(){}else function b(){}
+if(true){function a(){}}else{function b(){}}
 /**************************************************/
 if ( true )
 {

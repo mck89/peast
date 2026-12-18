@@ -122,6 +122,59 @@ class RendererTest extends TestBase
         $this->assertEquals($expected, $res);
     }
 
+    public function statementBracketsProvider()
+    {
+        return array(
+            array("if (a) { class A {} }", "if(a){class A{}}"),
+            array("if (a) { function f(){} }", "if(a){function f(){}}"),
+            array("if (a) { l: function f(){} }", "if(a){l:function f(){}}"),
+            array("while (a) { let x = 1 }", "while(a){let x=1;}"),
+            array("if (a) { for (let i;;) x }", "if(a)for(let i;;)x;"),
+            array("if (a) { l: if (b) c } else d", "if(a){l:if(b)c;}else d;"),
+            array("if (a) { l: m: if (b) c } else d", "if(a){l:m:if(b)c;}else d;"),
+            array("if (a) { while (x) if (b) c } else d", "if(a){while(x)if(b)c;}else d;"),
+            array("if (a) { do if (b) c; while (x) } else d", "if(a)do if(b)c;while(x);else d;"),
+            array("if (a) { l: if (b) c }", "if(a)l:if(b)c;"),
+            array("switch (a) { case 1: let x = 1; case 2: x }", "switch(a){case 1:let x=1;case 2:x;}"),
+            array("switch (a) { case 1: class A {} }", "switch(a){case 1:class A{}}"),
+            array("switch (a) { case 1: { let x = 1 } case 2: { x } }", "switch(a){case 1:{let x=1;}case 2:x;}")
+        );
+    }
+
+    /**
+     * @dataProvider statementBracketsProvider
+     */
+    public function testStatementBrackets($source, $result)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($result, $res);
+        $reparsed = \Peast\Peast::latest($res)->parse();
+        $this->assertEquals($res, $reparsed->render(new \Peast\Formatter\Compact));
+    }
+
+    public function methodCommentsProvider()
+    {
+        return array(
+            array("o={a/*(*/(){}}", "o = {a /*(*/() {}};"),
+            array("o={get a/*(*/(){}}", "o = {get a /*(*/() {}};"),
+            array("o={async *a/*(*/(){}}", "o = {async * a /*(*/() {}};"),
+            array("class C{m/*(*/(){}}", "class C {m /*(*/() {}}"),
+            array("class C{static set m/*(*/(v){}}", "class C {static set m /*(*/(v) {}}")
+        );
+    }
+
+    /**
+     * @dataProvider methodCommentsProvider
+     */
+    public function testMethodComments($source, $result)
+    {
+        $tree = \Peast\Peast::latest($source, array("comments" => true))->parse();
+        $res = $tree->render(new \Peast\Formatter\PrettyPrint(true));
+        $this->assertEquals($result, preg_replace("/\s*\n\s*/", "", $res));
+        \Peast\Peast::latest($res)->parse();
+    }
+
     public function commentsRenderingProvider()
     {
         return array(

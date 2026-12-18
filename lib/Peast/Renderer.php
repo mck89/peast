@@ -405,15 +405,7 @@ class Renderer
                     $code .= $this->renderNode($id);
                 }
                 $code .= $this->renderOpts->sao .
-                         "(" .
-                         $this->renderOpts->sirb .
-                         $this->joinNodes(
-                            $node->getParams(),
-                            "," . $this->renderOpts->sao
-                         ) .
-                         $this->renderOpts->sirb .
-                         ")" .
-                         $this->renderStatementBlock($node, $node->getBody(), true);
+                         $this->renderFunctionParamsAndBody($node);
             break;
             case "ImportExpression":
                 $options = $node->getOptions();
@@ -627,7 +619,7 @@ class Renderer
                     $code .= $this->renderNode($key);
                 }
                 $code .= $this->renderOpts->sao .
-                         preg_replace("/^[^(]+/", "", $this->renderNode($value));
+                         $this->renderMethodValue($value);
             break;
             case "ObjectExpression":
                 $currentIndentation = $this->getIndentation();
@@ -677,7 +669,13 @@ class Renderer
                 $value = $node->getValue();
                 $key = $node->getKey();
                 $compiledKey = $this->renderNode($key);
-                $compiledValue = $this->renderNode($value);
+                $kind = $node->getKind();
+                $getterSetter = $kind === $node::KIND_GET ||
+                                $kind === $node::KIND_SET;
+                $isMethod = $getterSetter || $node->getMethod();
+                //Methods are rendered without the function keyword, so the
+                //full code of the value is not needed
+                $compiledValue = $isMethod ? null : $this->renderNode($value);
                 $keyType = $key->getType();
                 $valueType = $value->getType();
                 //A computed key is never equal to the value, even when the
@@ -686,15 +684,12 @@ class Renderer
                 //Only an identifier on the left can be equal to the key: the
                 //check avoids rendering again nested patterns, whose cost
                 //would double at every level
-                if (!$computed && $keyType === "Identifier" &&
+                if (!$isMethod && !$computed && $keyType === "Identifier" &&
                     $valueType === "AssignmentPattern" &&
                     $value->getLeft()->getType() === "Identifier" &&
                     $compiledKey === $this->renderNode($value->getLeft())) {
                     $code .= $compiledValue;
                 } else {
-                    $kind = $node->getKind();
-                    $getterSetter = $kind === $node::KIND_GET ||
-                                    $kind === $node::KIND_SET;
                     if ($getterSetter) {
                         $code .= $kind . " ";
                     } elseif ($node->getMethod()) {
@@ -712,9 +707,9 @@ class Renderer
                     } else {
                         $code .= $compiledKey;
                     }
-                    if ($node->getMethod() || $getterSetter) {
+                    if ($isMethod) {
                         $code .= $this->renderOpts->sao .
-                                 preg_replace("/^[^(]+/", "", $compiledValue);
+                                 $this->renderMethodValue($value);
                     } elseif ($computed || $keyType !== "Identifier" ||
                               $valueType !== "Identifier" ||
                               $compiledKey !== $compiledValue ||
@@ -1075,6 +1070,47 @@ class Renderer
     }
 
     /**
+     * Renders the parameters and the body of a function
+     *
+     * @param Syntax\Node\Node  $node   Function node
+     *
+     * @return string
+     */
+    protected function renderFunctionParamsAndBody($node)
+    {
+        return "(" .
+               $this->renderOpts->sirb .
+               $this->joinNodes(
+                   $node->getParams(),
+                   "," . $this->renderOpts->sao
+               ) .
+               $this->renderOpts->sirb .
+               ")" .
+               $this->renderStatementBlock($node, $node->getBody(), true);
+    }
+
+    /**
+     * Renders the function of a method, a getter or a setter, without the
+     * function keyword and the modifiers that are rendered before the key
+     *
+     * @param Syntax\Node\Node  $node   Function node
+     *
+     * @return string
+     */
+    protected function renderMethodValue($node)
+    {
+        $code = "";
+        if ($this->renderOpts->com) {
+            $code .= $this->renderComments($node);
+        }
+        $code .= $this->renderFunctionParamsAndBody($node);
+        if ($this->renderOpts->com) {
+            $code .= $this->renderComments($node, false);
+        }
+        return $code;
+    }
+
+    /**
      * Check if the node or the array of nodes need brackets to be rendered
      *
      * @param Syntax\Node\Node          $parent             Parent node
@@ -1086,63 +1122,112 @@ class Renderer
     protected function needsBrackets($parent, $node)
     {
         $parentType = $parent->getType();
-        //The SwitchCase content needs brackets if it contains let or const declarations
-        $inSwitchCase = $parentType === "SwitchCase";
-        //Except for SwitchCase, brackets are needed if the formatter requires them or whenever
-        //there are 0 or multiple nodes to render
-        if (!$inSwitchCase && ($this->renderOpts->awb || (is_array($node) && count($node) !== 1))) {
-            return true;
-        }
-        if (!is_array($node)) {
-            $node = array($node);
-        }
-        //"using" and "await using" declarations must always be inside blocks
-        if (count($node) === 1 &&
-            $node[0]->getType() === "VariableDeclaration" &&
-            ($node[0]->getKind() === $node[0]::KIND_USING || $node[0]->getKind() === $node[0]::KIND_AWAIT_USING)) {
-            return true;
-        }
-        $addBrackets = false;
-        $optBracketNodes = array(
-            "DoWhileStatement", "ForInStatement", "ForOfStatement",
-            "ForStatement", "WhileStatement", "WithStatement"
-        );
-        //An IfStatement requires brackets if it contains let or const declarations and if it has the "else" part
-        //and contains another IfStatement with "else"
-        $inIfWithElse = $parentType === "IfStatement" && $parent->getAlternate();
-        $checkFn = function ($n) use ($inIfWithElse, $optBracketNodes, &$addBrackets) {
-            $type = $n->getType();
-            if ($inIfWithElse && $type === "IfStatement") {
-                if (!$n->getAlternate()) {
-                    $addBrackets = true;
+        //The content of a SwitchCase is a list of statements that shares the
+        //scope of the whole switch, so brackets are never added. If the content
+        //is a single block, its brackets are removed only if this doesn't move
+        //declarations in the scope of the switch
+        if ($parentType === "SwitchCase") {
+            $consequent = $parent->getConsequent();
+            if (count($consequent) === 1 &&
+                $consequent[0]->getType() === "BlockStatement") {
+                foreach ($consequent[0]->getBody() as $n) {
+                    if ($this->isDeclarationStatement($n)) {
+                        return true;
+                    }
                 }
-                return Traverser::DONT_TRAVERSE_CHILD_NODES;
-            } elseif ($type === "BlockStatement") {
-                if (count($n->getBody()) !== 1) {
-                    return Traverser::DONT_TRAVERSE_CHILD_NODES;
-                }
-            } elseif ($inIfWithElse && $type === "LabeledStatement") {
-                if ($n->getBody()->getType() === "BlockStatement") {
-                    $addBrackets = true;
-                }
-                return Traverser::DONT_TRAVERSE_CHILD_NODES;
-            } elseif ($type === "VariableDeclaration") {
-                if (in_array($n->getKind(), array($n::KIND_LET, $n::KIND_CONST, $n::KIND_USING, $n::KIND_AWAIT_USING))) {
-                    $addBrackets = true;
-                }
-                return Traverser::DONT_TRAVERSE_CHILD_NODES;
-            } elseif (!in_array($type, $optBracketNodes)) {
-                return Traverser::DONT_TRAVERSE_CHILD_NODES;
             }
-        };
-        //Traverse every node but stop whenever the $addBrackets variable becomes true
-        foreach ($node as $n) {
-            $n->traverse($checkFn);
-            if ($addBrackets) {
+            return false;
+        }
+        //Brackets are needed if the formatter requires them or whenever there
+        //are 0 or multiple nodes to render
+        if ($this->renderOpts->awb || (is_array($node) && count($node) !== 1)) {
+            return true;
+        }
+        if (is_array($node)) {
+            $node = $node[0];
+        }
+        //Declarations can't be the body of a statement
+        if ($this->isDeclarationStatement($node)) {
+            return true;
+        }
+        //If the parent is an IfStatement with the "else" part, an IfStatement
+        //without "else" at the end of the node would take the "else" part
+        return $parentType === "IfStatement" && $parent->getAlternate() &&
+               $this->endsWithIfWithoutElse($node);
+    }
+
+    /**
+     * Check if the node is a declaration, also when preceded by labels
+     *
+     * @param Syntax\Node\Node  $node   Node
+     *
+     * @return bool
+     */
+    protected function isDeclarationStatement($node)
+    {
+        while ($node->getType() === "LabeledStatement") {
+            $node = $node->getBody();
+        }
+        switch ($node->getType()) {
+            case "ClassDeclaration":
+            case "FunctionDeclaration":
+                return true;
+            case "VariableDeclaration":
+                return $node->getKind() !== $node::KIND_VAR;
+        }
+        return false;
+    }
+
+    /**
+     * Check if the last statement contained in the node is an IfStatement
+     * without the "else" part
+     *
+     * @param Syntax\Node\Node  $node   Node
+     *
+     * @return bool
+     */
+    protected function endsWithIfWithoutElse($node)
+    {
+        while (true) {
+            switch ($node->getType()) {
+                case "IfStatement":
+                    //The "else" part of an IfStatement is wrapped in brackets
+                    //when it ends with an IfStatement without "else", so it
+                    //can't take the "else" part of another IfStatement
+                    return !$node->getAlternate();
+                case "LabeledStatement":
+                    //Labeled blocks are kept inside brackets
+                    if ($node->getBody()->getType() === "BlockStatement") {
+                        return true;
+                    }
+                    $node = $node->getBody();
                 break;
+                case "ForInStatement":
+                case "ForOfStatement":
+                case "ForStatement":
+                case "WhileStatement":
+                case "WithStatement":
+                    //These statements end with their body, so an IfStatement
+                    //without "else" at the end of the body would take the
+                    //"else" part that follows. Other statements end with a
+                    //curly bracket, a semicolon or the condition of a
+                    //do-while statement, so they can't take it
+                    $node = $node->getBody();
+                break;
+                case "BlockStatement":
+                    //Brackets are always rendered for blocks with 0 or multiple
+                    //statements, while they can be removed for a single
+                    //statement
+                    $body = $node->getBody();
+                    if (count($body) !== 1) {
+                        return false;
+                    }
+                    $node = $body[0];
+                break;
+                default:
+                    return false;
             }
         }
-        return $addBrackets;
     }
 
     /**
