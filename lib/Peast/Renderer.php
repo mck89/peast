@@ -686,13 +686,15 @@ class Renderer
                                     $kind === $node::KIND_SET;
                     if ($getterSetter) {
                         $code .= $kind . " ";
-                    } elseif ($value->getType() === "FunctionExpression" &&
-                              $value->getGenerator()) {
-                        $code .= "*" .
-                                 $this->renderOpts->sao;
-                    }
-                    if ($node->getMethod() && $value->getAsync()) {
-                        $code .= "async ";
+                    } elseif ($node->getMethod()) {
+                        //The async keyword must precede the generator star
+                        if ($value->getAsync()) {
+                            $code .= "async ";
+                        }
+                        if ($value->getGenerator()) {
+                            $code .= "*" .
+                                     $this->renderOpts->sao;
+                        }
                     }
                     if ($node->getComputed()) {
                         $code .= "[" . $compiledKey . "]";
