@@ -1,0 +1,93 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 1,
+            "column": 25,
+            "index": 25
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "ExportDefaultDeclaration",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 1,
+                    "column": 25,
+                    "index": 25
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "declaration": {
+                "type": "AssignmentExpression",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 15,
+                        "index": 15
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 24,
+                        "index": 24
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "left": {
+                    "type": "Identifier",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 15,
+                            "index": 15
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 20,
+                            "index": 20
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": "async",
+                    "rawName": "async"
+                },
+                "operator": "=",
+                "right": {
+                    "type": "Identifier",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 23,
+                            "index": 23
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 24,
+                            "index": 24
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": "a",
+                    "rawName": "a"
+                }
+            }
+        }
+    ],
+    "sourceType": "module"
+}

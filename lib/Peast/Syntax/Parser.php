@@ -2647,7 +2647,10 @@ class Parser extends ParserAbstract
             } elseif ($this->scanner->consume("default")) {
                 $lookaheadTokens = array("function", "class");
                 if ($this->features->asyncAwait) {
-                    $lookaheadTokens[] = array("async", true);
+                    //The specification excludes only "async" followed by
+                    //"function" on the same line, any other "async" (arrow
+                    //functions, calls, identifiers) can start the expression
+                    $lookaheadTokens[] = array("async", "function");
                 }
                 if (($declaration = $this->isolateContext(
                         array("allowAwait" => $this->features->topLevelAwait),
@@ -2665,10 +2668,13 @@ class Parser extends ParserAbstract
                     $node->setDeclaration($declaration);
                     return $this->completeNode($node);
 
-                } elseif (!$this->scanner->isBefore(
+                } elseif ((!$this->scanner->isBefore(
                         $lookaheadTokens,
                         $this->features->asyncAwait
-                    ) &&
+                    ) || (
+                        $this->scanner->getToken()->value === "async" &&
+                        !$this->scanner->noLineTerminators(true)
+                    )) &&
                     ($declaration = $this->isolateContext(
                         array("allowIn" => true, "allowAwait" => $this->features->topLevelAwait),
                         "parseAssignmentExpression"

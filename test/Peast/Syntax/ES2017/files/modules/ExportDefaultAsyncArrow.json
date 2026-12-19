@@ -1,0 +1,98 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 1,
+            "column": 28,
+            "index": 28
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "ExportDefaultDeclaration",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 1,
+                    "column": 28,
+                    "index": 28
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "declaration": {
+                "type": "ArrowFunctionExpression",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 15,
+                        "index": 15
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 27,
+                        "index": 27
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "id": null,
+                "params": [
+                    {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 1,
+                                "column": 21,
+                                "index": 21
+                            },
+                            "end": {
+                                "line": 1,
+                                "column": 22,
+                                "index": 22
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "x",
+                        "rawName": "x"
+                    }
+                ],
+                "body": {
+                    "type": "Identifier",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 26,
+                            "index": 26
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 27,
+                            "index": 27
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": "x",
+                    "rawName": "x"
+                },
+                "generator": false,
+                "async": true,
+                "expression": true
+            }
+        }
+    ],
+    "sourceType": "module"
+}
