@@ -473,4 +473,73 @@ class ES2015Test extends \Peast\test\TestParser
         ksort($counts);
         $this->assertSame($expected, $counts);
     }
+
+    public function longArraysWithHolesProvider()
+    {
+        //Long lists of elements alternated with holes, in array literals,
+        //assignment patterns, binding patterns and arrow parameters
+        $n = 500;
+        $list = str_repeat("a,,", $n);
+        return array(
+            array("x = [" . $list . "]", "ArrayExpression"),
+            array("[" . $list . "] = x", "ArrayPattern"),
+            array("let [" . $list . "] = x", "ArrayPattern"),
+            array("([" . $list . "]) => 1", "ArrayPattern"),
+        );
+    }
+
+    /**
+     * @dataProvider longArraysWithHolesProvider
+     */
+    public function testLongArraysWithHoles($code, $type)
+    {
+        $n = 500;
+        $arrays = array();
+        \Peast\Peast::{$this->parser}($code)->parse()->traverse(
+            function ($node) use (&$arrays, $type) {
+                if ($node->getType() === $type) {
+                    $arrays[] = $node;
+                }
+            }
+        );
+        $this->assertCount(1, $arrays);
+        $elements = $arrays[0]->getElements();
+        //"a,," produces an element followed by a hole
+        $this->assertCount($n * 2, $elements);
+        foreach ($elements as $i => $element) {
+            if ($i % 2) {
+                $this->assertNull($element);
+            } else {
+                $this->assertSame("a", $element->getName());
+            }
+        }
+    }
+
+    public function longLexicalPatternsProvider()
+    {
+        //"let" can't be bound by a lexical declaration, even if it's the last
+        //of many names in a pattern
+        $n = 500;
+        $list = str_repeat("a,", $n);
+        return array(
+            array("let [" . $list . "] = x", true),
+            array("let [" . $list . "let] = x", false),
+            array("let {" . $list . "} = x", true),
+            array("let {" . $list . "b: [c, {let}]} = x", false),
+        );
+    }
+
+    /**
+     * @dataProvider longLexicalPatternsProvider
+     */
+    public function testLongLexicalPatterns($code, $valid)
+    {
+        $validResult = true;
+        try {
+            \Peast\Peast::{$this->parser}($code)->parse();
+        } catch (\Peast\Syntax\Exception $e) {
+            $validResult = false;
+        }
+        $this->assertSame($valid, $validResult);
+    }
 }

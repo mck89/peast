@@ -2268,6 +2268,24 @@ class Parser extends ParserAbstract
      */
     protected function getBoundIdentifiers($node, $assert = false)
     {
+        $ids = array();
+        $this->collectBoundIdentifiers($node, $assert, $ids);
+        return $ids;
+    }
+
+    /**
+     * Appends to the given array the identifiers bound by a binding
+     * identifier or pattern. The array is passed by reference, so that
+     * patterns with many elements don't copy it for every element.
+     *
+     * @param Node\Node|null    $node   Binding identifier or pattern
+     * @param bool              $assert See getBoundIdentifiers
+     * @param Node\Identifier[] $ids    Array of identifiers to fill
+     *
+     * @throws Exception
+     */
+    protected function collectBoundIdentifiers($node, $assert, &$ids)
+    {
         if ($node instanceof Node\Identifier) {
             if ($assert) {
                 if (isset($this->parenthesizedTargets[$node->location->start->getIndex()])) {
@@ -2275,7 +2293,8 @@ class Parser extends ParserAbstract
                 }
                 $this->checkStrictBindingName($node);
             }
-            return array($node);
+            $ids[] = $node;
+            return;
         }
         $children = array();
         if ($node instanceof Node\ArrayPattern) {
@@ -2293,11 +2312,9 @@ class Parser extends ParserAbstract
             //binding targets
             $this->error("Invalid binding target", $node->location->start);
         }
-        $ids = array();
         foreach ($children as $child) {
-            $ids = array_merge($ids, $this->getBoundIdentifiers($child, $assert));
+            $this->collectBoundIdentifiers($child, $assert, $ids);
         }
-        return $ids;
     }
 
     /**
@@ -3101,10 +3118,11 @@ class Parser extends ParserAbstract
 
             $elements = array();
             while (true) {
-                if ($elision = $this->parseElision()) {
-                    $elements = array_merge(
-                        $elements, array_fill(0, $elision, null)
-                    );
+                // Append the holes one by one: merging arrays would copy
+                // all the previous elements for every group of holes
+                $elision = $this->parseElision();
+                for ($i = 0; $i < $elision; $i++) {
+                    $elements[] = null;
                 }
                 if ($element = $this->parseBindingElement()) {
                     $elements[] = $element;
@@ -4601,10 +4619,11 @@ class Parser extends ParserAbstract
             $elements = array();
             $restComma = false;
             while (true) {
-                if ($elision = $this->parseElision()) {
-                    $elements = array_merge(
-                        $elements, array_fill(0, $elision, null)
-                    );
+                // Append the holes one by one: merging arrays would copy
+                // all the previous elements for every group of holes
+                $elision = $this->parseElision();
+                for ($i = 0; $i < $elision; $i++) {
+                    $elements[] = null;
                 }
                 if (($element = $this->parseSpreadElement()) ||
                     ($element = $this->isolateContext(
