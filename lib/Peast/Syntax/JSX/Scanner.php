@@ -81,7 +81,19 @@ trait Scanner
      */
     public function scanJSXString()
     {
-        return $this->scanString(false);
+        //JSX strings have no escape sequences and can contain line
+        //terminators, so they end only at the closing quote
+        $char = $this->source->charAt($this->index);
+        if ($char === "'" || $char === '"') {
+            $this->index++;
+            $this->column++;
+            $buffer = $this->consumeUntil(array($char), false);
+            if ($buffer === null) {
+                $this->error("Unterminated string");
+            }
+            return new Token(Token::TYPE_STRING_LITERAL, $char . $buffer[0]);
+        }
+        return null;
     }
 
     /**
