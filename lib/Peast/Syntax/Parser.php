@@ -5203,35 +5203,36 @@ class Parser extends ParserAbstract
             $key = (int) $checkLegacyOctal;
             if (!isset(self::$escapeRegs[$key])) {
                 $hex = "0-9a-fA-F";
+                //Each alternative matches only the character that identifies
+                //the escape and uses lookaheads for the rest, so the
+                //characters that follow (including the backslash of the next
+                //escape) are never consumed and there is no nested quantifier
                 $invalid = array(
-                    "x[$hex]?[^$hex]",
-                    "x[$hex]?$",
-                    "u\{\}",
-                    "u\{(?:[$hex]*[^$hex\}]+)+[$hex]*\}",
-                    "u\{[^\}]*$",
-                    "u(?!{)[$hex]{0,3}[^$hex\{]",
-                    "u[$hex]{0,3}$"
+                    "x(?![$hex]{2})",
+                    "u(?![$hex]{4}|\{[$hex]++\})"
                 );
                 if ($checkLegacyOctal) {
-                    $invalid[] = "\d{2}";
                     $invalid[] = "[1-9]";
+                    $invalid[] = "0(?=\d)";
                 }
-                self::$escapeRegs[$key] = "#(\\\\+)(" . implode("|", $invalid) . ")#";
+                //Escaped backslashes are skipped in pairs, so every match
+                //starts with a backslash that really begins an escape
+                self::$escapeRegs[$key] = "#\\\\(?:\\\\(*SKIP)(*F)|(" .
+                                          implode("|", $invalid) . "))#";
             }
-            if (preg_match_all(self::$escapeRegs[$key], $val, $matches, PREG_SET_ORDER)) {
-                foreach ($matches as $match) {
-                    if (strlen($match[1]) % 2) {
-                        $first = $match[2][0];
-                        if ($first === "u") {
-                            $err = "Malformed unicode escape sequence";
-                        } elseif ($first === "x") {
-                            $err = "Malformed hexadecimal escape sequence";
-                        } else {
-                            $err = "Octal literals are not allowed in strict mode";
-                        }
-                        $this->error($err, $position);
-                    }
+            $res = preg_match(self::$escapeRegs[$key], $val, $match);
+            if ($res === false) {
+                $this->error("Invalid escape sequence", $position);
+            } elseif ($res) {
+                $first = $match[1][0];
+                if ($first === "u") {
+                    $err = "Malformed unicode escape sequence";
+                } elseif ($first === "x") {
+                    $err = "Malformed hexadecimal escape sequence";
+                } else {
+                    $err = "Octal literals are not allowed in strict mode";
                 }
+                $this->error($err, $position);
             }
             // Range dei code point
             if (preg_match_all('#(\\\\+)u\{([0-9a-fA-F]+)\}#', $val, $m, PREG_SET_ORDER)) {

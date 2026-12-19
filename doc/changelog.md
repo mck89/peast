@@ -93,6 +93,7 @@ Changelog
 * Fixed bug where selector attribute operators `<`, `>`, `<=` and `>=` compared values using PHP comparison rules, so the result depended on the PHP version and non numeric strings, booleans and null matched numbers (e.g. `[value>2]` matched the string "abc" on PHP 8). Now numbers are compared only with numbers and numeric strings, strings with strings, and other values never match
 * Fixed bug where the source code following a regexp without flags was silently ignored when it contained an invalid token (e.g. `/r/ @ x`)
 * Fixed bug where valid regexps containing `}`, a backtick followed by `${` or followed by `*` were rejected in modules and at the start of a statement (e.g. `` x = /`${/ `` or `/=/*2`), because the token after the slash was scanned in advance as normal code
+* Fixed bug where invalid escape sequences were accepted after an escaped backslash (e.g. `"\\x\xZZ"`) or in unterminated `\u{` escapes, whose check could also take exponential time
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
