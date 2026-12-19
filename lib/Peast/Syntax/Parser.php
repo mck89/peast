@@ -3416,6 +3416,13 @@ class Parser extends ParserAbstract
 
         if ($prop = $this->parseClassElementName()) {
 
+            //A line terminator after get and set does not end the element, so
+            //when they are followed by a property name they always start a
+            //getter or a setter and they can't be fields
+            if ($kind !== Node\MethodDefinition::KIND_METHOD) {
+                $error = true;
+            }
+
             if (!$position) {
                 $position = isset($prop[2]) ? $prop[2] : $prop[0];
             }
