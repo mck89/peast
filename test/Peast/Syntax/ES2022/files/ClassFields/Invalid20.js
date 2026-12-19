@@ -1,1 +1,6 @@
-1 + #p in b
+class A {
+	#p;
+	m(a, b) {
+		1 + #p in b;
+	}
+}

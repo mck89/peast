@@ -1,1 +1,6 @@
-a < #p in b
+class A {
+	#p;
+	m(a, b) {
+		a < #p in b;
+	}
+}

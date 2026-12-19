@@ -1,1 +1,6 @@
-#test in
+class A {
+	#test;
+	m(a, b) {
+		#test in;
+	}
+}
