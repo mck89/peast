@@ -3326,9 +3326,17 @@ class Parser extends ParserAbstract
                     $prop[0]->location->start
                 );
             }
+            //The initializer is evaluated as a separate function, so yield
+            //and await expressions of the enclosing function are not
+            //allowed, while computed names keep the outer context. Await
+            //can still be an identifier outside modules, even in a class
+            //nested in a static block
             $value = $this->isolateContext(
                 array(
                     "allowIn" => true,
+                    "allowYield" => false,
+                    "allowAwait" => false,
+                    "inStaticBlock" => false,
                     "allowSuperProperty" => true,
                     "allowSuperCall" => false,
                     "allowNewTarget" => true,

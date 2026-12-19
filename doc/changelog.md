@@ -71,6 +71,7 @@ Changelog
 * Fixed bug where reserved words and string literals were accepted as local names in export declarations without a source (e.g. `export {if}`, `export {"a"}`)
 * Fixed bug where the `import` keyword was silently discarded when not followed by a parenthesis in expressions (e.g. `import "x"` in scripts or `import a` inside functions)
 * Fixed bug where delegating yield expressions without argument (e.g. `yield*`) were accepted and rendered as `yield`
+* Fixed bug where `yield` and `await` expressions of the enclosing generator or async function were accepted in class field initializers (e.g. `function* g(){ class A { x = yield } }`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
