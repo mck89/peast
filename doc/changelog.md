@@ -82,6 +82,7 @@ Changelog
 * Fixed bug where `get` and `set` followed by a newline and a property name without parameters (e.g. `class A { get` + newline + `a }`) were accepted as two class fields instead of throwing a syntax error
 * Fixed bug where `async` used as a shorthand property name in object literals and patterns (e.g. `x = {async}`, `({async} = x)`) was rejected from ES2017 to ES2021
 * Fixed bug where JSX attribute strings containing line terminators (e.g. `<a b="x` + newline + `y"/>`) were rejected
+* Fixed bug where JSX text following an empty expression container (e.g. `<b>({/* comment */})</b>`, `<b>{} #1</b>`) was parsed as JavaScript code and rejected
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

@@ -1,0 +1,322 @@
+[
+    {
+        "type": "Punctuator",
+        "value": "<",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 0,
+                "index": 0
+            },
+            "end": {
+                "line": 1,
+                "column": 1,
+                "index": 1
+            }
+        }
+    },
+    {
+        "type": "JSXIdentifier",
+        "value": "b",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 1,
+                "index": 1
+            },
+            "end": {
+                "line": 1,
+                "column": 2,
+                "index": 2
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ">",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 2,
+                "index": 2
+            },
+            "end": {
+                "line": 1,
+                "column": 3,
+                "index": 3
+            }
+        }
+    },
+    {
+        "type": "JSXText",
+        "value": "(",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 3,
+                "index": 3
+            },
+            "end": {
+                "line": 1,
+                "column": 4,
+                "index": 4
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 4,
+                "index": 4
+            },
+            "end": {
+                "line": 1,
+                "column": 5,
+                "index": 5
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 10,
+                "index": 10
+            },
+            "end": {
+                "line": 1,
+                "column": 11,
+                "index": 11
+            }
+        }
+    },
+    {
+        "type": "JSXText",
+        "value": ") ",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 11,
+                "index": 11
+            },
+            "end": {
+                "line": 1,
+                "column": 13,
+                "index": 13
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 13,
+                "index": 13
+            },
+            "end": {
+                "line": 1,
+                "column": 14,
+                "index": 14
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 14,
+                "index": 14
+            },
+            "end": {
+                "line": 1,
+                "column": 15,
+                "index": 15
+            }
+        }
+    },
+    {
+        "type": "JSXText",
+        "value": " #1 ",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 15,
+                "index": 15
+            },
+            "end": {
+                "line": 1,
+                "column": 19,
+                "index": 19
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 19,
+                "index": 19
+            },
+            "end": {
+                "line": 1,
+                "column": 20,
+                "index": 20
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 25,
+                "index": 25
+            },
+            "end": {
+                "line": 1,
+                "column": 26,
+                "index": 26
+            }
+        }
+    },
+    {
+        "type": "JSXText",
+        "value": " 1a ",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 26,
+                "index": 26
+            },
+            "end": {
+                "line": 1,
+                "column": 30,
+                "index": 30
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "{",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 30,
+                "index": 30
+            },
+            "end": {
+                "line": 1,
+                "column": 31,
+                "index": 31
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "}",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 31,
+                "index": 31
+            },
+            "end": {
+                "line": 1,
+                "column": 32,
+                "index": 32
+            }
+        }
+    },
+    {
+        "type": "JSXText",
+        "value": " `",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 32,
+                "index": 32
+            },
+            "end": {
+                "line": 1,
+                "column": 34,
+                "index": 34
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "<",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 34,
+                "index": 34
+            },
+            "end": {
+                "line": 1,
+                "column": 35,
+                "index": 35
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": "\/",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 35,
+                "index": 35
+            },
+            "end": {
+                "line": 1,
+                "column": 36,
+                "index": 36
+            }
+        }
+    },
+    {
+        "type": "JSXIdentifier",
+        "value": "b",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 36,
+                "index": 36
+            },
+            "end": {
+                "line": 1,
+                "column": 37,
+                "index": 37
+            }
+        }
+    },
+    {
+        "type": "Punctuator",
+        "value": ">",
+        "location": {
+            "start": {
+                "line": 1,
+                "column": 37,
+                "index": 37
+            },
+            "end": {
+                "line": 1,
+                "column": 38,
+                "index": 38
+            }
+        }
+    }
+]

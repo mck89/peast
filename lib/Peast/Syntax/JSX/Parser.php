@@ -131,7 +131,12 @@ trait Parser
             return $node;
         } elseif ($startToken = $this->scanner->consume("{")) {
             $spread = $this->scanner->consume("...");
-            $exp = $this->parseJSXAssignmentExpression();
+            // An empty expression must not be parsed as an expression,
+            // otherwise the parser would look at the token after the closing
+            // brace, that is jsx text, and read it as javascript code
+            $exp = $this->scanner->isBefore(array("}")) ?
+                   null :
+                   $this->parseJSXAssignmentExpression();
             $midPos = $this->scanner->getPosition();
             if (($spread && !$exp) || !$this->scanner->consume("}")) {
                 $this->error();
