@@ -1096,9 +1096,14 @@ class Scanner
      */
     protected function isAfterSlash($position)
     {
-        //Start from the previous index and loop until the begin of the file is reached
+        //Start from the previous index and loop until the begin of the file is
+        //reached. The slash must belong to a token that has not been consumed
+        //yet, because only the current token can be reconsumed as a regexp: a
+        //slash before the consumed position is, for example, the closing slash
+        //of a regexp
         $idx = $position->getIndex() - 1;
-        while ($idx >= 0) {
+        $minIdx = $this->position->getIndex();
+        while ($idx >= $minIdx) {
             //Get the char at the index to check
             $char = $this->source->charAt($idx);
             //If the char is actually a slash check that it's not a multiline comment closing slash
@@ -1111,7 +1116,9 @@ class Scanner
             }
             //If "/=" is found, return true, this is the only operator that needs a special treatment
             //since it can be also the start of a regex
-            elseif ($char === "=" && $this->source->charAt($idx - 1) === "/") {
+            elseif ($char === "=" && $idx > $minIdx &&
+                $this->source->charAt($idx - 1) === "/"
+            ) {
                 return true;
             }
             //Different character, return

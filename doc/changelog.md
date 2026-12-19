@@ -91,6 +91,7 @@ Changelog
 * Fixed bugs where rendered comments changed the code: comments before the argument of `return`, `throw` and `yield` that contain or end with a line terminator (they are now rendered after the argument), comments inside or after template literals that were rendered in the template text and `-->` comments rendered in the middle of a line (now rendered as `//` comments)
 * Fixed bug where the BOM of UTF-16LE sources was ignored when the `sourceEncoding` option was set to `UTF-16`, and added detection of UTF-32 BOMs (the UTF-32LE BOM was mistaken for the UTF-16LE one)
 * Fixed bug where selector attribute operators `<`, `>`, `<=` and `>=` compared values using PHP comparison rules, so the result depended on the PHP version and non numeric strings, booleans and null matched numbers (e.g. `[value>2]` matched the string "abc" on PHP 8). Now numbers are compared only with numbers and numeric strings, strings with strings, and other values never match
+* Fixed bug where the source code following a regexp without flags was silently ignored when it contained an invalid token (e.g. `/r/ @ x`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
