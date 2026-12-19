@@ -957,10 +957,8 @@ class Parser extends ParserAbstract
                     $this->error("Undefined label '" . $label->getName() . "'", $label->location->start);
                 }
                 $node->setLabel($label);
-                $this->assertEndOfStatement();
-            } else {
-                $this->scanner->consume(";");
             }
+            $this->assertEndOfStatement();
 
             return $this->completeNode($node);
         }
@@ -984,15 +982,11 @@ class Parser extends ParserAbstract
                     $this->error("Undefined label '" . $label->getName() . "'", $label->location->start);
                 }
                 $node->setLabel($label);
-                $this->assertEndOfStatement();
-            } else {
-                $this->scanner->consume(";");
-
-                if (!$this->context->inIteration &&
-                    !$this->context->inSwitch) {
-                    $this->error("Illegal break statement");
-                }
+            } elseif (!$this->context->inIteration &&
+                !$this->context->inSwitch) {
+                $this->error("Illegal break statement");
             }
+            $this->assertEndOfStatement();
 
             return $this->completeNode($node);
         }
@@ -1594,7 +1588,7 @@ class Parser extends ParserAbstract
             $this->scanner->setState($afterBracketState);
             if ($init = $this->isolateContext(
                     array("allowIn" => false, "inForLexDeclaration" => true),
-                    "parseLexicalDeclaration"
+                    "parseLexicalDeclaration", array(true)
                 )
             ) {
 
@@ -2328,9 +2322,12 @@ class Parser extends ParserAbstract
     /**
      * Parses a let or const declaration
      *
+     * @param bool $inForInit True if the declaration is the initialization
+     *                        of a for statement
+     *
      * @return Node\VariableDeclaration|null
      */
-    protected function parseLexicalDeclaration()
+    protected function parseLexicalDeclaration($inForInit = false)
     {
         $state = $this->scanner->getState();
         if ($token = $this->scanner->consumeOneOf(array("let", "const"))) {
@@ -2347,7 +2344,7 @@ class Parser extends ParserAbstract
                     $this->checkMandatoryInitializers($declarations, "const");
                 }
 
-                $this->assertEndOfStatement();
+                $this->assertEndOfStatement($inForInit);
                 $node = $this->createNode("VariableDeclaration", $token);
                 $node->setKind($token->value);
                 $node->setDeclarations($declarations);
@@ -2367,7 +2364,7 @@ class Parser extends ParserAbstract
             } else {
                 $this->scanner->setState($state);
             }
-        } elseif ($declaration = $this->parseUsingOrAwaitUsingDeclaration()) {
+        } elseif ($declaration = $this->parseUsingOrAwaitUsingDeclaration($inForInit)) {
             return $declaration;
         }
         return null;
@@ -2376,9 +2373,12 @@ class Parser extends ParserAbstract
     /**
      * Parses a "using" or "await using" declaration
      *
+     * @param bool $inForInit True if the declaration is the initialization
+     *                        of a for statement
+     *
      * @return Node\VariableDeclaration|null
      */
-    protected function parseUsingOrAwaitUsingDeclaration()
+    protected function parseUsingOrAwaitUsingDeclaration($inForInit = false)
     {
         $state = $this->scanner->getState();
         $token = $this->scanner->getToken();
@@ -2404,7 +2404,7 @@ class Parser extends ParserAbstract
                         $this->error("A using declaration can appear only inside blocks in script code");
                     }
 
-                    $this->assertEndOfStatement();
+                    $this->assertEndOfStatement($inForInit);
                     $node = $this->createNode("VariableDeclaration", $token);
                     $node->setKind($token->value == "using" ? $node::KIND_USING : $node::KIND_AWAIT_USING);
                     $node->setDeclarations($declarations);

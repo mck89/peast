@@ -73,6 +73,8 @@ Changelog
 * Fixed bug where delegating yield expressions without argument (e.g. `yield*`) were accepted and rendered as `yield`
 * Fixed bug where `yield` and `await` expressions of the enclosing generator or async function were accepted in class field initializers (e.g. `function* g(){ class A { x = yield } }`)
 * Fixed bug where `#field in obj` expressions were rejected when they were not the first operand of a logical or binary expression (e.g. `a && #field in obj`)
+* Fixed bug where `break` and `continue` without label were accepted when followed by other code on the same line (e.g. `while(1){ break 1 }`)
+* Fixed bug where a semicolon on the line after a statement was parsed as an empty statement, rejecting valid code (e.g. `if(a) b\n;else c`), and where a missing semicolon was accepted in the head of `for` statements with `let`, `const` or `using` declarations
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

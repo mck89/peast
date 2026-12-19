@@ -323,19 +323,24 @@ abstract class ParserAbstract
     /**
      * Asserts that a valid end of statement follows the current position
      *
+     * @param bool $noASI True if the statement must be terminated by ";"
+     *                    because automatic semicolon insertion does not
+     *                    apply (e.g. in the head of a for statement)
+     *
      * @return boolean
      *
      * @throws Exception
      */
-    protected function assertEndOfStatement()
+    protected function assertEndOfStatement($noASI = false)
     {
-        //The end of statement is reached when it is followed by line
-        //terminators, end of source, "}" or ";". In the last case the token
-        //must be consumed
-        if (!$this->scanner->noLineTerminators()) {
+        //The end of statement is reached when it is followed by ";", line
+        //terminators, end of source or "}". The ";" is consumed even if it
+        //is on the next line, because in that case it terminates the
+        //statement and no semicolon is inserted automatically
+        if ($this->scanner->consume(";")) {
             return true;
-        } else {
-            if ($this->scanner->consume(";")) {
+        } elseif (!$noASI) {
+            if (!$this->scanner->noLineTerminators()) {
                 return true;
             }
             $token = $this->scanner->getToken();
