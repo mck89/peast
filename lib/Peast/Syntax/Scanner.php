@@ -642,12 +642,12 @@ class Scanner
     public function getState()
     {
         //Consume current and next tokens so that they wont' be parsed again
-        //if the state is restored. If the current token is a slash the next
-        //token isn't parsed, this prevents some edge cases where a regexp
-        //that contains something that can be interpreted as a comment causes
-        //the content to be parsed as a real comment too
+        //if the state is restored. If the current token starts with a slash
+        //the next token isn't parsed, because the token can be reconsumed as
+        //a regexp and its content would be scanned as normal code, so it
+        //could be interpreted, for example, as a comment or a template
         $token = $this->currentToken ?: $this->getToken();
-        if ($token && $token->value !== "/") {
+        if ($token && $token->value[0] !== "/") {
             $this->getNextToken();
         }
         $state = array();
@@ -878,12 +878,16 @@ class Scanner
         } elseif (!$nextToken) {
             return false;
         }
-        if (!$this->getNextToken()) {
-            return false;
-        }
         foreach ($expected as $val) {
             if (!is_array($val) || $val[0] !== $token->value) {
                 continue;
+            }
+            //The next token is read only when the current token matches the
+            //first value of the pair, because reading it in advance can be
+            //wrong: for example, after a slash that starts a regexp, it would
+            //scan the regexp body as normal code
+            if (!$this->getNextToken()) {
+                return false;
             }
             //If the second value in the array is true check that the current
             //token is not followed by line terminators, otherwise compare its
