@@ -820,15 +820,22 @@ class Renderer
             case "UnaryExpression":
             case "UpdateExpression":
                 $prefix = $node->getPrefix();
+                $operator = $node->getOperator();
+                $codeArgument = $this->renderNode($node->getArgument());
                 if ($prefix) {
-                    $code .= $node->getOperator();
-                    if (preg_match("#^[a-z]+$#i", $node->getOperator())) {
+                    $code .= $operator;
+                    //The space is mandatory after a keyword operator and if the
+                    //argument begins with the same sign used as operator,
+                    //otherwise "- -a" would be rendered as "--a"
+                    if (preg_match("#^[a-z]+$#i", $operator) ||
+                        (in_array($operator, array("+", "-")) &&
+                         $codeArgument && $codeArgument[0] === $operator)) {
                         $code .= " ";
                     }
                 }
-                $code .= $this->renderNode($node->getArgument());
+                $code .= $codeArgument;
                 if (!$prefix) {
-                    $code .= $node->getOperator();
+                    $code .= $operator;
                 }
             break;
             case "VariableDeclaration":

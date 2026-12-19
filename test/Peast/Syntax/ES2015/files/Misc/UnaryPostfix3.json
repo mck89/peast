@@ -1,0 +1,390 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 5,
+            "column": 4,
+            "index": 30
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "ExpressionStatement",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 1,
+                    "column": 5,
+                    "index": 5
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "expression": {
+                "type": "UnaryExpression",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 0,
+                        "index": 0
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 4,
+                        "index": 4
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "argument": {
+                    "type": "UnaryExpression",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 2,
+                            "index": 2
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 4,
+                            "index": 4
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "argument": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 1,
+                                "column": 3,
+                                "index": 3
+                            },
+                            "end": {
+                                "line": 1,
+                                "column": 4,
+                                "index": 4
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "a",
+                        "rawName": "a"
+                    },
+                    "operator": "-",
+                    "prefix": true
+                },
+                "operator": "-",
+                "prefix": true
+            }
+        },
+        {
+            "type": "ExpressionStatement",
+            "location": {
+                "start": {
+                    "line": 2,
+                    "column": 0,
+                    "index": 6
+                },
+                "end": {
+                    "line": 2,
+                    "column": 5,
+                    "index": 11
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "expression": {
+                "type": "UnaryExpression",
+                "location": {
+                    "start": {
+                        "line": 2,
+                        "column": 0,
+                        "index": 6
+                    },
+                    "end": {
+                        "line": 2,
+                        "column": 4,
+                        "index": 10
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "argument": {
+                    "type": "UnaryExpression",
+                    "location": {
+                        "start": {
+                            "line": 2,
+                            "column": 2,
+                            "index": 8
+                        },
+                        "end": {
+                            "line": 2,
+                            "column": 4,
+                            "index": 10
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "argument": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 2,
+                                "column": 3,
+                                "index": 9
+                            },
+                            "end": {
+                                "line": 2,
+                                "column": 4,
+                                "index": 10
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "a",
+                        "rawName": "a"
+                    },
+                    "operator": "+",
+                    "prefix": true
+                },
+                "operator": "+",
+                "prefix": true
+            }
+        },
+        {
+            "type": "ExpressionStatement",
+            "location": {
+                "start": {
+                    "line": 3,
+                    "column": 0,
+                    "index": 12
+                },
+                "end": {
+                    "line": 3,
+                    "column": 6,
+                    "index": 18
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "expression": {
+                "type": "UnaryExpression",
+                "location": {
+                    "start": {
+                        "line": 3,
+                        "column": 0,
+                        "index": 12
+                    },
+                    "end": {
+                        "line": 3,
+                        "column": 5,
+                        "index": 17
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "argument": {
+                    "type": "UpdateExpression",
+                    "location": {
+                        "start": {
+                            "line": 3,
+                            "column": 2,
+                            "index": 14
+                        },
+                        "end": {
+                            "line": 3,
+                            "column": 5,
+                            "index": 17
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "argument": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 3,
+                                "column": 4,
+                                "index": 16
+                            },
+                            "end": {
+                                "line": 3,
+                                "column": 5,
+                                "index": 17
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "a",
+                        "rawName": "a"
+                    },
+                    "operator": "--",
+                    "prefix": true
+                },
+                "operator": "-",
+                "prefix": true
+            }
+        },
+        {
+            "type": "ExpressionStatement",
+            "location": {
+                "start": {
+                    "line": 4,
+                    "column": 0,
+                    "index": 19
+                },
+                "end": {
+                    "line": 4,
+                    "column": 6,
+                    "index": 25
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "expression": {
+                "type": "UnaryExpression",
+                "location": {
+                    "start": {
+                        "line": 4,
+                        "column": 0,
+                        "index": 19
+                    },
+                    "end": {
+                        "line": 4,
+                        "column": 5,
+                        "index": 24
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "argument": {
+                    "type": "UpdateExpression",
+                    "location": {
+                        "start": {
+                            "line": 4,
+                            "column": 2,
+                            "index": 21
+                        },
+                        "end": {
+                            "line": 4,
+                            "column": 5,
+                            "index": 24
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "argument": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 4,
+                                "column": 4,
+                                "index": 23
+                            },
+                            "end": {
+                                "line": 4,
+                                "column": 5,
+                                "index": 24
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "a",
+                        "rawName": "a"
+                    },
+                    "operator": "++",
+                    "prefix": true
+                },
+                "operator": "+",
+                "prefix": true
+            }
+        },
+        {
+            "type": "ExpressionStatement",
+            "location": {
+                "start": {
+                    "line": 5,
+                    "column": 0,
+                    "index": 26
+                },
+                "end": {
+                    "line": 5,
+                    "column": 4,
+                    "index": 30
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "expression": {
+                "type": "UnaryExpression",
+                "location": {
+                    "start": {
+                        "line": 5,
+                        "column": 0,
+                        "index": 26
+                    },
+                    "end": {
+                        "line": 5,
+                        "column": 3,
+                        "index": 29
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "argument": {
+                    "type": "UnaryExpression",
+                    "location": {
+                        "start": {
+                            "line": 5,
+                            "column": 1,
+                            "index": 27
+                        },
+                        "end": {
+                            "line": 5,
+                            "column": 3,
+                            "index": 29
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "argument": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 5,
+                                "column": 2,
+                                "index": 28
+                            },
+                            "end": {
+                                "line": 5,
+                                "column": 3,
+                                "index": 29
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "a",
+                        "rawName": "a"
+                    },
+                    "operator": "+",
+                    "prefix": true
+                },
+                "operator": "-",
+                "prefix": true
+            }
+        }
+    ],
+    "sourceType": "script"
+}
