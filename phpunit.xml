@@ -65,6 +65,9 @@
             <file>test/Peast/Syntax/ScannerTest.php</file>
             <file>test/Peast/Syntax/SourceTest.php</file>
         </testsuite>
+        <testsuite name="Utils">
+            <file>test/Peast/Syntax/UtilsTest.php</file>
+        </testsuite>
     </testsuites>
     <filter>
         <whitelist>

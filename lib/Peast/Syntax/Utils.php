@@ -120,6 +120,28 @@ class Utils
     }
 
     /**
+     * Returns true if the given value is a number or a numeric string, that is
+     * a decimal number without whitespaces, with optional sign, fractional
+     * part and exponent. Strings are checked with a regex instead of
+     * is_numeric, whose result depends on the PHP version for hexadecimal
+     * strings (numeric only on PHP 5) and trailing whitespaces (numeric only
+     * since PHP 8)
+     *
+     * @param mixed $value Value
+     *
+     * @return bool
+     */
+    static public function isNumeric($value)
+    {
+        if (is_int($value) || is_float($value)) {
+            return true;
+        }
+        return is_string($value) && preg_match(
+            "/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?$/D", $value
+        ) === 1;
+    }
+
+    /**
      * Converts an unicode code point to UTF-8. Lone surrogates
      * (U+D800-U+DFFF) are converted to the replacement character U+FFFD
      *

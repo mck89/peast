@@ -90,6 +90,8 @@ There are several types of attribute filters:
 * `[value<2]` matches all the nodes whose `value` attribute is lower than 2
 * `[value<=2]` matches all the nodes whose `value` attribute is lower or equals to 2
 
+The `<`, `>`, `<=` and `>=` operators compare numbers and numeric strings (decimal numbers without spaces, like `"10"` or `"1.5e3"`) as numbers, while other strings are compared byte by byte with strings. Any other combination, like booleans, null or a non numeric string compared with a number, never matches.
+
 In attributes filters the type is very important because a selector like `[value="2"]` will match a node whose `value` attribute is the string "2" but not 2 as number.
 Available types are:
 * Strings: `[value="a"]` or `[value='a']`

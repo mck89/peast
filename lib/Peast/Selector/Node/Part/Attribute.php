@@ -175,25 +175,23 @@ class Attribute extends Part
                 }
                 return $attr === $this->value;
             case "<":
-                if (is_float($this->value) && !is_float($attr) && !is_int($attr) && !is_string($attr)) {
-                    return false;
-                }
-                return $attr < $this->value;
             case ">":
-                if (is_float($this->value) && !is_float($attr) && !is_int($attr) && !is_string($attr)) {
-                    return false;
-                }
-                return $attr > $this->value;
             case "<=":
-                if (is_float($this->value) && !is_float($attr) && !is_int($attr) && !is_string($attr)) {
-                    return false;
-                }
-                return $attr <= $this->value;
             case ">=":
-                if (is_float($this->value) && !is_float($attr) && !is_int($attr) && !is_string($attr)) {
+                $cmp = $this->compareOrder($attr, $this->value);
+                if ($cmp === null) {
                     return false;
                 }
-                return $attr >= $this->value;
+                switch ($this->operator) {
+                    case "<":
+                        return $cmp < 0;
+                    case ">":
+                        return $cmp > 0;
+                    case "<=":
+                        return $cmp <= 0;
+                    default:
+                        return $cmp >= 0;
+                }
             case "^=":
             case "$=":
             case "*=":
@@ -205,6 +203,31 @@ class Attribute extends Part
             default:
                 return true;
         }
+    }
+
+    /**
+     * Compares two values for ordering operators. Numbers and numeric strings
+     * are compared as numbers, while other strings are compared byte by byte
+     * with strings. Any other combination cannot be compared
+     *
+     * @param mixed $v1 Attribute value
+     * @param mixed $v2 Selector value
+     *
+     * @return int|null Negative, zero or positive number if the first value is
+     *                  lower, equal or greater than the second one, or null if
+     *                  the values cannot be compared
+     */
+    protected function compareOrder($v1, $v2)
+    {
+        if (Utils::isNumeric($v1) && Utils::isNumeric($v2)) {
+            // Adding zero converts numeric strings to int or float
+            $v1 += 0;
+            $v2 += 0;
+            return $v1 < $v2 ? -1 : ($v1 > $v2 ? 1 : 0);
+        } elseif (is_string($v1) && is_string($v2)) {
+            return strcmp($v1, $v2);
+        }
+        return null;
     }
 
     /**

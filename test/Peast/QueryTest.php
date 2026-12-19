@@ -1017,6 +1017,33 @@ class QueryTest extends TestBase
         $this->assertEquals(0, count($tree->query('[name$="aa" i]')));
     }
 
+    public function testOrderCompareTypes()
+    {
+        $tree = \Peast\Peast::latest(
+            'x = ["abc", 5, 1, "7", "", true, null, 2.5, "10", "0x1A", "5 "]'
+        )->parse();
+        // Numbers are compared only with numbers and numeric strings
+        $this->assertEquals(4, count($tree->query('Literal[value>2]')));
+        $this->assertEquals(1, count($tree->query('Literal[value<2]')));
+        $this->assertEquals(3, count($tree->query('Literal[value>=5]')));
+        $this->assertEquals(2, count($tree->query('Literal[value<=2.5]')));
+        // Hexadecimal strings and strings with whitespaces are not numeric
+        $this->assertEquals(0, count($tree->query('Literal[value>20]')));
+        $this->assertEquals(1, count($tree->query('Literal[value>=5][value<=5]')));
+        // Raw values are strings, so only the numeric ones are compared with
+        // numbers
+        $this->assertEquals(2, count($tree->query('Literal[raw>2]')));
+        // Numeric strings are compared as numbers, other strings byte by byte
+        $this->assertEquals(6, count($tree->query('Literal[value<="b"]')));
+        $this->assertEquals(3, count($tree->query('Literal[value>"6"]')));
+        // Booleans, null, nodes and arrays cannot be compared
+        $this->assertEquals(0, count($tree->query('Literal[value>=true]')));
+        $this->assertEquals(0, count($tree->query('Literal[value<=false]')));
+        $this->assertEquals(0, count($tree->query('Literal[value<=null]')));
+        $this->assertEquals(0, count($tree->query('[elements>1]')));
+        $this->assertEquals(0, count($tree->query('[left<"z"]')));
+    }
+
     public function testRegexRuntimeError()
     {
         // Force a PCRE runtime error with a low backtrack limit and without
