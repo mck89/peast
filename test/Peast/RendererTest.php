@@ -184,6 +184,33 @@ class RendererTest extends TestBase
         $this->assertEquals($pretty, $reparsed->render(new \Peast\Formatter\PrettyPrint));
     }
 
+    public function memberOfIntegerProvider()
+    {
+        return array(
+            array("1 .a", "1 .a;"),
+            array("1_0 .a.b", "1_0 .a.b;"),
+            array("08 .a", "08 .a;"),
+            array("07 .a", "07.a;"),
+            array("1..a", "1..a;"),
+            array("1e3.a", "1e3.a;"),
+            array("0x1.a", "0x1.a;"),
+            array("1 ?.a", "1?.a;"),
+            array("1 ['a']", "1['a'];")
+        );
+    }
+
+    /**
+     * @dataProvider memberOfIntegerProvider
+     */
+    public function testMemberOfInteger($source, $result)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($result, $res);
+        $reparsed = \Peast\Peast::latest($res)->parse();
+        $this->assertEquals($res, $reparsed->render(new \Peast\Formatter\Compact));
+    }
+
     public function methodCommentsProvider()
     {
         return array(

@@ -592,6 +592,17 @@ class Renderer
                     ($propertyType !== "Identifier" && $propertyType !== "PrivateIdentifier"))) {
                     $code .= ($optional ? "?." : "") . "[" . $compiledProperty . "]";
                 } else {
+                    //A dot after an integer number would be read as its decimal
+                    //point, so a space is required to separate them. Legacy
+                    //octal numbers (e.g. 07) are excluded since they can't
+                    //have a decimal part
+                    $object = $node->getObject();
+                    if (!$optional &&
+                        $object instanceof Syntax\Node\NumericLiteral &&
+                        preg_match("#^[\d_]+$#", $object->getRaw()) &&
+                        !preg_match("#^0[0-7]+$#", $object->getRaw())) {
+                        $code .= " ";
+                    }
                     $code .= ($optional ? "?." : ".") . $compiledProperty;
                 }
             break;
