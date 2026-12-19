@@ -137,7 +137,11 @@ class RendererTest extends TestBase
             array("if (a) { l: if (b) c }", "if(a)l:if(b)c;"),
             array("switch (a) { case 1: let x = 1; case 2: x }", "switch(a){case 1:let x=1;case 2:x;}"),
             array("switch (a) { case 1: class A {} }", "switch(a){case 1:class A{}}"),
-            array("switch (a) { case 1: { let x = 1 } case 2: { x } }", "switch(a){case 1:{let x=1;}case 2:x;}")
+            array("switch (a) { case 1: { let x = 1 } case 2: { x } }", "switch(a){case 1:{let x=1;}case 2:x;}"),
+            array("{ let x = 1 }", "{let x=1;}"),
+            array("{ using x = y }", "{using x=y;}"),
+            array("{ 'use strict'; a }", "{'use strict';a;}"),
+            array("{}", "{}")
         );
     }
 

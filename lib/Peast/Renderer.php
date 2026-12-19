@@ -956,10 +956,13 @@ class Renderer
         }
 
         //Special handling of BlockStatement and ClassBody nodes by rendering
-        //their child nodes
+        //their child nodes. A block that is the only statement of the program
+        //is rendered as it is, since removing its brackets would change the
+        //scope of its declarations or turn its first string into a directive
         $origNode = null;
         if (!is_array($node) &&
-            in_array($node->getType(), array("BlockStatement", "ClassBody"))) {
+            in_array($node->getType(), array("BlockStatement", "ClassBody")) &&
+            $parent->getType() !== "Program") {
             $origNode = $node;
             $node = $node->getBody();
         }

@@ -85,6 +85,7 @@ Changelog
 * Fixed bug where JSX text following an empty expression container (e.g. `<b>({/* comment */})</b>`, `<b>{} #1</b>`) was parsed as JavaScript code and rejected
 * Fixed bug where `export default` followed by an expression starting with `async` (e.g. `export default async () => 1`, `export default async(1)`) was rejected
 * Fixed bug where adjacent operators were merged by the renderer changing the code meaning (e.g. `- -a` rendered as `--a`, `a < !--b` rendered as `a<!--b` by the compact formatter)
+* Fixed bug where the renderer removed the curly brackets of a block that is the only statement of the program, changing the scope of its declarations (e.g. `{let x=1}` rendered as `let x=1;`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
