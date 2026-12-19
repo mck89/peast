@@ -76,6 +76,57 @@ class ES2015Test extends \Peast\test\TestParser
         }
     }
 
+    public function parenthesizedAssignmentTargetsProvider()
+    {
+        return array(
+            array("[(a)] = 1", "[a]=1;"),
+            array("[((a))] = 1", "[a]=1;"),
+            array("[(a.b)] = 1", "[a.b]=1;"),
+            array("[(a[0])] = 1", "[a[0]]=1;"),
+            array("[(a) = 1] = 2", "[a=1]=2;"),
+            array("[...(a)] = 1", "[...a]=1;"),
+            array("[[(a)]] = 1", "[[a]]=1;"),
+            array("({a: (b)} = 1)", "({a:b}=1);"),
+            array("({a: (b) = 1} = 2)", "({a:b=1}=2);"),
+            array("({a: [(b)]} = 1)", "({a:[b]}=1);"),
+            array("for ([(a)] of b);", "for([a] of b);")
+        );
+    }
+
+    /**
+     * @dataProvider parenthesizedAssignmentTargetsProvider
+     */
+    public function testParenthesizedAssignmentTargets($code, $rendered)
+    {
+        $tree = \Peast\Peast::{$this->parser}($code)->parse();
+        $this->assertSame(
+            $rendered, $tree->render(new \Peast\Formatter\Compact)
+        );
+    }
+
+    public function invalidParenthesizedAssignmentTargetsProvider()
+    {
+        return array(
+            array("[(a + b)] = 1"),
+            array("[(a, b)] = 1"),
+            array("[({a})] = 1"),
+            array("[([a])] = 1"),
+            array("[...(a + b)] = 1"),
+            array("({a: (b + c)} = 1)"),
+            array("for ([(a + b)] of c);")
+        );
+    }
+
+    /**
+     * @dataProvider invalidParenthesizedAssignmentTargetsProvider
+     */
+    public function testInvalidParenthesizedAssignmentTargets($code)
+    {
+        $this->expectException('Peast\Syntax\Exception');
+
+        \Peast\Peast::{$this->parser}($code)->parse();
+    }
+
     public function stringCharsProvider()
     {
         return array(
