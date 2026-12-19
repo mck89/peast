@@ -244,7 +244,7 @@ class Parser extends ParserAbstract
             $loc = $node->location;
             $elems = array();
             foreach ($node->getElements() as $elem) {
-                $elems[] = $this->expressionToPattern($elem);
+                $elems[] = $this->nestedExpressionToPattern($elem);
             }
 
             $retNode = $this->createNode("ArrayPattern", $loc->start);
@@ -285,7 +285,7 @@ class Parser extends ParserAbstract
                 $this->completeNode($valNode, $loc->end);
                 $value = $valNode;
             } else {
-                $value = $this->expressionToPattern($value);
+                $value = $this->nestedExpressionToPattern($value);
             }
             $retNode->setValue($value);
             $retNode->setKey($key);
@@ -299,7 +299,7 @@ class Parser extends ParserAbstract
             $loc = $node->location;
             $retNode = $this->createNode("RestElement", $loc->start);
             $retNode->setArgument(
-                $this->expressionToPattern($node->getArgument())
+                $this->nestedExpressionToPattern($node->getArgument())
             );
             $this->completeNode($retNode, $loc->end);
 
@@ -307,7 +307,9 @@ class Parser extends ParserAbstract
 
             $loc = $node->location;
             $retNode = $this->createNode("AssignmentPattern", $loc->start);
-            $retNode->setLeft($this->expressionToPattern($node->getLeft()));
+            $retNode->setLeft(
+                $this->nestedExpressionToPattern($node->getLeft())
+            );
             $retNode->setRight($node->getRight());
             $this->completeNode($retNode, $loc->end);
 
@@ -315,6 +317,37 @@ class Parser extends ParserAbstract
             $retNode = $node;
         }
         return $retNode;
+    }
+
+    /**
+     * Converts an expression node found inside a destructuring assignment
+     * pattern to a pattern node. Parenthesized simple assignment targets,
+     * like the "(a)" in "[(a)] = b", are unwrapped because they can't be
+     * represented as patterns, while any other parenthesized expression is
+     * not a valid target.
+     *
+     * @param Node\Node|null $node The node to convert
+     *
+     * @return Node\Node|null
+     */
+    protected function nestedExpressionToPattern($node)
+    {
+        $target = $node;
+        while ($target instanceof Node\ParenthesizedExpression) {
+            $target = $target->getExpression();
+        }
+        if ($target !== $node) {
+            if (!$target instanceof Node\Identifier &&
+                !$target instanceof Node\MemberExpression
+            ) {
+                $this->error(
+                    "Invalid destructuring assignment target",
+                    $node->location->start
+                );
+            }
+            return $target;
+        }
+        return $this->expressionToPattern($node);
     }
 
     /**
