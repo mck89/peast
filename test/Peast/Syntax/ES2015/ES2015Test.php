@@ -35,7 +35,8 @@ class ES2015Test extends \Peast\test\TestParser
             array("class yield{}", false, false),
             array("var yield", true, false),
             array("let yield", true, false),
-            array("export {interface as yield}", true, true),
+            array("export {interface as yield} from 'source'", true, true),
+            array("export {interface as yield}", false, false),
             array("import yield from 'source'", false, false),
             array("[a, ...yield] = b", true, false),
             array("var a = {yield:1, if:2, true:3}", true, true),
@@ -75,7 +76,13 @@ class ES2015Test extends \Peast\test\TestParser
             array("import * as await from 'source'", false, false),
             array("import {await as a} from 'source'", true, true),
             array("export {a as await}", true, true),
-            array("export var a = b.await || {await: 1}", true, true)
+            array("export var a = b.await || {await: 1}", true, true),
+            array("export {await}", false, false),
+            array("export {await} from 'source'", true, true),
+            array("export {yield as y}", false, false),
+            array("export {enum, static} from 'source'", true, true),
+            array("export {eval, arguments, async, of, let as l}", false, false),
+            array("export {eval, arguments, async, of}", true, true)
         );
     }
 

@@ -2682,6 +2682,8 @@ class Parser extends ParserAbstract
                         ($attrs = $this->parseWithClause())) {
                         $node->setAttributes($attrs);
                     }
+                } else {
+                    $this->checkLocalExportNames($specifiers);
                 }
                 $this->assertEndOfStatement();
                 return $this->completeNode($node);
@@ -2710,6 +2712,34 @@ class Parser extends ParserAbstract
             $this->error();
         }
         return null;
+    }
+
+    /**
+     * Checks that the local names of export specifiers without a source are
+     * references to bindings: string literals and reserved words, that are
+     * valid only when exporting from another module, are not allowed
+     *
+     * @param Node\ExportSpecifier[] $specifiers Export specifiers
+     *
+     * @return void
+     */
+    protected function checkLocalExportNames($specifiers)
+    {
+        foreach ($specifiers as $spec) {
+            $local = $spec->getLocal();
+            //Modules are always strict, so the type returned for the name
+            //includes strict mode reserved words. Await is not in the list
+            //when async/await is enabled, but it's reserved in modules
+            if ($local->getType() !== "Identifier" ||
+                $local->getName() === "await" ||
+                $this->scanner->getIdentifierNameType($local->getName()) !==
+                    Token::TYPE_IDENTIFIER
+            ) {
+                $this->error(
+                    "Invalid local export name", $local->location->start
+                );
+            }
+        }
     }
 
     /**
