@@ -65,6 +65,31 @@ class RendererTest extends TestBase
         $this->assertEquals($source, $res);
     }
 
+    public function exportDeclarationSemicolonProvider()
+    {
+        return array(
+            array("export function f(){}export{f};"),
+            array("export async function f(){}export class A{}"),
+            array("export function*f(){}export var a=1;"),
+            array("export let a=1,b;export const c=2;"),
+            array("export default function(){}export class A{}")
+        );
+    }
+
+    /**
+     * @dataProvider exportDeclarationSemicolonProvider
+     */
+    public function testExportDeclarationSemicolon($source)
+    {
+        $options = array("sourceType" => \Peast\Peast::SOURCE_TYPE_MODULE);
+        $tree = \Peast\Peast::latest($source, $options)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($source, $res);
+        // Rendering the output again must not add other semicolons
+        $tree = \Peast\Peast::latest($res, $options)->parse();
+        $this->assertEquals($source, $tree->render(new \Peast\Formatter\Compact));
+    }
+
     public function dontTrustComputedOnMemberExpressionsProvider()
     {
         return array(

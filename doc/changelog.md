@@ -87,6 +87,7 @@ Changelog
 * Fixed bug where adjacent operators were merged by the renderer changing the code meaning (e.g. `- -a` rendered as `--a`, `a < !--b` rendered as `a<!--b` by the compact formatter)
 * Fixed bug where the renderer removed the curly brackets of a block that is the only statement of the program, changing the scope of its declarations (e.g. `{let x=1}` rendered as `let x=1;`)
 * Fixed bug where the renderer removed the space between an integer number and the dot of a member expression, generating invalid code (e.g. `1 .a` rendered as `1.a`)
+* Fixed bug where the renderer added a superfluous semicolon after exported function and class declarations (e.g. `export function f(){}` rendered as `export function f(){};`), adding a new empty statement on every rendering
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

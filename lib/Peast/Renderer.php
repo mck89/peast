@@ -1381,6 +1381,13 @@ class Renderer
      */
     protected function requiresSemicolon($node)
     {
+        //Exported declarations end like the declaration itself, so
+        //functions and classes must not be followed by a semicolon
+        if ($node->getType() === "ExportNamedDeclaration" &&
+            $dec = $node->getDeclaration()
+        ) {
+            return $this->requiresSemicolon($dec);
+        }
         return !in_array($node->getType(), $this->noSemicolon);
     }
 
