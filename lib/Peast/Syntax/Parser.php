@@ -5050,8 +5050,12 @@ class Parser extends ParserAbstract
      */
     protected function parseImportCall()
     {
-        if (($token = $this->scanner->consume("import")) &&
-            $this->scanner->consume("(")) {
+        if ($token = $this->scanner->consume("import")) {
+            //Import declarations and import.meta are handled before reaching
+            //this point, so here "import" must be followed by a parenthesis
+            if (!$this->scanner->consume("(")) {
+                $this->error();
+            }
             $source = $this->isolateContext(
                 array("allowIn" => true), "parseAssignmentExpression"
             );

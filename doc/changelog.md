@@ -69,6 +69,7 @@ Changelog
 * Fixed bug where comments between the key and the parameters of methods, getters and setters broke the rendered code
 * Fixed bug where `await` was accepted as identifier in modules and rejected as identifier in ES2015 and ES2016 scripts
 * Fixed bug where reserved words and string literals were accepted as local names in export declarations without a source (e.g. `export {if}`, `export {"a"}`)
+* Fixed bug where the `import` keyword was silently discarded when not followed by a parenthesis in expressions (e.g. `import "x"` in scripts or `import a` inside functions)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
