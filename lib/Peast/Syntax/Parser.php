@@ -3515,8 +3515,10 @@ class Parser extends ParserAbstract
                 }
             }
         }
-        //Handle the case where "async" is a class field name
-        elseif ($this->features->classFields && $async && !$generator) {
+        //Handle the case where "async" is a shorthand property name in an
+        //object literal or a class field name
+        elseif ((!$inClass || $this->features->classFields) &&
+                $async && !$generator) {
             $this->scanner->setState($state);
             $error = $async = false;
         }
