@@ -193,8 +193,13 @@ class Renderer
                              $this->renderOpts->sao;
 
                     //The space is mandatory if the right part begins with the same
-                    //character used as operator
-                    if ($checkSpace && $codeRight && $codeRight[0] === $operator) {
+                    //character used as operator, or if the operator is "<" and the
+                    //right part begins with "!--", since "<!--" would open an html
+                    //comment in scripts
+                    if ($checkSpace && $codeRight && (
+                        $codeRight[0] === $operator ||
+                        ($operator === "<" && substr($codeRight, 0, 3) === "!--")
+                    )) {
                         $code .= " ";
                     }
                 }
@@ -833,13 +838,22 @@ class Renderer
             case "UnaryExpression":
             case "UpdateExpression":
                 $prefix = $node->getPrefix();
+                $codeArgument = $this->renderNode($node->getArgument());
                 if ($prefix) {
-                    $code .= $node->getOperator();
-                    if (preg_match("#^[a-z]+$#i", $node->getOperator())) {
+                    $operator = $node->getOperator();
+                    $code .= $operator;
+                    //The space is mandatory after word operators and when the
+                    //argument begins with the "+" or "-" that ends the operator,
+                    //otherwise the two would be merged (- -a would become --a)
+                    $lastChar = substr($operator, -1);
+                    if (preg_match("#^[a-z]+$#i", $operator) || (
+                        ($lastChar === "+" || $lastChar === "-") &&
+                        $codeArgument && $codeArgument[0] === $lastChar
+                    )) {
                         $code .= " ";
                     }
                 }
-                $code .= $this->renderNode($node->getArgument());
+                $code .= $codeArgument;
                 if (!$prefix) {
                     $code .= $node->getOperator();
                 }

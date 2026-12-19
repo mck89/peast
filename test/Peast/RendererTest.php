@@ -153,6 +153,33 @@ class RendererTest extends TestBase
         $this->assertEquals($res, $reparsed->render(new \Peast\Formatter\Compact));
     }
 
+    public function adjacentOperatorsProvider()
+    {
+        return array(
+            array("- -a", "- -a;", "- -a;"),
+            array("+ +a", "+ +a;", "+ +a;"),
+            array("- --a", "- --a;", "- --a;"),
+            array("+ ++a", "+ ++a;", "+ ++a;"),
+            array("-(-a)", "-(-a);", "-(-a);"),
+            array("-a - -b", "-a- -b;", "-a - -b;"),
+            array("!--a", "!--a;", "!--a;"),
+            array("x = y <\n!--z", "x=y< !--z;", "x = y < !--z;"),
+            array("x = y << !--z", "x=y<<!--z;", "x = y << !--z;")
+        );
+    }
+
+    /**
+     * @dataProvider adjacentOperatorsProvider
+     */
+    public function testAdjacentOperators($source, $compact, $pretty)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $this->assertEquals($compact, $tree->render(new \Peast\Formatter\Compact));
+        $this->assertEquals($pretty, $tree->render(new \Peast\Formatter\PrettyPrint));
+        $reparsed = \Peast\Peast::latest($compact)->parse();
+        $this->assertEquals($pretty, $reparsed->render(new \Peast\Formatter\PrettyPrint));
+    }
+
     public function methodCommentsProvider()
     {
         return array(
