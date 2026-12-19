@@ -1669,7 +1669,10 @@ class Parser extends ParserAbstract
         } else {
 
             $this->scanner->setState($state);
-            $beforeLetAsyncOf = $this->scanner->isBefore(array("let", array("async", "of")), true);
+            //for-of can't start with "let" or "async of", for-await-of
+            //excludes only "let"
+            $forbiddenOfStart = $hasAwait ? array("let") : array("let", array("async", "of"));
+            $beforeForbiddenOfStart = $this->scanner->isBefore($forbiddenOfStart, true);
             $left = $this->parseLeftHandSideExpression();
 
             if ($left && $left->getType() === "ChainExpression") {
@@ -1697,7 +1700,7 @@ class Parser extends ParserAbstract
                     $node->setBody($body);
                     return $this->completeNode($node);
                 }
-            } elseif (($hasAwait || !$beforeLetAsyncOf) &&
+            } elseif (!$beforeForbiddenOfStart &&
                 $left && $this->scanner->consume("of")
             ) {
 
