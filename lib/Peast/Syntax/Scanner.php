@@ -842,16 +842,20 @@ class Scanner
      */
     public function noLineTerminators($nextToken = false)
     {
-        if ($nextToken) {
-            $nextToken = $this->getNextToken();
-            $refLine = !$nextToken ? null :
-                        $nextToken->location->end->getLine();
-        } else {
-            $refLine = $this->getPosition()->getLine();
-        }
         $token = $this->currentToken ?: $this->getToken();
-        return $token &&
-               $token->location->start->getLine() === $refLine;
+        if (!$token) {
+            return false;
+        }
+        if ($nextToken) {
+            //Compare the end of the current token with the start of the next
+            //one, since both can span multiple lines (strings, templates)
+            $nextToken = $this->getNextToken();
+            return $nextToken &&
+                   $token->location->end->getLine() ===
+                   $nextToken->location->start->getLine();
+        }
+        return $token->location->start->getLine() ===
+               $this->getPosition()->getLine();
     }
 
     /**
