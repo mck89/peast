@@ -2335,6 +2335,7 @@ class Parser extends ParserAbstract
         $state = $this->scanner->getState();
         if ($token = $this->scanner->consumeOneOf(array("let", "const"))) {
 
+            $next = $this->scanner->getToken();
             $declarations = $this->isolateContext(
                 array("allowPattern" => true), "parseVariableDeclarationList"
             );
@@ -2355,13 +2356,17 @@ class Parser extends ParserAbstract
             }
 
             // "let" can be used as variable name in non-strict mode, but not
-            // if it's followed by "yield" or "await": they are always parsed
-            // as binding identifiers, even where they are reserved, so this
-            // is an invalid declaration and not a "let" expression statement
-            // terminated by automatic semicolon insertion
-            $next = $this->scanner->getToken();
+            // if it's followed by "yield" or "await", that are always parsed
+            // as binding identifiers, even where they are reserved, or by "{"
+            // or "[", that can only start a binding pattern: in these cases
+            // this is an invalid declaration and not a "let" expression
+            // statement terminated by automatic semicolon insertion
             if ($this->scanner->getStrictMode() || $token->value !== "let" ||
-                ($next && isset($this->contextKeywords[$next->value]))
+                ($next && (
+                    isset($this->contextKeywords[$next->value]) ||
+                    ($next->type === Token::TYPE_PUNCTUATOR &&
+                    ($next->value === "{" || $next->value === "["))
+                ))
             ) {
                 $this->error();
             } else {

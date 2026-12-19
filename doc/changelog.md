@@ -78,6 +78,7 @@ Changelog
 * Fixed bug where async methods whose name is a string literal spanning multiple lines (e.g. `{async 'a\` + newline + `b'(){}}`) were rejected
 * Fixed bugs in numbers with a leading zero: legacy octal numbers with a decimal or exponent part (e.g. `07.5`, `01e1`) and numbers with separators after the leading zero (e.g. `0_1.5`) were accepted, decimal numbers with a leading zero (e.g. `09.5`) were accepted in strict mode, and member access on legacy octal numbers (e.g. `07.toFixed()`) was rejected
 * Fixed bug where `let` was accepted at the start of the left-hand side expression of for-await-of statements (e.g. `for await (let.a of b)`)
+* Fixed bug where `let` followed by a newline and an object pattern without initializer (e.g. `let` + newline + `{a}`) was accepted as a `let` expression statement followed by a block
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
