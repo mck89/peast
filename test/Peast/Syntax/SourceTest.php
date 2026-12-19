@@ -58,7 +58,9 @@ class SourceTest extends TestBase
         return array(
             array("UTF-8", "\xEF\xBB\xBF"),
             array("UTF-16BE", "\xFE\xFF"),
-            array("UTF-16LE", "\xFF\xFE")
+            array("UTF-16LE", "\xFF\xFE"),
+            array("UTF-32BE", "\x00\x00\xFE\xFF"),
+            array("UTF-32LE", "\xFF\xFE\x00\x00")
         );
     }
 
@@ -76,6 +78,36 @@ class SourceTest extends TestBase
                    mb_convert_encoding($str, $encoding, "UTF-8");
         //The BOM is removed and determines the encoding
         $source = new Source($bom . $encoded);
+        $this->assertSourceChars(Utils::stringToUTF8Array($str), $source);
+    }
+
+    public function BOMWithEncodingProvider()
+    {
+        return array(
+            array("UTF-16LE", "\xFF\xFE", "UTF-16"),
+            array("UTF-16BE", "\xFE\xFF", "UTF-16"),
+            array("UTF-16LE", "\xFF\xFE", "UTF-16LE"),
+            array("UTF-32LE", "\xFF\xFE\x00\x00", "UTF-32"),
+            array("UTF-32BE", "\x00\x00\xFE\xFF", "UTF-32"),
+            array("UTF-32LE", "\xFF\xFE\x00\x00", "UTF-32LE"),
+            array("UTF-32LE", "\xFF\xFE\x00\x00", "utf32")
+        );
+    }
+
+    /**
+     * @dataProvider BOMWithEncodingProvider
+     */
+    public function testBOMWithSourceEncoding($encoding, $bom, $sourceEncoding)
+    {
+        if (!function_exists("mb_convert_encoding")) {
+            $this->markTestSkipped("mbstring is required");
+        }
+        $str = "'" . chr(0xc2) . chr(0xb0) . "'";
+        $encoded = $encoding === "UTF-8" ?
+                   $str :
+                   mb_convert_encoding($str, $encoding, "UTF-8");
+        //The byte order of encodings without it is taken from the BOM
+        $source = new Source($bom . $encoded, $sourceEncoding);
         $this->assertSourceChars(Utils::stringToUTF8Array($str), $source);
     }
 

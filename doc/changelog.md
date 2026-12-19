@@ -89,6 +89,7 @@ Changelog
 * Fixed bug where the renderer removed the space between an integer number and the dot of a member expression, generating invalid code (e.g. `1 .a` rendered as `1.a`)
 * Fixed bug where the renderer added a superfluous semicolon after exported function and class declarations (e.g. `export function f(){}` rendered as `export function f(){};`), adding a new empty statement on every rendering
 * Fixed bugs where rendered comments changed the code: comments before the argument of `return`, `throw` and `yield` that contain or end with a line terminator (they are now rendered after the argument), comments inside or after template literals that were rendered in the template text and `-->` comments rendered in the middle of a line (now rendered as `//` comments)
+* Fixed bug where the BOM of UTF-16LE sources was ignored when the `sourceEncoding` option was set to `UTF-16`, and added detection of UTF-32 BOMs (the UTF-32LE BOM was mistaken for the UTF-16LE one)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

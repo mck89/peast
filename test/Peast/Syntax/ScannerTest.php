@@ -72,7 +72,9 @@ class ScannerTest extends TestBase
         return array(
             array("UTF-8", "\xEF\xBB\xBF"),
             array("UTF-16BE", "\xFE\xFF"),
-            array("UTF-16LE", "\xFF\xFE")
+            array("UTF-16LE", "\xFF\xFE"),
+            array("UTF-32BE", "\x00\x00\xFE\xFF"),
+            array("UTF-32LE", "\xFF\xFE\x00\x00")
         );
     }
 

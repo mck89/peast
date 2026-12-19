@@ -111,7 +111,8 @@ class Source
 
     /**
      * Strips BOM characters from the source and detects source encoding if not
-     * given by the user
+     * given by the user or if the user gave an encoding without byte order
+     * (UTF-16 or UTF-32)
      *
      * @param string $source   Source
      * @param string $encoding User specified encoding
@@ -120,24 +121,25 @@ class Source
      */
     protected function stripBOM(&$source, &$encoding)
     {
+        //The UTF-32LE BOM starts with the UTF-16LE one, so it must be checked
+        //first
         $boms = array(
-            "\xEF" => array(array("\xBB", "\xBF"), "UTF-8"),
-            "\xFE" => array(array("\xFF"), "UTF-16BE"),
-            "\xFF" => array(array("\xFE"), "UTF-16LE"),
+            "UTF-8" => "\xEF\xBB\xBF",
+            "UTF-32BE" => "\x00\x00\xFE\xFF",
+            "UTF-32LE" => "\xFF\xFE\x00\x00",
+            "UTF-16BE" => "\xFE\xFF",
+            "UTF-16LE" => "\xFF\xFE",
         );
-        if (!isset($source[0]) || !isset($boms[$source[0]])) {
-            return;
-        }
-        $bom = $boms[$source[0]];
-        $l = count($bom[0]);
-        for ($i = 0; $i < $l; $i++) {
-            if (!isset($source[$i + 1]) || $source[$i + 1] !== $bom[0][$i]) {
+        foreach ($boms as $bomEncoding => $bom) {
+            if (strncmp($source, $bom, strlen($bom)) === 0) {
+                $source = (string) substr($source, strlen($bom));
+                //Without the BOM, mbstring would assume big endian for UTF-16
+                //and UTF-32, so the byte order is taken from the BOM
+                if (!$encoding || preg_match("/^UTF-?(16|32)$/i", $encoding)) {
+                    $encoding = $bomEncoding;
+                }
                 return;
             }
-        }
-        $source = substr($source, $l + 1);
-        if (!$encoding) {
-            $encoding = $bom[1];
         }
     }
 
