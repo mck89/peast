@@ -4032,24 +4032,11 @@ class Parser extends ParserAbstract
                      $this->logicalBinaryOperators :
                      $this->logicalBinaryOperatorsNoIn;
 
-        if (!($exp = $this->parseUnaryExpression())) {
-            if (
-                !$this->features->classFieldsPrivateIn ||
-                !$this->context->allowIn
-            ) {
-                return null;
-            }
-            //Support "#private in x" syntax
-            $state = $this->scanner->getState();
-            if (
-                !($exp = $this->parsePrivateIdentifier()) ||
-                !$this->scanner->isBefore(array("in"))
-            ) {
-                if ($exp) {
-                    $this->scanner->setState($state);
-                }
-                return null;
-            }
+        if (
+            !($exp = $this->parseUnaryExpression()) &&
+            !($exp = $this->parsePrivateInOperand())
+        ) {
+            return null;
         }
 
         //An arrow function can't be an operand
@@ -4089,7 +4076,14 @@ class Parser extends ParserAbstract
                     );
                 }
             }
-            if (!($exp = $this->parseUnaryExpression())) {
+            if (
+                !($exp = $this->parseUnaryExpression()) &&
+                //"#private in x" is a relational expression, so it can be
+                //the right operand only of operators with lower precedence
+                //than relational ones
+                ($operators[$op] >= $this->logicalBinaryOperators["in"] ||
+                !($exp = $this->parsePrivateInOperand()))
+            ) {
                 $this->error();
             }
             $list[] = $op;
@@ -4128,6 +4122,33 @@ class Parser extends ParserAbstract
             }
         }
         return $list[0];
+    }
+
+    /**
+     * Parses the private identifier that is the left operand of an "in"
+     * operator ("#private in x")
+     *
+     * @return Node\PrivateIdentifier|null
+     */
+    protected function parsePrivateInOperand()
+    {
+        if (
+            !$this->features->classFieldsPrivateIn ||
+            !$this->context->allowIn
+        ) {
+            return null;
+        }
+        $state = $this->scanner->getState();
+        if (
+            !($exp = $this->parsePrivateIdentifier()) ||
+            !$this->scanner->isBefore(array("in"))
+        ) {
+            if ($exp) {
+                $this->scanner->setState($state);
+            }
+            return null;
+        }
+        return $exp;
     }
 
     /**

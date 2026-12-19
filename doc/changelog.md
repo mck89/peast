@@ -72,6 +72,7 @@ Changelog
 * Fixed bug where the `import` keyword was silently discarded when not followed by a parenthesis in expressions (e.g. `import "x"` in scripts or `import a` inside functions)
 * Fixed bug where delegating yield expressions without argument (e.g. `yield*`) were accepted and rendered as `yield`
 * Fixed bug where `yield` and `await` expressions of the enclosing generator or async function were accepted in class field initializers (e.g. `function* g(){ class A { x = yield } }`)
+* Fixed bug where `#field in obj` expressions were rejected when they were not the first operand of a logical or binary expression (e.g. `a && #field in obj`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
