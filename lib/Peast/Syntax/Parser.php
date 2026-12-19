@@ -1956,6 +1956,9 @@ class Parser extends ParserAbstract
                 if ($argument) {
                     $node->setArgument($argument);
                     $node->setDelegate($delegate);
+                } elseif ($delegate) {
+                    //A delegating yield requires an argument
+                    $this->error();
                 }
             }
 
