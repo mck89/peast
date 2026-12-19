@@ -4833,6 +4833,13 @@ class Parser extends ParserAbstract
             break;
         }
 
+        //Await is always reserved in modules, in every binding and reference
+        if ($value === "await" && $mode !== self::ID_ALLOW_ALL &&
+            $this->sourceType === \Peast\Peast::SOURCE_TYPE_MODULE
+        ) {
+            return null;
+        }
+
         //Exclude keywords that depend on parser context. Await is
         //reserved also in class static blocks, where await expressions
         //are not allowed

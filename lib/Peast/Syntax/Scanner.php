@@ -450,8 +450,12 @@ class Scanner
             $this->stringsStopsLSM->remove(Utils::unicodeToUtf8(0x2029));
         }
 
-        //Remove await as keyword if async/await is enabled
-        if ($this->features->asyncAwait) {
+        //Before async/await, await is a keyword only in modules. With
+        //async/await it's always handled by the parser, depending on context
+        //and source type
+        $isModule = isset($options["sourceType"]) &&
+                    $options["sourceType"] === \Peast\Peast::SOURCE_TYPE_MODULE;
+        if ($this->features->asyncAwait || !$isModule) {
             Utils::removeArrayValue($this->keywords, "await");
         }
 

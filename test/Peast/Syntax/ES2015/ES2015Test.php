@@ -65,7 +65,17 @@ class ES2015Test extends \Peast\test\TestParser
             array("import eval from 'source'", false, false),
             array("import {eval} from 'source'", false, false),
             array("import * as arguments from 'source'", false, false),
-            array("import {eval as a} from 'source'", true, true)
+            array("import {eval as a} from 'source'", true, true),
+            array("var await = 1", true, true),
+            array("function await(){}", true, true),
+            array("await: while(true){break await}", true, true),
+            array("try{}catch(await){}", true, true),
+            array("import await from 'source'", false, false),
+            array("import {await} from 'source'", false, false),
+            array("import * as await from 'source'", false, false),
+            array("import {await as a} from 'source'", true, true),
+            array("export {a as await}", true, true),
+            array("export var a = b.await || {await: 1}", true, true)
         );
     }
 

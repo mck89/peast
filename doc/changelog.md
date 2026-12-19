@@ -67,6 +67,7 @@ Changelog
 * Fixed exponential rendering time of nested object patterns with default values
 * Fixed bug where the renderer removed curly brackets around class and function declarations and around if statements preceded by labels, producing invalid code or binding the else clause to the wrong if, and added curly brackets around lexical declarations inside switch cases, changing their scope
 * Fixed bug where comments between the key and the parameters of methods, getters and setters broke the rendered code
+* Fixed bug where `await` was accepted as identifier in modules and rejected as identifier in ES2015 and ES2016 scripts
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
