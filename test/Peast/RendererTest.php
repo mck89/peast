@@ -258,6 +258,93 @@ class RendererTest extends TestBase
         \Peast\Peast::latest($res)->parse();
     }
 
+    public function commentsPositionProvider()
+    {
+        return array(
+            //Comments that would separate return, throw and yield from their
+            //argument are moved after the argument
+            array(
+                "function f(){return call(// c\n);}",
+                "function f () {\n\treturn call() // c\n\t;\n}",
+                "function f(){return call();}"
+            ),
+            array(
+                "function f(){throw new Error(/* a\nb */);}",
+                "function f () {\n\tthrow new Error() /* a\nb */\n\t;\n}",
+                "function f(){throw new Error();}"
+            ),
+            array(
+                "function* g(){yield call(// c\n);}",
+                "function * g () {\n\tyield call() // c\n\t;\n}",
+                "function*g(){yield call();}"
+            ),
+            array(
+                "function* g(){yield* call(// c\n);}",
+                "function * g () {\n\tyield * call() // c\n\t;\n}",
+                "function*g(){yield * call();}"
+            ),
+            array(
+                "function* g(){return yield call(// c\n);}",
+                "function * g () {\n\treturn yield call() // c\n\t;\n}",
+                "function*g(){return yield call();}"
+            ),
+            array(
+                "function* g(){f(yield call(// c\n), b);}",
+                "function * g () {\n\tf(yield call() // c\n\t, b);\n}",
+                "function*g(){f(yield call(),b);}"
+            ),
+            array(
+                "function f(){return call(\n/* a\n*/\n--> c\n);}",
+                "function f () {\n\treturn call() /* a\n*/\n\t--> c\n\t;\n}",
+                "function f(){return call();}"
+            ),
+            array(
+                "function f(){return /* c */ call();}",
+                "function f () {\n\treturn /* c */call();\n}",
+                "function f(){return call();}"
+            ),
+            //Comments inside and after templates
+            array(
+                "x = `\${a/* c */}b`;",
+                "x = `\${a/* c */}b`;",
+                "x=`\${a}b`;"
+            ),
+            array(
+                "x = `\${a// c\n}b`;",
+                "x = `\${a\n// c\n}b`;",
+                "x=`\${a}b`;"
+            ),
+            array(
+                "x = `a\${b}c` // c\n;",
+                "x = `a\${b}c`\n// c\n;",
+                "x=`a\${b}c`;"
+            ),
+            //HTML close comments that are not at the beginning of a line
+            array(
+                "x =\n--> c\nb",
+                "x = // c\nb;",
+                "x=b;"
+            ),
+            array(
+                "f(\n--> c\na)",
+                "f(// c\na);",
+                "f(a);"
+            )
+        );
+    }
+
+    /**
+     * @dataProvider commentsPositionProvider
+     */
+    public function testCommentsPosition($source, $result, $compact)
+    {
+        $tree = \Peast\Peast::latest($source, array("comments" => true))->parse();
+        $res = $tree->render(new \Peast\Formatter\PrettyPrint(true));
+        $this->assertEquals($result, $res);
+        $reparsed = \Peast\Peast::latest($res)->parse();
+        $this->assertEquals($compact, $reparsed->render(new \Peast\Formatter\Compact));
+    }
+
     public function commentsRenderingProvider()
     {
         return array(

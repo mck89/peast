@@ -160,6 +160,13 @@ class CommentsRegistry
      */
     public function onNodeCompleted(Node\Node $node)
     {
+        //Template elements are not registered, so comments can't be
+        //associated to them: they would be rendered inside the template
+        //text. Comments are associated to the surrounding expressions or to
+        //the template literal instead
+        if ($node instanceof Node\TemplateElement) {
+            return;
+        }
         //Every time a node is completed, register its start and end indices
         //in the relative properties
         $loc = $node->location;

@@ -767,7 +767,7 @@ class Renderer
             case "ReturnStatement":
                 $code .= "return";
                 if ($argument = $node->getArgument()) {
-                    $code .= " " . $this->renderNode($argument);
+                    $code .= " " . $this->renderRestrictedArgument($argument);
                 }
             break;
             case "SequenceExpression":
@@ -831,7 +831,8 @@ class Renderer
                 $code .= "this";
             break;
             case "ThrowStatement":
-                $code .= "throw " . $this->renderNode($node->getArgument());
+                $code .= "throw " .
+                         $this->renderRestrictedArgument($node->getArgument());
             break;
             case "TryStatement":
                 $code .= "try" .
@@ -921,7 +922,7 @@ class Renderer
                     $code .= " *";
                 }
                 if ($argument = $node->getArgument()) {
-                    $code .= " " . $this->renderNode($argument);
+                    $code .= " " . $this->renderRestrictedArgument($argument);
                 }
             break;
         }
@@ -1118,6 +1119,39 @@ class Renderer
     }
 
     /**
+     * Renders the argument of return, throw and yield, that can't be
+     * preceded by a line terminator. If the code begins with comments that
+     * contain or end with a line terminator, they are moved after the
+     * argument, otherwise automatic semicolon insertion would separate the
+     * argument from the keyword or make the code invalid
+     *
+     * @param Syntax\Node\Node  $node   Argument node
+     *
+     * @return string
+     */
+    protected function renderRestrictedArgument($node)
+    {
+        $code = $this->renderNode($node);
+        //The comments that may precede the code are those of the argument or
+        //of its leftmost descendants. Line terminators are matched as bytes
+        //(including U+2028 and U+2029) because the code may not be valid
+        //UTF-8. The code can't begin with a regexp that starts with "/" or
+        //"*", so these sequences always begin a comment
+        if ($this->renderOpts->com && preg_match(
+            '#^(?:\s|\xE2\x80[\xA8\xA9]|/\*[\s\S]*?\*/|(?://|<!--|-->)[^\n\r]*)+#',
+            $code,
+            $match
+        ) && preg_match('#\n|\r|\xE2\x80[\xA8\xA9]#', $match[0])) {
+            //The comments keep their trailing line terminator, so that the
+            //following code doesn't end up inside a single line comment. A
+            //"-->" comment is never the first one, since renderComments
+            //converts it, so it remains preceded by a line terminator
+            $code = substr($code, strlen($match[0])) . " " . ltrim($match[0]);
+        }
+        return $code;
+    }
+
+    /**
      * Renders the function of a method, a getter or a setter, without the
      * function keyword and the modifiers that are rendered before the key
      *
@@ -1282,6 +1316,9 @@ class Renderer
             $refKey = $leading ? "end" : "start";
             $refNodeKey = $leading ? "start" : "end";
             $indent = $this->getIndentation();
+            //True when the code ends with a line terminator added by this
+            //method, followed only by the indentation
+            $afterNewLine = false;
             foreach ($comments as $k => $comment) {
                 $lastComment = $k === $numComments - 1;
                 $isMultilineComment = $comment->getKind() === Comment::KIND_MULTILINE;
@@ -1298,6 +1335,7 @@ class Renderer
                 //line and the indentation
                 if ($format && !$lastFormatted) {
                     $code .= $this->renderOpts->nl . $indent;
+                    $afterNewLine = $this->renderOpts->nl !== "";
                 }
                 //Leading comments on empty blocks must render the initial indentation if format
                 //is enabled
@@ -1307,12 +1345,21 @@ class Renderer
 
                 $commentRaw = $comment->getRawText();
 
+                //The "-->" comment is valid only at the beginning of a line,
+                //so it's rendered as a single line comment if it's not
+                //preceded by a line terminator. The code before the first
+                //comment is not known here, so that comment is always converted
+                if ($comment->getKind() === Comment::KIND_HTML_CLOSE && !$afterNewLine) {
+                    $commentRaw = "//" . substr($commentRaw, 3);
+                }
+
                 //Reindent multiline comments if necessary
                 if ($isMultilineComment && $indent && $this->renderOpts->rci) {
                     $commentRaw = preg_replace("/^\s+\*/m", $indent . " *", $commentRaw);
                 }
 
                 $code .= $commentRaw;
+                $afterNewLine = false;
 
                 //If format is enabled, add the new line character and the indentation if the node
                 //is not an empty block or the it's not the last comment
@@ -1320,6 +1367,7 @@ class Renderer
                     //For non multiline comments the new line is mandatory, even if the formatter
                     //disables it
                     $code .= !$isMultilineComment && !$this->renderOpts->nl ? "\n" : $this->renderOpts->nl;
+                    $afterNewLine = !$isMultilineComment || $this->renderOpts->nl !== "";
                     //Last comment on blocks must not render indentation
                     if ($blockContent === null || !$lastComment) {
                         $code .= $indent;
