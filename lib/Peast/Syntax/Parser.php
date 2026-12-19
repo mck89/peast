@@ -5138,7 +5138,10 @@ class Parser extends ParserAbstract
         }
         $checkLegacyOctal = $forceLegacyOctalCheck || $this->scanner->getStrictMode();
         if ($number) {
-            if ($val && $val[0] === "0" && preg_match("#^0[0-9_]+$#", $val)) {
+            //Integer parts with a leading zero followed by other digits
+            //(07, 09, 09.5, 08e1) are legacy forms, not allowed in strict
+            //mode and never allowed with separators
+            if ($val && $val[0] === "0" && preg_match("#^0[0-9_]#", $val)) {
                 if ($checkLegacyOctal) {
                     $this->error(
                         "Octal literals are not allowed in strict mode",

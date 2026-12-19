@@ -1515,6 +1515,15 @@ class Scanner
                 return new Token(Token::TYPE_NUMERIC_LITERAL, $buffer);
             }
 
+            //Legacy octal numbers (07) cannot have a decimal or exponent
+            //part, so the number ends here: a following dot is a member
+            //access (07.toFixed()), while 07.5 and 01e1 become invalid.
+            //Separators are accepted here so that the parser can report
+            //them with a specific error
+            if ($buffer[0] === "0" && preg_match("#^0[0-7_]+$#", $buffer)) {
+                return new Token(Token::TYPE_NUMERIC_LITERAL, $buffer);
+            }
+
             //Consume exponent part if present
             if ($tempBuffer = $this->consumeExponentPart()) {
                 $buffer .= $tempBuffer;
