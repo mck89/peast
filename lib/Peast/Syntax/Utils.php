@@ -167,6 +167,56 @@ class Utils
     }
 
     /**
+     * Converts a binary, octal or hexadecimal string to a string of decimal
+     * digits. Unlike baseToNumber, the conversion is exact for numbers of
+     * any size, since it never uses integers or floats to store the whole
+     * number. Invalid characters are ignored.
+     *
+     * @param string $digits Digits to convert
+     * @param int    $base   Base: 2, 8 or 16
+     *
+     * @return string
+     */
+    static public function baseToDecimalString($digits, $base)
+    {
+        $digits = strtolower($digits);
+        $len = strlen($digits);
+        //The decimal number is stored in an array of chunks of 4 decimal
+        //digits each (values from 0 to 9999), starting from the least
+        //significant one. Every operation on a chunk produces at most
+        //9999 * 16 + 9999, so it always fits in a 32-bit integer
+        $chunks = array(0);
+        for ($i = 0; $i < $len; $i++) {
+            $c = strpos("0123456789abcdef", $digits[$i]);
+            if ($c === false || $c >= $base) {
+                continue;
+            }
+            //Multiply the number by the base and add the new digit: the
+            //digit is the initial carry, then each chunk is multiplied, the
+            //last 4 decimal digits stay in the chunk and the rest is carried
+            //to the next chunk
+            $carry = $c;
+            foreach ($chunks as $k => $chunk) {
+                $product = $chunk * $base + $carry;
+                $chunks[$k] = $product % 10000;
+                $carry = (int) ($product / 10000);
+            }
+            //Carry left after the most significant chunk becomes a new chunk
+            if ($carry) {
+                $chunks[] = $carry;
+            }
+        }
+        //Join the chunks starting from the most significant one: it is
+        //written as it is, while the others are padded with zeros to 4
+        //digits, because their leading zeros are part of the number
+        $result = (string) array_pop($chunks);
+        while ($chunks) {
+            $result .= str_pad(array_pop($chunks), 4, "0", STR_PAD_LEFT);
+        }
+        return $result;
+    }
+
+    /**
      * Returns true if the given value is a number or a numeric string, that is
      * a decimal number without whitespaces, with optional sign, fractional
      * part and exponent. Strings are checked with a regex instead of
