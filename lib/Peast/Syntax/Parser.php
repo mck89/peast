@@ -3392,7 +3392,7 @@ class Parser extends ParserAbstract
      * Parses a method definition
      *
      * @param bool inClass True if the parser is currently inside a class
-     * @param bool inClass True if the method is declared static
+     * @param bool static True if the method is declared static
      *
      * @return Node\MethodDefinition|null
      */
@@ -3434,7 +3434,10 @@ class Parser extends ParserAbstract
             $error = $async = false;
         }
 
-        if ($prop = $this->parseClassElementName()) {
+        //Private names are allowed only in classes, object methods can only
+        //have property names
+        $prop = $inClass ? $this->parseClassElementName() : $this->parsePropertyName();
+        if ($prop) {
 
             //A line terminator after get and set does not end the element, so
             //when they are followed by a property name they always start a
