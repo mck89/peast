@@ -123,7 +123,7 @@ These selectors don't accept any argument.
 * `:declaration` matches nodes that implement the `Declaration` interface
 
 ###### Positional pseudo selector
-These selectors accept a number or a An+B syntax, where A represents the step and B is the starting offset.
+These selectors accept a number or a An+B syntax, where A represents the step and B is the starting offset. A and B can be negative and can have an explicit sign (`-2n+3`, `+n`, `2n-1`, `+2`); whitespaces are allowed around the sign of B (`2n + 1`), but not between a sign and its digits.
 Remember that the index is 1-based, so the first node is 1.
 You can read more about the arguments accepted by these select on [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/:nth-child).
 * `:nth-child` matches nodes that respects the given index in their parent children list. For example: `:nth-child(5n+3)` matches every 5th node starting from the 3rd one.

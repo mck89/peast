@@ -288,15 +288,19 @@ class Parser
             }
             if (!$error) {
                 $this->consumeWhitespaces();
-                $indices = $this->consumeRegex("-?\d*n(?:\+\d+)?|\d+");
+                //An+B syntax: the sign of A and B can't be separated from
+                //their digits, but the sign of B can be surrounded by
+                //whitespaces
+                $indices = $this->consumeRegex("[+-]?\d*n(?:\s*[+-]\s*\d+)?|[+-]?\d+");
                 //Strict comparison is required because "0" is falsy
                 if ($indices !== null) {
-                    $indices = explode("n", $indices);
+                    $indices = explode("n", preg_replace("#\s+#", "", $indices));
                     if (count($indices) === 1) {
                         $part->setOffset((int) $indices[0]);
                     } else {
                         switch ($indices[0]) {
                             case "":
+                            case "+":
                                 $part->setStep(1);
                             break;
                             case "-":

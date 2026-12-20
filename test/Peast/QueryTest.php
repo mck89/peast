@@ -998,6 +998,41 @@ class QueryTest extends TestBase
         $this->assertSame($expected, $found);
     }
 
+    public function anPlusBProvider()
+    {
+        return array(
+            array(":nth-child(2n-1)", array("a1", "a3", "a5", "a7")),
+            array(":nth-child(2n + 1)", array("a1", "a3", "a5", "a7")),
+            array(":nth-child(3n - 1)", array("a2", "a5")),
+            array(":nth-child(+2)", array("a2")),
+            array(":nth-child(-2)", array()),
+            array(":nth-child(+n)", array("a1", "a2", "a3", "a4", "a5", "a6", "a7")),
+            array(":nth-child(+3n+1)", array("a1", "a4", "a7")),
+            array(":nth-child(n - 5)", array("a1", "a2", "a3", "a4", "a5", "a6", "a7")),
+            array(":nth-child(-n-1)", array()),
+            array(":nth-child(-2n+5)", array("a1", "a3", "a5")),
+            array(":nth-child(10n-3)", array("a7")),
+            array(":nth-last-child(2n-1)", array("a1", "a3", "a5", "a7")),
+            array(":nth-last-child(3n - 1)", array("a3", "a6")),
+            array(":nth-last-child(+2)", array("a6")),
+            array(":nth-last-child(-2)", array()),
+            array(":nth-last-child(-n+2)", array("a6", "a7"))
+        );
+    }
+
+    /**
+     * @dataProvider anPlusBProvider
+     */
+    public function testAnPlusB($selector, $expected)
+    {
+        $tree = \Peast\Peast::latest("[a1,a2,a3,a4,a5,a6,a7]")->parse();
+        $found = array();
+        foreach ($tree->query("ArrayExpression > $selector") as $node) {
+            $found[] = $node->getName();
+        }
+        $this->assertSame($expected, $found);
+    }
+
     public function testInvalidIndex()
     {
         $this->expectException('Exception');
@@ -1141,6 +1176,13 @@ class QueryTest extends TestBase
             array(":nth-child(even"),
             array(":nth-child()"),
             array(":nth-child(abc)"),
+            array(":nth-child(+ 2)"),
+            array(":nth-child(- n)"),
+            array(":nth-child(2 n)"),
+            array(":nth-child(2n+)"),
+            array(":nth-child(2n 1)"),
+            array(":nth-child(--1)"),
+            array(":nth-child(+-n)"),
             array(":not"),
             array(":not("),
             array(":not()"),

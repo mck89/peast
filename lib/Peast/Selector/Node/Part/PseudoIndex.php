@@ -84,31 +84,19 @@ class PseudoIndex extends Pseudo
             return false;
         }
         $props = Utils::getExpandedNodeProperties($parent);
-        $count = count($props);
-        $reverse = $this->name === "nth-last-child";
-        if ($reverse) {
-            $start = $count - 1 - ($this->offset - 1);
-            $step = $this->step * -1;
-            if ($step > 0) {
-                $reverse = false;
-            }
-        } else {
-            $start = $this->offset - 1;
-            $step = $this->step;
-            if ($step < 0) {
-                $reverse = true;
-            }
+        $index = array_search($node, $props, true);
+        if ($index === false) {
+            return false;
         }
-        //Step 0 will cause an infinite loop, so it must be set to the
-        //number of props so that it will execute only one iteration
-        if (!$step) {
-            $step = $reverse ? -$count : $count;
+        //1-based position of the node, counted from the end for
+        //nth-last-child
+        $pos = $this->name === "nth-last-child" ? count($props) - $index : $index + 1;
+        //The node matches if its position is equal to step * n + offset
+        //for an integer n >= 0
+        $diff = $pos - $this->offset;
+        if (!$this->step) {
+            return $diff === 0;
         }
-        for ($i = $start; ($reverse && $i >= 0)  || (!$reverse && $i < $count); $i += $step) {
-            if (isset($props[$i]) && $props[$i] === $node) {
-                return true;
-            }
-        }
-        return false;
+        return $diff % $this->step === 0 && ($diff === 0 || ($diff > 0) === ($this->step > 0));
     }
 }
