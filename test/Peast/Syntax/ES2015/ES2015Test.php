@@ -542,4 +542,32 @@ class ES2015Test extends \Peast\test\TestParser
         }
         $this->assertSame($valid, $validResult);
     }
+
+    public function testLongBinaryChain()
+    {
+        //"a0 - a1 * b1 - a2 * b2 - ...": subtractions are left-associative
+        //and every multiplication is the right operand of a subtraction
+        $n = 1000;
+        $code = "a0";
+        for ($i = 1; $i <= $n; $i++) {
+            $code .= " - a$i * b$i";
+        }
+        $node = \Peast\Peast::{$this->parser}($code)->parse()
+                ->getBody()[0]->getExpression();
+        for ($i = $n; $i >= 1; $i--) {
+            $this->assertSame("BinaryExpression", $node->getType());
+            $this->assertSame("-", $node->getOperator());
+            $right = $node->getRight();
+            $this->assertSame("*", $right->getOperator());
+            $this->assertSame("a$i", $right->getLeft()->getName());
+            $this->assertSame("b$i", $right->getRight()->getName());
+            $this->assertSame(0, $node->location->start->getIndex());
+            $this->assertSame(
+                $right->location->end->getIndex(),
+                $node->location->end->getIndex()
+            );
+            $node = $node->getLeft();
+        }
+        $this->assertSame("a0", $node->getName());
+    }
 }

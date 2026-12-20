@@ -126,13 +126,6 @@ class Parser extends ParserAbstract
     protected $logicalBinaryOperatorsNoIn;
 
     /**
-     * Highest precedence grade in logical and binary operators
-     *
-     * @var int
-     */
-    protected $logicalBinaryMaxGrade;
-
-    /**
      * Unary operators
      *
      * @var array
@@ -260,7 +253,6 @@ class Parser extends ParserAbstract
         //parseLogicalBinaryExpression
         $this->logicalBinaryOperatorsNoIn = $this->logicalBinaryOperators;
         unset($this->logicalBinaryOperatorsNoIn["in"]);
-        $this->logicalBinaryMaxGrade = max($this->logicalBinaryOperators);
 
         //Remove logical assignment operators if the
         //feature is not enabled
@@ -4089,7 +4081,13 @@ class Parser extends ParserAbstract
             return $exp;
         }
 
-        $list = array($exp);
+        //Operands and operators are reduced while reading, using two stacks:
+        //before pushing an operator, the operators on the stack with a
+        //higher or equal precedence are reduced into nodes, so every
+        //operator is processed once. Exponentiation is right-associative,
+        //so a "**" on the stack is not reduced when another "**" comes
+        $operands = array($exp);
+        $ops = array();
         $coalescingFound = $andOrFound = false;
         //Operators are checked with isset on the table keys instead of
         //consumeOneOf, that would require array_keys and in_array at every
@@ -4112,61 +4110,66 @@ class Parser extends ParserAbstract
                     "inside coalesce expressions"
                 );
             }
-            if ($op === "**") {
-                $left = $list[count($list) - 1];
-                if ($left instanceof Node\UnaryExpression || $left instanceof Node\AwaitExpression) {
-                    $this->error(
-                        "Unary operator used immediately before exponentiation expression. " .
-                        "Parenthesis must be used to disambiguate operator precedence"
-                    );
-                }
+            //$exp is still the operand that precedes the operator
+            if ($op === "**" && (
+                $exp instanceof Node\UnaryExpression ||
+                $exp instanceof Node\AwaitExpression
+            )) {
+                $this->error(
+                    "Unary operator used immediately before exponentiation expression. " .
+                    "Parenthesis must be used to disambiguate operator precedence"
+                );
             }
+            $grade = $operators[$op];
+            while (
+                $ops &&
+                ($top = $ops[count($ops) - 1]) &&
+                $operators[$top] >= $grade &&
+                ($op !== "**" || $top !== "**")
+            ) {
+                $this->reduceLogicalBinaryExpression($operands, $ops, $operators);
+            }
+            $ops[] = $op;
             if (
                 !($exp = $this->parseUnaryExpression()) &&
                 //"#private in x" is a relational expression, so it can be
                 //the right operand only of operators with lower precedence
                 //than relational ones
-                ($operators[$op] >= $this->logicalBinaryOperators["in"] ||
+                ($grade >= $this->logicalBinaryOperators["in"] ||
                 !($exp = $this->parsePrivateInOperand()))
             ) {
                 $this->error();
             }
-            $list[] = $op;
-            $list[] = $exp;
+            $operands[] = $exp;
         }
 
-        $len = count($list);
-        if ($len > 1) {
-            for ($grade = $this->logicalBinaryMaxGrade; $grade >= 0; $grade--) {
-                $class = $grade < 2 ? "LogicalExpression" : "BinaryExpression";
-                $r2l = $grade === 10;
-                //Exponentiation operator must be parsed right to left
-                if ($r2l) {
-                    $i = $len - 2;
-                    $step = -2;
-                } else {
-                    $i = 1;
-                    $step = 2;
-                }
-                for (; ($r2l && $i > 0) || (!$r2l && $i < $len); $i += $step) {
-                    if ($operators[$list[$i]] === $grade) {
-                        $node = $this->createNode($class, $list[$i - 1]);
-                        $node->setLeft($list[$i - 1]);
-                        $node->setOperator($list[$i]);
-                        $node->setRight($list[$i + 1]);
-                        $node = $this->completeNode(
-                            $node, $list[$i + 1]->location->end
-                        );
-                        array_splice($list, $i - 1, 3, array($node));
-                        if (!$r2l) {
-                            $i -= $step;
-                        }
-                        $len = count($list);
-                    }
-                }
-            }
+        while ($ops) {
+            $this->reduceLogicalBinaryExpression($operands, $ops, $operators);
         }
-        return $list[0];
+        return $operands[0];
+    }
+
+    /**
+     * Replaces the operator on top of the stack and its two operands with
+     * the logical or binary expression node that they form
+     *
+     * @param array $operands  Operands stack
+     * @param array $ops       Operators stack
+     * @param array $operators Operators precedence table
+     *
+     * @return void
+     */
+    protected function reduceLogicalBinaryExpression(&$operands, &$ops, $operators)
+    {
+        $op = array_pop($ops);
+        $right = array_pop($operands);
+        $left = array_pop($operands);
+        $class = $operators[$op] < 2 ? "LogicalExpression" : "BinaryExpression";
+        $node = $this->createNode($class, $left);
+        $node->setLeft($left);
+        $node->setOperator($op);
+        $node->setRight($right);
+        $operands[] = $this->completeNode($node, $right->location->end);
     }
 
     /**
