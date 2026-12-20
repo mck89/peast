@@ -1338,9 +1338,9 @@ class Parser extends ParserAbstract
                 $node = $this->createNode("DoWhileStatement", $token);
                 $node->setBody($body);
                 $node->setTest($test);
-                $node = $this->completeNode($node);
+                //The optional ";" that follows the statement is part of it
                 $this->scanner->consume(";");
-                return $node;
+                return $this->completeNode($node);
             }
 
             $this->error();
@@ -2365,11 +2365,13 @@ class Parser extends ParserAbstract
                     $this->checkMandatoryInitializers($declarations, "const");
                 }
 
+                //In the head of a for statement the ";" is not part of the declaration
+                $endPos = $inForInit ? $this->scanner->getPosition() : null;
                 $this->assertEndOfStatement($inForInit);
                 $node = $this->createNode("VariableDeclaration", $token);
                 $node->setKind($token->value);
                 $node->setDeclarations($declarations);
-                return $this->completeNode($node);
+                return $this->completeNode($node, $endPos);
             }
 
             // "let" can be used as variable name in non-strict mode, but not
@@ -2429,11 +2431,13 @@ class Parser extends ParserAbstract
                         $this->error("A using declaration can appear only inside blocks in script code");
                     }
 
+                    //In the head of a for statement the ";" is not part of the declaration
+                    $endPos = $inForInit ? $this->scanner->getPosition() : null;
                     $this->assertEndOfStatement($inForInit);
                     $node = $this->createNode("VariableDeclaration", $token);
                     $node->setKind($token->value == "using" ? $node::KIND_USING : $node::KIND_AWAIT_USING);
                     $node->setDeclarations($declarations);
-                    return $this->completeNode($node);
+                    return $this->completeNode($node, $endPos);
                 }
             }
             $this->scanner->setState($state);
@@ -4548,7 +4552,7 @@ class Parser extends ParserAbstract
                 $node->setComputed(true);
                 $endPos = $property["info"][1];
             } elseif ($property["type"] === "template") {
-                $node = $this->createNode("TaggedTemplateExpression", $object);
+                $node = $this->createNode("TaggedTemplateExpression", $lastNode);
                 $node->setTag($lastNode);
                 $node->setQuasi($property["info"]);
                 $endPos = $property["info"]->location->end;

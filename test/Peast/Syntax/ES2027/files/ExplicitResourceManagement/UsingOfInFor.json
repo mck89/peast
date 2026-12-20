@@ -114,8 +114,8 @@
                     },
                     "end": {
                         "line": 2,
-                        "column": 18,
-                        "index": 36
+                        "column": 17,
+                        "index": 35
                     }
                 },
                 "leadingComments": [],

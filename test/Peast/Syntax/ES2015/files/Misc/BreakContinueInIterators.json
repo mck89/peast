@@ -191,8 +191,8 @@
 	                },
 	                "end": {
 	                    "line": 2,
-	                    "column": 15,
-	                    "index": 51
+	                    "column": 14,
+	                    "index": 50
 	                }
 	            },
 	            "leadingComments": [],
@@ -341,8 +341,8 @@
 	                },
 	                "end": {
 	                    "line": 3,
-	                    "column": 17,
-	                    "index": 89
+	                    "column": 16,
+	                    "index": 88
 	                }
 	            },
 	            "leadingComments": [],
