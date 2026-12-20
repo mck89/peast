@@ -203,4 +203,63 @@ class TraverserTest extends TestBase
                 }
             });
     }
+
+    public function testReplaceStartingNode()
+    {
+        $tree = \Peast\Peast::latest("a")->parse();
+        $replacement = \Peast\Peast::latest("b")->parse();
+        $names = array();
+        $traverser = new Traverser;
+        $ret = $traverser->addFunction(function($node) use ($tree, $replacement, &$names) {
+            if ($node === $tree) {
+                return $replacement;
+            } elseif ($node->getType() === "Identifier") {
+                $names[] = $node->getName();
+            }
+        })->traverse($tree);
+        $this->assertSame($replacement, $ret);
+        // The children of the replacement node are traversed
+        $this->assertEquals(array("b"), $names);
+
+        $traverser = new Traverser;
+        $ret = $traverser->addFunction(function($node) use ($tree, $replacement) {
+            if ($node === $tree) {
+                return array($replacement, Traverser::DONT_TRAVERSE_CHILD_NODES);
+            }
+        })->traverse($tree);
+        $this->assertSame($replacement, $ret);
+    }
+
+    public function testRemoveStartingNode()
+    {
+        $tree = \Peast\Peast::latest("a")->parse();
+        $traverser = new Traverser;
+        $ret = $traverser->addFunction(function($node) {
+            return Traverser::REMOVE_NODE;
+        })->traverse($tree);
+        $this->assertNull($ret);
+    }
+
+    public function testStartingNodeReturned()
+    {
+        $tree = \Peast\Peast::latest("a")->parse();
+        $traverser = new Traverser;
+        $this->assertSame($tree, $traverser->addFunction(function() {})->traverse($tree));
+
+        // With skipStartingNode the functions are not called on the starting
+        // node, so it is always returned
+        $traverser = new Traverser(array("skipStartingNode" => true));
+        $ret = $traverser->addFunction(function() {
+            return Traverser::REMOVE_NODE;
+        })->traverse($tree);
+        $this->assertSame($tree, $ret);
+        $this->assertEquals(array(), $tree->getBody());
+
+        // The shortcut method always returns the node on which it is called
+        $tree = \Peast\Peast::latest("a")->parse();
+        $ret = $tree->traverse(function() {
+            return Traverser::REMOVE_NODE;
+        });
+        $this->assertSame($tree, $ret);
+    }
 }

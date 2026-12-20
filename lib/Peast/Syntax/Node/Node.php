@@ -169,7 +169,9 @@ abstract class Node implements \JSONSerializable
 
     /**
      * Traverses the current node and all its child nodes using the given
-     * function
+     * function. The current node is always returned, so replacing or
+     * removing it has no effect: use Traverser::traverse to get the node that
+     * replaced it
      *
      * @param callable $fn      Function that will be called on each node
      * @param array    $options Options array. See Traverser class

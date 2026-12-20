@@ -108,15 +108,18 @@ class Traverser
      *
      * @param Syntax\Node\Node  $node   Starting node
      *
-     * @return Syntax\Node\Node
+     * @return Syntax\Node\Node|null The starting node, the node that replaced
+     *                               it or null if it has been removed
      */
     public function traverse(Syntax\Node\Node $node)
     {
         if ($this->skipStartingNode) {
             $this->traverseChildren($node);
-        } else {
-            $this->execFunctions($node);
+            return $node;
         }
+        // The starting node has no parent that can receive its replacement,
+        // so it is returned to the caller
+        list($node) = $this->execFunctions($node);
         return $node;
     }
 

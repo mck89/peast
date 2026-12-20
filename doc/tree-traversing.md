@@ -17,7 +17,10 @@ $traverser->traverse($ast);
 
 You can add one or more functions to the Traverser using the `addFunction` method. These functions receive the current traversed node while the Traverser runs on the tree. 
 
-The `traverse` method runs the traversing starting from the given node.
+The `traverse` method runs the traversing starting from the given node and returns it. If a function replaces the starting node, the replacement node is returned, while if it removes the starting node `null` is returned:
+```php
+$ast = $traverser->traverse($ast);
+```
 
 Options
 -------------
@@ -119,3 +122,4 @@ $ast->traverse($traversingFn, $options);
 $traverser = new Peast\Traverser;
 $traverser->addFunction($traversingFn)->traverse($ast);
 ```
+The shortcut method always returns the node on which it is called, so replacing or removing the starting node has no effect: in that case use the `traverse` method of the Traverser and its returned value.

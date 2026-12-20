@@ -2,7 +2,8 @@ Changelog
 ==========
 
 #### 1.19.0
-* __BC break__: directives, like `"use strinct"`, are now represented by their own Directive node according to ESTree spec instead of the generic ExpressionStatement. Directive class still inherits from ExpressionStatement and the structure doesn't change, so the only difference is that the type of the node that contains the actual string literal is now "Directive".
+* __BC break__: directives, like `"use strinct"`, are now represented by their own `Directive` node according to ESTree spec instead of the generic `ExpressionStatement`. `Directive` class still inherits from `ExpressionStatement` and the structure doesn't change, so the only difference is when you call `getType` on the directive.
+* __BC break__: `Traverser::traverse` now allows to remove or replace the starting node, instead of always returning it. When it's removed the replacemente node will be returned, when it's removed null will be returned. The `traverse` method of nodes still returns the node on which it is called
 * Fixed bug that allowed multiple sequential numeric separators to appear in a number
 * Fixed bug that allowed invalid multiline regexps
 * Implemented missing validation for exponentation operator that allowed invalid unary operators before it
