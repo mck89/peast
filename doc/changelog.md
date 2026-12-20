@@ -2,16 +2,16 @@ Changelog
 ==========
 
 #### 1.19.0
-* __BC break__: directives, like `"use strinct"`, are now represented by their own `Directive` node according to ESTree spec instead of the generic `ExpressionStatement`. `Directive` class still inherits from `ExpressionStatement` and the structure doesn't change, so the only difference is when you call `getType` on the directive.
-* __BC break__: `Traverser::traverse` now allows to remove or replace the starting node, instead of always returning it. When it's removed the replacemente node will be returned, when it's removed null will be returned. The `traverse` method of nodes still returns the node on which it is called
+* __BC break__: directives, like `"use strict"`, are now represented by their own `Directive` node according to ESTree spec instead of the generic `ExpressionStatement`. `Directive` class still inherits from `ExpressionStatement` and the structure doesn't change, so the only difference is when you call `getType` on the directive.
+* __BC break__: `Traverser::traverse` now allows to remove or replace the starting node, instead of always returning it. When it's replaced the replacement node will be returned, when it's removed null will be returned. The `traverse` method of nodes still returns the node on which it is called
 * Fixed bug that allowed multiple sequential numeric separators to appear in a number
 * Fixed bug that allowed invalid multiline regexps
-* Implemented missing validation for exponentation operator that allowed invalid unary operators before it
+* Implemented missing validation for exponentiation operator that allowed invalid unary operators before it
 * Fixed validations in strings and templates escape sequences
 * Introduced basic labels validation in labelled, continue and return statements
 * Fixed bug where invalid statements were allowed inside class static block
 * Fixed bug where invalid characters were allowed after numbers in some edge cases
-* Fixed bug where object shorthand properties with initializer were alloed outside patterns
+* Fixed bug where object shorthand properties with initializer were allowed outside patterns
 * Fixed multiple bugs that allowed invalid assignment and update targets
 * Introduced validations of new.target and super calls usage
 * Fixed bug where delete was allowed on parenthesized identifiers in strict mode and on private class members
@@ -24,7 +24,7 @@ Changelog
 * Fixed bug where new expressions without arguments were accepted when the callee contains an optional chain (e.g. `new a?.b`)
 * Fixed bug where expression statements starting with `async` (e.g. `async (x) => x`, `async()`, `async;`) were rejected and arrow functions with a single parameter named `async` (`async => 1`) could not be parsed
 * Fixed bugs in identifiers with unicode escape sequences: reserved words written with escapes (e.g. `var \u0076ar`) were accepted as identifiers, numeric separators were allowed inside escapes (e.g. `\u{6_1}`) and escapes of invalid characters or code points greater than `0x10FFFF` were silently discarded
-* Fixed bug where `yield` expressions were allowed in agenerator parameters (e.g. `function* g(x = yield) {}`) and `await` expressions were allowed in async function parameters (e.g. `async function f(x = await 1) {}`), also in arrow function parameters inside generators and async functions
+* Fixed bug where `yield` expressions were allowed in generator parameters (e.g. `function* g(x = yield) {}`) and `await` expressions were allowed in async function parameters (e.g. `async function f(x = await 1) {}`), also in arrow function parameters inside generators and async functions
 * Fixed bug where `let` was allowed as a name in let, const and using declarations
 * Fixed bugs in explicit resource management: `for (using of x)` was rejected while `for (using of of x)` was accepted, and using declarations were allowed directly inside `case` and `default` clauses
 * Fixed bug where invalid class constructors were accepted (duplicate constructors, getters, setters, generators and async methods named `constructor`, fields named `constructor` and elements named `#constructor`) and where getters, setters and static methods named `constructor` had the `constructor` kind
