@@ -102,6 +102,7 @@ Changelog
 * Added support for new An+B syntaxes in `:nth-child` and `:nth-last-child` selectors: negative offsets (`2n-1`), explicit plus signs (`+2`, `+n`) and whitespaces around the offset sign (`2n + 1`)
 * Fixed bug where trailing holes in arrays were lost when rendering (e.g. `[a,,]` was rendered as `[a,]`)
 * Fixed bug where the parentheses around `let` and `async` on the left side of assignments and for-in/for-of statements were lost when rendering, producing invalid code or a let declaration (e.g. `for((async) of y);` was rendered as `for(async of y);` and `(let[a])=1` as `let[a]=1;`)
+* Fixed bug where JSON encoding of the AST failed when it contained numeric literals with infinite value (e.g. `1e999`): their value is now serialized as `null`, like `JSON.stringify` does
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

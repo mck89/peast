@@ -116,4 +116,39 @@ class NumericLiteralTest extends TestBase
         $node = new Node\NumericLiteral;
         $node->setRaw($num);
     }
+
+    public function infiniteValuesProvider()
+    {
+        return array(
+            array("1e999"),
+            array(str_repeat("9", 400)),
+        );
+    }
+
+    /**
+     * @dataProvider infiniteValuesProvider
+     */
+    public function testJsonSerializeInfiniteValue($raw)
+    {
+        $node = new Node\NumericLiteral;
+        $node->setRaw($raw);
+        $this->assertTrue(is_infinite($node->getValue()));
+
+        $json = json_encode($node);
+        $this->assertNotFalse($json);
+        $decoded = json_decode($json, true);
+        $this->assertNull($decoded["value"]);
+        $this->assertSame($raw, $decoded["raw"]);
+    }
+
+    public function testJsonSerializeAst()
+    {
+        $ast = \Peast\Peast::latest("x = 1e999")->parse();
+        $json = json_encode($ast);
+        $this->assertNotFalse($json);
+        $decoded = json_decode($json, true);
+        $literal = $decoded["body"][0]["expression"]["right"];
+        $this->assertNull($literal["value"]);
+        $this->assertSame("1e999", $literal["raw"]);
+    }
 }

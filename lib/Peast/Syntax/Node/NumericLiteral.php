@@ -197,4 +197,22 @@ class NumericLiteral extends Literal
         }
         return $this;
     }
+
+    /**
+     * Returns a serializable version of the node
+     *
+     * @return array
+     */
+    #[\ReturnTypeWillChange]
+    public function jsonSerialize()
+    {
+        $ret = parent::jsonSerialize();
+        //Infinite and NaN values cannot be JSON encoded, so they are
+        //serialized as null, like JSON.stringify does, while the raw value
+        //still contains the original number
+        if (is_float($this->value) && !is_finite($this->value)) {
+            $ret["value"] = null;
+        }
+        return $ret;
+    }
 }
