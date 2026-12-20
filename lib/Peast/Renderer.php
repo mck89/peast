@@ -132,12 +132,18 @@ class Renderer
         switch ($type) {
             case "ArrayExpression":
             case "ArrayPattern":
+                $elements = $node->getElements();
                 $code .= "[" .
                          $this->joinNodes(
-                            $node->getElements(),
+                            $elements,
                             "," . $this->renderOpts->sao
-                         ) .
-                         "]";
+                         );
+                // A trailing comma is ignored by the parser, so if the last
+                // element is a hole an extra comma is needed to keep it
+                if (count($elements) && !end($elements)) {
+                    $code .= ",";
+                }
+                $code .= "]";
             break;
             case "ArrowFunctionExpression":
                 if ($node->getAsync()) {

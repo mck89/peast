@@ -236,6 +236,45 @@ class RendererTest extends TestBase
         $this->assertEquals($res, $reparsed->render(new \Peast\Formatter\Compact));
     }
 
+    public function arrayTrailingHolesProvider()
+    {
+        return array(
+            array("x = [,]", "x=[,];", 1),
+            array("x = [a,,]", "x=[a,,];", 2),
+            array("x = [a,]", "x=[a];", 1),
+            array("x = []", "x=[];", 0),
+            array("[a,,] = y", "[a,,]=y;", 2),
+            array("[,] = y", "[,]=y;", 1)
+        );
+    }
+
+    /**
+     * @dataProvider arrayTrailingHolesProvider
+     */
+    public function testArrayTrailingHoles($source, $result, $length)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($result, $res);
+        $expr = \Peast\Peast::latest($res)->parse()->getBody();
+        $expr = $expr[0]->getExpression();
+        $array = $expr->getLeft() instanceof \Peast\Syntax\Node\ArrayPattern ?
+                 $expr->getLeft() :
+                 $expr->getRight();
+        $this->assertCount($length, $array->getElements());
+    }
+
+    public function testArrayTrailingHoleBuiltManually()
+    {
+        $array = new \Peast\Syntax\Node\ArrayExpression;
+        $id = new \Peast\Syntax\Node\Identifier;
+        $id->setName("a");
+        $array->setElements(array($id, null));
+        $renderer = new \Peast\Renderer;
+        $renderer->setFormatter(new \Peast\Formatter\Compact);
+        $this->assertEquals("[a,,]", $renderer->render($array));
+    }
+
     public function methodCommentsProvider()
     {
         return array(
