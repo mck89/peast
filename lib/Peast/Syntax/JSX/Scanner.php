@@ -49,6 +49,14 @@ trait Scanner
         if ($char === ">" || $char === "}") {
             $this->error();
         }
+        //"<!" cannot start a jsx child, and it must be rejected here because
+        //in scripts the scan of the next token would skip "<!--" as an html
+        //comment, hiding the rest of the line
+        if ($char === "<" && $this->source->charAt($this->index + 1) === "!") {
+            $this->index++;
+            $this->column++;
+            $this->error();
+        }
         if ($result) {
             $this->currentToken = new Token(Token::TYPE_JSX_TEXT, $result[0]);
             $this->currentToken->location->start = $startPosition;

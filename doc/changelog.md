@@ -94,6 +94,7 @@ Changelog
 * Fixed bug where the source code following a regexp without flags was silently ignored when it contained an invalid token (e.g. `/r/ @ x`)
 * Fixed bug where valid regexps containing `}`, a backtick followed by `${` or followed by `*` were rejected in modules and at the start of a statement (e.g. `` x = /`${/ `` or `/=/*2`), because the token after the slash was scanned in advance as normal code
 * Fixed bug where invalid escape sequences were accepted after an escaped backslash (e.g. `"\\x\xZZ"`) or in unterminated `\u{` escapes, whose check could also take exponential time
+* Fixed bug where `<!--` inside JSX children was treated as an HTML comment in scripts, silently discarding the rest of the line (e.g. `<a>x <!-- c --> y</a>`)
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
