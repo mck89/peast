@@ -176,7 +176,17 @@ class Renderer
                 $operator = $type === "AssignmentPattern" ?
                             "=" :
                             $node->getOperator();
-                $code .= $this->renderNode($node->getLeft());
+                $codeLeft = $this->renderNode($node->getLeft());
+                //The parser removes the parentheses around simple assignment
+                //targets, but they must be restored for targets that start
+                //with "let[", otherwise at the beginning of a statement or in
+                //the init of a for they would be parsed as a let declaration
+                if ($type === "AssignmentExpression" &&
+                    $this->startsWithLet($codeLeft, true)
+                ) {
+                    $codeLeft = "(" . $codeLeft . ")";
+                }
+                $code .= $codeLeft;
                 $codeRight = $this->renderNode($node->getRight());
                 if (preg_match("#^[a-z]+$#i", $operator)) {
                     $code .= " " .
@@ -365,7 +375,7 @@ class Renderer
                          $this->renderOpts->sao .
                          "(" .
                          $this->renderOpts->sirb .
-                         $this->renderNode($node->getLeft()) .
+                         $this->renderForInOfLeft($node) .
                          " " . ($type === "ForInStatement" ? "in" : "of") . " " .
                          $this->renderNode($node->getRight()) .
                          $this->renderOpts->sirb .
@@ -1076,6 +1086,54 @@ class Renderer
         }
 
         return $code;
+    }
+
+    /**
+     * Renders the left side of a for-in or for-of statement, restoring the
+     * parentheses removed by the parser when the code would be parsed as a
+     * declaration or would be invalid: for-in cannot start with "let[",
+     * for-of cannot start with "let" and cannot start with "async of" unless
+     * it's a for-await
+     *
+     * @param Syntax\Node\Node  $node   For-in or for-of node
+     *
+     * @return string
+     */
+    protected function renderForInOfLeft($node)
+    {
+        $left = $node->getLeft();
+        $code = $this->renderNode($left);
+        if ($left->getType() === "VariableDeclaration") {
+            return $code;
+        }
+        if ($node->getType() === "ForInStatement") {
+            $wrap = $this->startsWithLet($code, true);
+        } else {
+            $wrap = $this->startsWithLet($code, false) || (
+                !$node->getAwait() &&
+                $left->getType() === "Identifier" &&
+                $code === "async"
+            );
+        }
+        return $wrap ? "(" . $code . ")" : $code;
+    }
+
+    /**
+     * Checks if the given code starts with the "let" identifier
+     *
+     * @param string    $code           Code
+     * @param bool      $bracketOnly    True to check only "let" followed by
+     *                                  a square bracket
+     *
+     * @return bool
+     */
+    protected function startsWithLet($code, $bracketOnly)
+    {
+        //Non-ASCII bytes are considered identifier characters
+        $regex = $bracketOnly ?
+                 '#^let\s*\[#' :
+                 '#^let(?![\w$\\\\\x80-\xff])#';
+        return (bool) preg_match($regex, $code);
     }
 
     /**

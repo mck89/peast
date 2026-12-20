@@ -264,6 +264,45 @@ class RendererTest extends TestBase
         $this->assertCount($length, $array->getElements());
     }
 
+    public function restoredParenthesesProvider()
+    {
+        return array(
+            array("for((async) of y);", "for((async) of y);"),
+            array("for(((async)) of y);", "for((async) of y);"),
+            array("async function f(){for await((async) of y);}", "async function f(){for await(async of y);}"),
+            array("for((async) in y);", "for(async in y);"),
+            array("for(async.x of y);", "for(async.x of y);"),
+            array("for((let) of y);", "for((let) of y);"),
+            array("for((let.a) of y);", "for((let.a) of y);"),
+            array("for((let[a]) of y);", "for((let[a]) of y);"),
+            array("for((letter) of y);", "for(letter of y);"),
+            array("for((let$) of y);", "for(let$ of y);"),
+            array("for((let) in y);", "for(let in y);"),
+            array("for((let.a) in y);", "for(let.a in y);"),
+            array("for((let[a]) in y);", "for((let[a]) in y);"),
+            array("(let[a])=1", "(let[a])=1;"),
+            array("(let[a])+=1", "(let[a])+=1;"),
+            array("(let[a])&&=1, b", "(let[a])&&=1,b;"),
+            array("label:(let[a])=1", "label:(let[a])=1;"),
+            array("for((let[a])=1;;);", "for((let[a])=1;;);"),
+            array("(let)=1", "let=1;"),
+            array("(let.a)=1", "let.a=1;"),
+            array("(letter[a])=1", "letter[a]=1;")
+        );
+    }
+
+    /**
+     * @dataProvider restoredParenthesesProvider
+     */
+    public function testRestoredParentheses($source, $result)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($result, $res);
+        $reparsed = \Peast\Peast::latest($res)->parse();
+        $this->assertEquals($res, $reparsed->render(new \Peast\Formatter\Compact));
+    }
+
     public function testArrayTrailingHoleBuiltManually()
     {
         $array = new \Peast\Syntax\Node\ArrayExpression;
