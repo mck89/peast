@@ -427,7 +427,8 @@ class Parser
             return Utils::baseToNumber($val, $bases[$form]);
         }
         $reg = "-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|-?\.\d+(?:[eE][+-]?\d+)?";
-        if (!($val = $this->consumeRegex($reg))) {
+        //Strict comparison is required because "0" is falsy
+        if (($val = $this->consumeRegex($reg)) === null) {
             return null;
         }
         return (float) $val;

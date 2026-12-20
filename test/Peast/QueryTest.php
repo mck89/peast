@@ -1044,6 +1044,19 @@ class QueryTest extends TestBase
         $this->assertEquals(0, count($tree->query('[left<"z"]')));
     }
 
+    public function testZeroAttributeValue()
+    {
+        $tree = \Peast\Peast::latest('x = [0, 1, 2, "0"]')->parse();
+        // "=" requires the same type, order operators compare numeric strings
+        // as numbers
+        $this->assertEquals(1, count($tree->query('Literal[value=0]')));
+        $this->assertEquals(1, count($tree->query('Literal[value="0"]')));
+        $this->assertEquals(2, count($tree->query('Literal[value>0]')));
+        $this->assertEquals(4, count($tree->query('Literal[value>=0]')));
+        $this->assertEquals(0, count($tree->query('Literal[value<0]')));
+        $this->assertEquals(1, count($tree->query('Literal[raw="0"]')));
+    }
+
     public function testRegexRuntimeError()
     {
         // Force a PCRE runtime error with a low backtrack limit and without
