@@ -120,6 +120,53 @@ class Utils
     }
 
     /**
+     * Converts a non-negative integer number to a binary, octal or
+     * hexadecimal string, like decbin, decoct and dechex do, but it also
+     * accepts integer values stored in a float, even if they are larger than
+     * PHP_INT_MAX
+     *
+     * @param int|float $number Number to convert
+     * @param int       $base   Base: 2, 8 or 16
+     *
+     * @return string
+     */
+    static public function numberToBase($number, $base)
+    {
+        //Fast path: native functions are correct for non-negative integers,
+        //but they accept only integers and throw a TypeError on PHP 8 when
+        //they receive a float
+        if (is_int($number)) {
+            if ($base === 16) {
+                return dechex($number);
+            } elseif ($base === 8) {
+                return decoct($number);
+            }
+            return decbin($number);
+        }
+        //Floats, also those larger than PHP_INT_MAX, are converted with the
+        //repeated division algorithm: at each step the remainder of the
+        //division by the base is the least significant digit, then the
+        //digit is removed and the number is divided by the base, until
+        //nothing remains. Floating point operations are usually inexact,
+        //but here the base is a power of 2, so for every integer value
+        //stored in a float fmod is exact, the subtraction gives an integer
+        //that can still be represented and the division only changes the
+        //exponent of the float, without rounding
+        $digits = "";
+        do {
+            //Remainder of the division by the base, from 0 to $base - 1,
+            //converted to the corresponding digit character
+            $digit = fmod($number, $base);
+            $digits = $digits . substr("0123456789abcdef", (int) $digit, 1);
+            //Remove the digit just computed and move to the next one
+            $number = ($number - $digit) / $base;
+        } while ($number >= 1);
+        //Digits are computed from the least significant one, so they are
+        //collected in reverse order
+        return strrev($digits);
+    }
+
+    /**
      * Returns true if the given value is a number or a numeric string, that is
      * a decimal number without whitespaces, with optional sign, fractional
      * part and exponent. Strings are checked with a regex instead of

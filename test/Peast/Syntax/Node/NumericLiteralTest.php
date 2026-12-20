@@ -76,6 +76,81 @@ class NumericLiteralTest extends TestBase
         $this->assertEquals(Node\NumericLiteral::BINARY, $node->getFormat());
     }
 
+    public function formatValuesProvider()
+    {
+        return array(
+            array(-1, Node\NumericLiteral::HEXADECIMAL, "-0x1"),
+            array(-255, Node\NumericLiteral::OCTAL, "-0o377"),
+            array(-5, Node\NumericLiteral::BINARY, "-0b101"),
+            array(0, Node\NumericLiteral::HEXADECIMAL, "0x0"),
+            array(~PHP_INT_MAX, Node\NumericLiteral::HEXADECIMAL, "-0x8" . str_repeat("0", PHP_INT_SIZE * 2 - 1)),
+            array(1e20, Node\NumericLiteral::HEXADECIMAL, "0x56bc75e2d63100000"),
+            array(1e20, Node\NumericLiteral::OCTAL, "0o12657072742654304000000"),
+            array(18446744073709551616.0, Node\NumericLiteral::BINARY, "0b1" . str_repeat("0", 64)),
+        );
+    }
+
+    /**
+     * @dataProvider formatValuesProvider
+     */
+    public function testFormatValues($value, $format, $raw)
+    {
+        $node = new Node\NumericLiteral;
+        $node->setValue($value);
+        $node->setFormat($format);
+        $this->assertSame($raw, $node->getRaw());
+        $this->assertSame($format, $node->getFormat());
+
+        //The raw value of non-negative numbers must produce the same value
+        if ($value >= 0) {
+            $check = new Node\NumericLiteral;
+            $check->setRaw($raw);
+            $this->assertEquals($value, $check->getValue());
+        }
+    }
+
+    public function invalidFormatValuesProvider()
+    {
+        return array(
+            array(1.5, Node\NumericLiteral::HEXADECIMAL),
+            array(-0.25, Node\NumericLiteral::OCTAL),
+            array(INF, Node\NumericLiteral::BINARY),
+            array(NAN, Node\NumericLiteral::HEXADECIMAL),
+        );
+    }
+
+    /**
+     * @dataProvider invalidFormatValuesProvider
+     */
+    public function testInvalidFormatValues($value, $format)
+    {
+        $node = new Node\NumericLiteral;
+        $node->setValue($value);
+        $raw = $node->getRaw();
+        try {
+            $node->setFormat($format);
+            $this->fail("Exception not thrown");
+        } catch (\Exception $e) {
+            $this->assertSame("Value cannot be represented in $format format", $e->getMessage());
+        }
+        //The node is not changed
+        $this->assertSame($raw, $node->getRaw());
+        $this->assertSame(Node\NumericLiteral::DECIMAL, $node->getFormat());
+    }
+
+    public function testSetValueFallbackToDecimal()
+    {
+        $node = new Node\NumericLiteral;
+        $node->setRaw("0x10");
+        $node->setValue(255);
+        $this->assertSame("0xff", $node->getRaw());
+        $this->assertSame(Node\NumericLiteral::HEXADECIMAL, $node->getFormat());
+
+        $node->setValue(1.5);
+        $this->assertSame("1.5", $node->getRaw());
+        $this->assertSame(Node\NumericLiteral::DECIMAL, $node->getFormat());
+    }
+
     /**
      * @dataProvider rawValuesProvider
      */

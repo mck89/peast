@@ -93,8 +93,15 @@ class NumericLiteral extends Literal
             $value = $intValue;
         }
         $this->value = $value;
-        //Force recalculation of the raw value
-        return $this->setFormat($this->format);
+        //Recalculate the raw value, switching to the decimal format if the
+        //new value cannot be represented in the current one
+        $raw = $this->computeRaw($this->format);
+        if ($raw === null) {
+            $this->format = self::DECIMAL;
+            $raw = $this->computeRaw($this->format);
+        }
+        $this->raw = $raw;
+        return $this;
     }
 
     /**
@@ -172,30 +179,65 @@ class NumericLiteral extends Literal
     }
 
     /**
-     * Sets node's numeric format
+     * Sets node's numeric format. Binary, octal and hexadecimal formats can
+     * be used only for finite integer values.
      *
      * @param string $format Format, one of the format constants
      *
      * @return $this
+     *
+     * @throws \Exception
      */
     public function setFormat($format)
     {
-        $this->format = $format;
-        switch ($format) {
-            case self::BINARY:
-                $this->raw = "0b" . decbin($this->value);
-            break;
-            case self::OCTAL:
-                $this->raw = "0o" . decoct($this->value);
-            break;
-            case self::HEXADECIMAL:
-                $this->raw = "0x" . dechex($this->value);
-            break;
-            default:
-                $this->raw = (string) $this->value;
-            break;
+        $raw = $this->computeRaw($format);
+        if ($raw === null) {
+            throw new \Exception("Value cannot be represented in $format format");
         }
+        $this->format = $format;
+        $this->raw = $raw;
         return $this;
+    }
+
+    /**
+     * Returns the raw value of the node's value in the given format, or null
+     * if the value cannot be represented in that format
+     *
+     * @param string $format Format, one of the format constants
+     *
+     * @return string|null
+     */
+    protected function computeRaw($format)
+    {
+        $value = $this->value;
+        //Binary, octal and hexadecimal formats are described by the
+        //conversion rules in $this->forms, whose keys are the letters used
+        //in the prefix ("b", "o", "x"): search the rule for the requested
+        //format to get prefix and base
+        foreach ($this->forms as $prefix => $formDef) {
+            if ($formDef["format"] === $format) {
+                //Values are always integers or floats. Integers can always
+                //be converted, while floats can be converted only if they
+                //contain an integer value: in JavaScript these formats do
+                //not allow a fractional part, an exponent, Infinity or NaN
+                if (
+                    is_float($value) &&
+                    (!is_finite($value) || floor($value) != $value)
+                ) {
+                    return null;
+                }
+                //These formats cannot express a sign, so the digits are
+                //computed on the absolute value and a minus is written
+                //before the prefix, like the unary operator in JavaScript
+                //(e.g. -0x1). The absolute value of the smallest integer is
+                //a float, that numberToBase can convert as well
+                $sign = $value < 0 ? "-" : "";
+                return $sign . "0" . $prefix .
+                       Utils::numberToBase(abs($value), $formDef["base"]);
+            }
+        }
+        //Decimal format, or a format that is not one of the constants
+        return (string) $value;
     }
 
     /**
