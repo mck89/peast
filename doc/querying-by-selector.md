@@ -116,7 +116,7 @@ There are 3 groups of pseudo selectors:
 ###### Simple pseudo selector
 These selectors don't accept any argument.
 * `:first-child` matches nodes that are the first child of their parent
-* `:last-child` matches nodes that are the first child of their parent
+* `:last-child` matches nodes that are the last child of their parent
 * `:pattern` matches nodes that implement the `Pattern` interface
 * `:statement` matches nodes that implement the `Statement` interface
 * `:expression` matches nodes that implement the `Expression` interface
@@ -129,6 +129,8 @@ You can read more about the arguments accepted by these select on [MDN](https://
 * `:nth-child` matches nodes that respects the given index in their parent children list. For example: `:nth-child(5n+3)` matches every 5th node starting from the 3rd one.
 * `:nth-last-child` matches nodes that respects the given index in their parent children list, starting from the end. For example: `:nth-last-child(1)` matches a node that is the last child of its parent.
 You can also use `even` and `odd` as arguments to match even and odds nodes.
+
+Missing children are not counted as positions: for example in `(function(a){})` the parameter `a` is the first child, since the function has no name. Holes in array literals are counted instead: in `[a,,b]` the identifier `b` is the third child.
 
 ###### Inner selector pseudo selector
 These selectors accept a inner selector.

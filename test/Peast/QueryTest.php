@@ -961,6 +961,43 @@ class QueryTest extends TestBase
         $this->assertSame($count, $query->filter($selector)->count());
     }
 
+    public function missingChildrenProvider()
+    {
+        return array(
+            // Missing children (null properties) are not positions
+            array("if(a)b", "ExpressionStatement:last-child", array("b")),
+            array("if(a)b;else c", "ExpressionStatement:last-child", array("c")),
+            array("(function(a){})", "Identifier:first-child", array("a")),
+            array("(function(a){})", "Identifier:nth-child(1)", array("a")),
+            array("(function(a){})", "Identifier:nth-child(2)", array()),
+            array("(function(a){})", "BlockStatement:nth-last-child(1)", array("{}")),
+            array("class A{}", "Identifier + ClassBody", array("")),
+            array("class A{}", "ClassBody:nth-child(2)", array("")),
+            // Holes in array literals are positions
+            array("[a,,b]", "Identifier:nth-child(3)", array("b")),
+            array("[a,,b]", "Identifier:nth-child(2)", array()),
+            array("[a,,b]", "Identifier + Identifier", array()),
+            array("[a,,b]", "Identifier ~ Identifier", array("b")),
+            array("[,a]", "Identifier:first-child", array()),
+            array("[,a]", "Identifier:nth-child(2)", array("a")),
+            array("[a,,]", "Identifier:last-child", array()),
+            array("[a,,]", "Identifier:nth-last-child(2)", array("a"))
+        );
+    }
+
+    /**
+     * @dataProvider missingChildrenProvider
+     */
+    public function testMissingChildren($source, $selector, $expected)
+    {
+        $query = \Peast\Peast::latest($source)->parse()->query($selector);
+        $found = array();
+        foreach ($query as $node) {
+            $found[] = $node->render(new \Peast\Formatter\Compact);
+        }
+        $this->assertSame($expected, $found);
+    }
+
     public function testInvalidIndex()
     {
         $this->expectException('Exception');

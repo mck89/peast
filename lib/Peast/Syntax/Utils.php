@@ -477,7 +477,9 @@ class Utils
     /**
      * Returns an expanded version of the traversable node properties.
      * The return of the function is an array of node properties
-     * values with arrays flattened
+     * values with arrays flattened. Missing children (null properties)
+     * are excluded, while null elements inside arrays, such as holes in
+     * array literals, are kept because they are real positions
      *
      * @param Node\Node $node Node
      *
@@ -491,7 +493,7 @@ class Utils
             $val = $node->{$prop["getter"]}();
             if (is_array($val)) {
                 $ret = array_merge($ret, $val);
-            } else {
+            } elseif ($val !== null) {
                 $ret[] = $val;
             }
         }

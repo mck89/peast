@@ -97,6 +97,7 @@ Changelog
 * Fixed bug where `<!--` inside JSX children was treated as an HTML comment in scripts, silently discarding the rest of the line (e.g. `<a>x <!-- c --> y</a>`)
 * Fixed wrong locations of some nodes: tagged templates whose tag is a new expression with arguments (e.g. ``new a()`t` ``) started after `new`, let, const and using declarations in the head of a for statement included the `;` and do-while statements did not include the final `;`
 * Fixed bug where the value `0` in attribute selectors (e.g. `[value=0]`) threw a "Missing attribute value" exception
+* Fixed bug where missing children (e.g. the alternate of an if statement without else) were counted as positions by `:first-child`, `:last-child`, `:nth-child`, `:nth-last-child` and the `+` combinator. Holes in array literals are still counted as positions
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
