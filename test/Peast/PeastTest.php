@@ -106,9 +106,14 @@ class PeastTest extends TestBase
         $parser = \Peast\Peast::latest("a;b");
         $parser->parse();
 
-        $this->expectException('Exception');
-        $this->expectExceptionMessage("call tokenize before parse");
-        $parser->tokenize();
+        $exception = null;
+        try {
+            $parser->tokenize();
+        } catch (\Exception $e) {
+            $exception = $e;
+        }
+        $this->assertNotNull($exception);
+        $this->assertTrue(strpos($exception->getMessage(), "call tokenize before parse") !== false);
     }
 
     public function testParseAfterTokenize()
