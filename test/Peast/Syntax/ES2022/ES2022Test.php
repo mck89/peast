@@ -21,6 +21,26 @@ class ES2022Test extends \Peast\test\Syntax\ES2021\ES2021Test
         );
     }
 
+    public function nestedComputedNamesProvider()
+    {
+        //Fields with computed names, also static, that contain classes with
+        //the same fields
+        $n = 40;
+        return array_merge(
+            parent::nestedComputedNamesProvider(),
+            array(
+                array(
+                    "x=" . str_repeat("class{[", $n) . "1" . str_repeat("]=1}", $n),
+                    "PropertyDefinition"
+                ),
+                array(
+                    "x=" . str_repeat("class{static [", $n) . "1" . str_repeat("]=1}", $n),
+                    "PropertyDefinition"
+                ),
+            )
+        );
+    }
+
     public function newTargetAndSuperProvider()
     {
         return array_merge(

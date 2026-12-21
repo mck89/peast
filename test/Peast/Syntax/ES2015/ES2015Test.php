@@ -474,6 +474,33 @@ class ES2015Test extends \Peast\test\TestParser
         $this->assertSame($expected, $counts);
     }
 
+    public function nestedComputedNamesProvider()
+    {
+        //Computed names that contain objects or classes with the same
+        //computed names: the name used to be parsed again at each level, so
+        //the time doubled with every nesting level
+        $n = 40;
+        return array(
+            array(
+                "x=" . str_repeat("({[", $n) . "1" . str_repeat("](){}})", $n),
+                "Property"
+            ),
+            array(
+                "x=" . str_repeat("class{static [", $n) . "1" . str_repeat("](){}}", $n),
+                "MethodDefinition"
+            ),
+        );
+    }
+
+    /**
+     * @dataProvider nestedComputedNamesProvider
+     */
+    public function testNestedComputedNames($code, $type)
+    {
+        $ast = \Peast\Peast::{$this->parser}($code)->parse();
+        $this->assertSame(40, $ast->query($type . "[computed=true]")->count());
+    }
+
     public function longArraysWithHolesProvider()
     {
         //Long lists of elements alternated with holes, in array literals,

@@ -2200,31 +2200,28 @@ class Parser extends ParserAbstract
         if (!$this->scanner->isBefore(array(array("static", "(")), true)) {
             $staticToken = $this->scanner->consume("static");
         }
-        if ($def = $this->parseMethodDefinition(true, $staticToken != null)) {
-            if ($staticToken) {
-                $def->setStatic(true);
-                $def->location->start = $staticToken->location->start;
+        $static = $staticToken !== null;
+        //If the element is not a method, parseMethodDefinition returns the
+        //name it has already parsed, if any, that becomes the field name
+        $def = $this->parseMethodDefinition(true, $static, $name);
+        if (!$def && $this->features->classFields) {
+            if (!($def = $this->parseFieldDefinition($static, $name)) && $staticToken) {
+                //Handle the case when "static" is the field name
+                $this->scanner->setState($state);
+                return $this->parseFieldDefinition();
             }
-            return $def;
-        } else {
-            if ($this->features->classFields) {
-                if ($field = $this->parseFieldDefinition($staticToken != null)) {
-                    if ($staticToken) {
-                        $field->setStatic(true);
-                        $field->location->start = $staticToken->location->start;
-                    }
-                } elseif ($staticToken) {
-                    //Handle the case when "static" is the field name
-                    $this->scanner->setState($state);
-                    $field = $this->parseFieldDefinition();
-                }
-                return $field;
-            } elseif ($staticToken) {
-                $this->error();
-            }
+        } elseif (!$def && $name) {
+            //A name that does not start a method, without class fields
+            $this->error();
         }
 
-        return null;
+        if ($def && $staticToken) {
+            $def->setStatic(true);
+            $def->location->start = $staticToken->location->start;
+        } elseif ($staticToken) {
+            $this->error();
+        }
+        return $def;
     }
 
     /**
@@ -3331,14 +3328,16 @@ class Parser extends ParserAbstract
     /**
      * Parses a field definition
      *
-     * @param bool $static True if the field is declared static
+     * @param bool       $static True if the field is declared static
+     * @param array|null $prop   Field name already parsed by the caller (as
+     *                           returned by parseClassElementName)
      *
      * @return Node\PropertyDefinition|null
      */
-    protected function parseFieldDefinition($static = false)
+    protected function parseFieldDefinition($static = false, $prop = null)
     {
         $state = $this->scanner->getState();
-        if ($prop = $this->parseClassElementName()) {
+        if ($prop || ($prop = $this->parseClassElementName())) {
             //Fields, static ones included, can't be named "constructor"
             $propName = $this->getClassElementPropName($prop);
             if ($propName === "constructor") {
@@ -3391,16 +3390,24 @@ class Parser extends ParserAbstract
     /**
      * Parses a method definition
      *
-     * @param bool inClass True if the parser is currently inside a class
-     * @param bool static True if the method is declared static
+     * @param bool       inClass True if the parser is currently inside a class
+     * @param bool       static  True if the method is declared static
+     * @param array|null name    If the element starts with a name without
+     *                           modifiers that is not followed by "(", it's
+     *                           not a method: the name is left consumed and
+     *                           returned in this parameter (as returned by
+     *                           parsePropertyName or parseClassElementName),
+     *                           so that the caller can use it as property or
+     *                           field name without parsing it again
      *
      * @return Node\MethodDefinition|null
      */
-    protected function parseMethodDefinition($inClass = false, $static = false)
+    protected function parseMethodDefinition($inClass = false, $static = false, &$name = null)
     {
         $state = $this->scanner->getState();
         $generator = $error = $async = false;
         $position = null;
+        $name = null;
         $kind = Node\MethodDefinition::KIND_METHOD;
         if ($token = $this->scanner->consume("get")) {
             $position = $token;
@@ -3548,6 +3555,11 @@ class Parser extends ParserAbstract
 
         if ($error) {
             $this->error();
+        } elseif ($prop) {
+            //A name without modifiers not followed by "(": return it instead
+            //of restoring the state, since parsing it again would double the
+            //time spent on computed names at each nesting level
+            $name = $prop;
         } else {
             $this->scanner->setState($state);
         }
@@ -3773,27 +3785,10 @@ class Parser extends ParserAbstract
         }
 
         $state = $this->scanner->getState();
-        if (($property = $this->parsePropertyName()) &&
-            $this->scanner->consume(":")
-        ) {
-            $value = $this->isolateContext(
-                array("allowIn" => true), "parseAssignmentExpression"
-            );
-            if ($value) {
-                $startPos = isset($property[2]) ? $property[2] : $property[0];
-                $node = $this->createNode("Property", $startPos);
-                $node->setKey($property[0]);
-                $node->setValue($value);
-                $node->setComputed($property[1]);
-                return $this->completeNode($node);
-            }
-
-            $this->error();
-
-        }
-
-        $this->scanner->setState($state);
-        if ($property = $this->parseMethodDefinition()) {
+        //Methods are parsed first: if the property is not a method,
+        //parseMethodDefinition returns the name it has already parsed, if any,
+        //so that it's not parsed again
+        if ($property = $this->parseMethodDefinition(false, false, $name)) {
 
             $node = $this->createNode("Property", $property);
             $node->setKey($property->getKey());
@@ -3810,7 +3805,37 @@ class Parser extends ParserAbstract
             }
             return $this->completeNode($node);
 
-        } elseif ($key = $this->parseIdentifierReference()) {
+        }
+
+        //A modifier (get, set, async) not followed by a name is the property
+        //name: parseMethodDefinition has restored the state, so it's read
+        //again, but it's a single token
+        if (!$name) {
+            $name = $this->parsePropertyName();
+        }
+        if ($name && $this->scanner->consume(":")) {
+            $value = $this->isolateContext(
+                array("allowIn" => true), "parseAssignmentExpression"
+            );
+            if ($value) {
+                $startPos = isset($name[2]) ? $name[2] : $name[0];
+                $node = $this->createNode("Property", $startPos);
+                $node->setKey($name[0]);
+                $node->setValue($value);
+                $node->setComputed($name[1]);
+                return $this->completeNode($node);
+            }
+
+            $this->error();
+        } elseif ($name && $name[1]) {
+            //Computed names can only be followed by ":" or "("
+            $this->error();
+        }
+
+        //Shorthand property: the name, a single token, is read again as an
+        //identifier reference
+        $this->scanner->setState($state);
+        if ($key = $this->parseIdentifierReference()) {
 
             $node = $this->createNode("Property", $key);
             $node->setShorthand(true);
