@@ -855,4 +855,47 @@ class CommentsRegistryTest extends TestBase
             $found
         );
     }
+
+    public function testCommentsNotAttachedToDiscardedNodes()
+    {
+        //Nodes created by cover grammars and discarded attempts are not part
+        //of the tree, so comments must be attached to the nodes that replace
+        //them
+        $source = implode("\n", array(
+            "/*a*/ async () => {};",
+            "x = /*b*/ async () => 1;",
+            "async /*c*/ () => {};",
+            "for (/*d*/ let i = 0;;);",
+            "(/*e*/ a, b) => 1;",
+            "/*f*/ async(1);",
+            "[/*g*/(a)] = x;",
+            "({a: (b)/*h*/} = x);",
+            "(/*i*/a, b) => 1;"
+        ));
+        $ast = \Peast\Peast::latest($source, array("comments" => true))->parse();
+        $found = array();
+        $ast->traverse(function ($node) use (&$found) {
+            foreach ($node->getLeadingComments() as $comment) {
+                $found[] = $comment->getText() . " leading " . $node->getType();
+            }
+            foreach ($node->getTrailingComments() as $comment) {
+                $found[] = $comment->getText() . " trailing " . $node->getType();
+            }
+        });
+        sort($found);
+        $this->assertEquals(
+            array(
+                "a leading ArrowFunctionExpression",
+                "b leading ArrowFunctionExpression",
+                "c leading ArrowFunctionExpression",
+                "d leading VariableDeclaration",
+                "e leading Identifier",
+                "f leading Identifier",
+                "g leading ArrayPattern",
+                "h trailing Property",
+                "i leading Identifier"
+            ),
+            $found
+        );
+    }
 }

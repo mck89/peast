@@ -340,6 +340,24 @@ abstract class ParserAbstract
     }
 
     /**
+     * Notifies that a completed node has been discarded and it won't be part
+     * of the tree
+     *
+     * @param Node\Node   $node     Discarded node
+     *
+     * @return void
+     *
+     * @codeCoverageIgnore
+     */
+    protected function discardNode(Node\Node $node)
+    {
+        //Emit the NodeDiscarded event for the node
+        $this->eventsEmitter && $this->eventsEmitter->fire(
+            "NodeDiscarded", array($node)
+        );
+    }
+
+    /**
      * Throws a syntax error
      *
      * @param string   $message  Error message

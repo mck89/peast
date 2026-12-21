@@ -349,13 +349,18 @@ class Parser extends ParserAbstract
      * Returns the expression wrapped by the given node, removing any number of
      * enclosing parentheses
      *
-     * @param Node\Node $node Node to unwrap
+     * @param Node\Node $node    Node to unwrap
+     * @param bool      $discard True if the removed parentheses won't be
+     *                           part of the tree
      *
      * @return Node\Node
      */
-    protected function unwrapParentheses($node)
+    protected function unwrapParentheses($node, $discard = false)
     {
         while ($node instanceof Node\ParenthesizedExpression) {
+            if ($discard) {
+                $this->discardNode($node);
+            }
             $node = $node->getExpression();
         }
         return $node;
@@ -577,9 +582,10 @@ class Parser extends ParserAbstract
                     $node->location->start
                 );
             }
-            //Unwrap parenthized expressions
+            //Unwrap parenthized expressions: parentheses are not part of
+            //the pattern
             if ($node instanceof Node\ParenthesizedExpression) {
-                $node = $this->unwrapParentheses($node);
+                $node = $this->unwrapParentheses($node, true);
                 //Remember the identifier, because it can't be a binding target
                 $this->parenthesizedTargets[$node->location->start->getIndex()] = true;
             }
@@ -4416,6 +4422,8 @@ class Parser extends ParserAbstract
             if ($this->scanner->noLineTerminators() &&
                 $this->scanner->consume("=>")
             ) {
+                //The "async" identifier is replaced by the arrow function
+                $this->discardNode($object);
                 return $this->parseArrowFunctionBody(
                     $this->expressionsToArrowParameters(
                         $args, $trailingComma, $lastYieldOrAwait
@@ -4845,6 +4853,10 @@ class Parser extends ParserAbstract
                 $this->scanner->noLineTerminators() &&
                 $this->scanner->consume("=>")
             ) {
+                //The sequence expression is replaced by the parameters list
+                if ($exp instanceof Node\SequenceExpression) {
+                    $this->discardNode($exp);
+                }
                 return $this->parseArrowFunctionBody(
                     $this->expressionsToArrowParameters(
                         $list, $trailingComma, $lastYieldOrAwait

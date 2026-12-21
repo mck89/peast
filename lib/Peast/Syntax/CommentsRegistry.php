@@ -60,6 +60,7 @@ class CommentsRegistry
     {
         $parser->getEventsEmitter()
                ->addListener("NodeCompleted", array($this, "onNodeCompleted"))
+               ->addListener("NodeDiscarded", array($this, "onNodeDiscarded"))
                ->addListener("EndParsing", array($this, "onEndParsing"));
 
         $parser->getScanner()->getEventsEmitter()
@@ -177,6 +178,34 @@ class CommentsRegistry
                 $map[$val] = array();
             }
             $map[$val][] = $node;
+        }
+    }
+
+    /**
+     * Listener called when the parser discards a completed node. The node is
+     * removed from the maps, otherwise comments could be associated to it
+     * and they would be lost
+     *
+     * @param Node\Node   $node     Discarded node
+     *
+     * @return void
+     */
+    public function onNodeDiscarded(Node\Node $node)
+    {
+        $loc = $node->location;
+        foreach (array("Start", "End") as $pos) {
+            $val = $loc->{"get$pos"}()->getIndex();
+            $map = &$this->{"nodes{$pos}Map"};
+            if (isset($map[$val])) {
+                $key = array_search($node, $map[$val], true);
+                if ($key !== false) {
+                    array_splice($map[$val], $key, 1);
+                    if (!$map[$val]) {
+                        unset($map[$val]);
+                    }
+                }
+            }
+            unset($map);
         }
     }
 
