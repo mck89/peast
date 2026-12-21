@@ -219,7 +219,18 @@ class NumericLiteral extends Literal
                        Utils::numberToBase(abs($value), $formDef["base"]);
             }
         }
-        //Decimal format, or a format that is not one of the constants
+        //Decimal format, or a format that is not one of the constants.
+        //NaN and infinite values have no numeric literal form in JavaScript,
+        //so they are written as the corresponding global identifiers (NaN,
+        //Infinity, -Infinity), that keep the same meaning in the rendered
+        //code. This also avoids the cast of NaN to string, that emits a
+        //warning in PHP 8.5
+        if (is_float($value) && is_nan($value)) {
+            return "NaN";
+        }
+        if (is_float($value) && is_infinite($value)) {
+            return $value < 0 ? "-Infinity" : "Infinity";
+        }
         return (string) $value;
     }
 

@@ -156,6 +156,27 @@ class NumericLiteralTest extends TestBase
         $this->assertSame(Node\NumericLiteral::DECIMAL, $node->getFormat());
     }
 
+    public function nonFiniteValuesProvider()
+    {
+        return array(
+            array(NAN, "NaN"),
+            array(INF, "Infinity"),
+            array(-INF, "-Infinity"),
+        );
+    }
+
+    /**
+     * @dataProvider nonFiniteValuesProvider
+     */
+    public function testNonFiniteValues($value, $raw)
+    {
+        $node = new Node\NumericLiteral;
+        $node->setRaw("0x10");
+        $node->setValue($value);
+        $this->assertSame($raw, $node->getRaw());
+        $this->assertSame(Node\NumericLiteral::DECIMAL, $node->getFormat());
+    }
+
     /**
      * @dataProvider rawValuesProvider
      */
