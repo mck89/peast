@@ -44,4 +44,41 @@ class UtilsTest extends TestBase
     {
         $this->assertSame($expected, Utils::isNumeric($value));
     }
+
+    public function floatToIntProvider()
+    {
+        $cases = array(
+            array(5.0, 5),
+            array(-5.0, -5),
+            array(0.0, 0),
+            array(2.5, 2.5),
+            array(-0.25, -0.25),
+            array(1e20, 1e20),
+            array(-1e20, -1e20),
+            array(INF, INF),
+            array(-INF, -INF),
+        );
+        //Limits of the integer range: the smallest integer and the first
+        //float above the range
+        if (defined("PHP_INT_MIN")) {
+            $limit = -(float) PHP_INT_MIN;
+            $cases[] = array((float) PHP_INT_MIN, PHP_INT_MIN);
+            $cases[] = array($limit, $limit);
+        }
+        return $cases;
+    }
+
+    /**
+     * @dataProvider floatToIntProvider
+     */
+    public function testFloatToInt($value, $expected)
+    {
+        $this->assertSame($expected, Utils::floatToInt($value));
+    }
+
+    public function testFloatToIntNaN()
+    {
+        $result = Utils::floatToInt(NAN);
+        $this->assertTrue(is_float($result) && is_nan($result));
+    }
 }

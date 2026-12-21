@@ -48,6 +48,8 @@ class NumericLiteralTest extends TestBase
             array("0o2000000000000000000000", 18446744073709551616.0, "0o2000000000000000000000", Node\NumericLiteral::OCTAL),
             array("02000000000000000000000", 18446744073709551616.0, "02000000000000000000000", Node\NumericLiteral::OCTAL),
             array("0b1" . str_repeat("0", 64), 18446744073709551616.0, "0b1" . str_repeat("0", 64), Node\NumericLiteral::BINARY),
+            //First value above the 64-bit integer range
+            array("0x8000000000000000", 9223372036854775808.0, "0x8000000000000000", Node\NumericLiteral::HEXADECIMAL),
         );
     }
 
@@ -78,16 +80,19 @@ class NumericLiteralTest extends TestBase
 
     public function formatValuesProvider()
     {
-        return array(
+        $cases = array(
             array(-1, Node\NumericLiteral::HEXADECIMAL, "-0x1"),
             array(-255, Node\NumericLiteral::OCTAL, "-0o377"),
             array(-5, Node\NumericLiteral::BINARY, "-0b101"),
             array(0, Node\NumericLiteral::HEXADECIMAL, "0x0"),
-            array(~PHP_INT_MAX, Node\NumericLiteral::HEXADECIMAL, "-0x8" . str_repeat("0", PHP_INT_SIZE * 2 - 1)),
             array(1e20, Node\NumericLiteral::HEXADECIMAL, "0x56bc75e2d63100000"),
             array(1e20, Node\NumericLiteral::OCTAL, "0o12657072742654304000000"),
             array(18446744073709551616.0, Node\NumericLiteral::BINARY, "0b1" . str_repeat("0", 64)),
         );
+        if (defined("PHP_INT_MIN")) {
+            $cases[] = array(PHP_INT_MIN, Node\NumericLiteral::HEXADECIMAL, "-0x8" . str_repeat("0", PHP_INT_SIZE * 2 - 1));
+        }
+        return $cases;
     }
 
     /**

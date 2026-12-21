@@ -239,6 +239,38 @@ class Utils
     }
 
     /**
+     * Converts a float to an integer if it has no fractional part and it is
+     * inside the integer range, otherwise returns it unchanged. Infinite, NaN
+     * and out of range values are never cast, since on PHP 8.5+ that cast
+     * emits a warning and the result is meaningless anyway
+     *
+     * @param float $value Value
+     *
+     * @return int|float
+     */
+    static public function floatToInt($value)
+    {
+        //The range check requires PHP_INT_MIN, that is not available on
+        //PHP 5, where the cast does not emit warnings and its result is
+        //simply discarded by the following comparison when it's not exact.
+        //PHP_INT_MIN is a power of 2, so its negation is exactly
+        //representable as a float and it is the first value above the
+        //integer range: the range is checked as [PHP_INT_MIN, -PHP_INT_MIN).
+        //NaN fails both comparisons and infinite values fail one of them
+        $checkInt = true;
+        if (defined("PHP_INT_MIN")) {
+            $checkInt = $value >= PHP_INT_MIN && $value < -(float) PHP_INT_MIN;
+        }
+        if ($checkInt) {
+            $intValue = (int) $value;
+            if ($value == $intValue) {
+                return $intValue;
+            }
+        }
+        return $value;
+    }
+
+    /**
      * Converts an unicode code point to UTF-8. Lone surrogates
      * (U+D800-U+DFFF) are converted to the replacement character U+FFFD
      *

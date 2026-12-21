@@ -87,12 +87,7 @@ class NumericLiteral extends Literal
      */
     public function setValue($value)
     {
-        $value = (float) $value;
-        $intValue = (int) $value;
-        if ($value == $intValue) {
-            $value = $intValue;
-        }
-        $this->value = $value;
+        $this->value = Utils::floatToInt((float) $value);
         //Recalculate the raw value, switching to the decimal format if the
         //new value cannot be represented in the current one
         $raw = $this->computeRaw($this->format);
@@ -150,20 +145,8 @@ class NumericLiteral extends Literal
         } elseif (!is_int($value) && !is_float($value)) {
             throw new \Exception("Invalid numeric value");
         }
-        $value = (float) $value;
-        //Do not attempt to cast to int if it's not possible
-        $checkInt = true;
-        if (defined("PHP_INT_MAX") && defined("PHP_INT_MIN")) {
-            $checkInt = $value <= PHP_INT_MAX && $value >= PHP_INT_MIN;
-        }
-        if ($checkInt) {
-            $intValue = (int) $value;
-            if ($value == $intValue) {
-                $value = $intValue;
-            }
-        }
         $this->format = $format;
-        $this->value = $value;
+        $this->value = Utils::floatToInt((float) $value);
         $this->raw = $raw;
         return $this;
     }
