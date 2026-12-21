@@ -204,6 +204,10 @@ class CommentsRegistry
                 );
             }
         }
+
+        //Free the memory now
+        $this->nodesStartMap = $this->nodesEndMap = $this->registry = array();
+        $this->buffer = null;
     }
 
     /**
