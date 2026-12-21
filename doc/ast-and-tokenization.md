@@ -55,6 +55,20 @@ array(
 )
 ```
 
+Parser instances
+-------------
+Each parser instance parses its source only once: calling `parse` again returns the same `Program` node instead of a new tree, so any change made to the tree is visible in the returned node. If the first call failed, the following calls throw the same exception.
+
+Since the parser keeps a reference to the AST, the tree is not released from memory while the parser instance is alive: if you keep the parser for a long time, release it when you don't need the AST anymore.
+
+If you need both the tokens and the AST, call `tokenize` before `parse`: the source is scanned only once. Calling `tokenize` after `parse` throws an exception because tokens are not registered during normal parsing.
+
+```php
+$parser = Peast\Peast::latest($source, $options);
+$tokens = $parser->tokenize();
+$ast = $parser->parse();
+```
+
 EcmaScript version
 -------------
 Peast can parse different versions of EcmaScript, you can choose the version by using the relative method on the main class.

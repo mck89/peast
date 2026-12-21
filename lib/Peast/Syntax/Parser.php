@@ -267,11 +267,46 @@ class Parser extends ParserAbstract
     }
 
     /**
-     * Parses the source
+     * Parses the source. Since the scanner can't be rewound, the source is
+     * parsed only by the first call, while the following calls return the
+     * same program node or throw the same exception thrown by the first call
+     *
+     * @return Node\Program
+     *
+     * @throws \Exception
+     */
+    public function parse()
+    {
+        if ($this->parsingStarted) {
+            if ($this->parseException) {
+                throw $this->parseException;
+            }
+            return $this->program;
+        }
+        $this->parsingStarted = true;
+
+        //Store the exception to throw it again in the following calls.
+        //Throwable is needed for PHP 7+ errors and it's never matched on
+        //PHP 5, where the class doesn't exist
+        try {
+            $this->program = $this->parseProgram();
+        } catch (\Exception $e) {
+            $this->parseException = $e;
+            throw $e;
+        } catch (\Throwable $e) {
+            $this->parseException = $e;
+            throw $e;
+        }
+
+        return $this->program;
+    }
+
+    /**
+     * Parses the source and returns the program node
      *
      * @return Node\Program
      */
-    public function parse()
+    protected function parseProgram()
     {
         if ($this->sourceType === \Peast\Peast::SOURCE_TYPE_MODULE) {
             $this->scanner->setStrictMode(true);

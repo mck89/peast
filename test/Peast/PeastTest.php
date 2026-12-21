@@ -92,4 +92,75 @@ class PeastTest extends TestBase
 
         \Peast\Peast::ES("");
     }
+
+    public function testParseTwice()
+    {
+        $parser = \Peast\Peast::latest("a;b");
+        $program = $parser->parse();
+        $this->assertCount(2, $program->getBody());
+        $this->assertSame($program, $parser->parse());
+    }
+
+    public function testTokenizeAfterParse()
+    {
+        $parser = \Peast\Peast::latest("a;b");
+        $parser->parse();
+
+        $this->expectException('Exception');
+        $this->expectExceptionMessage("call tokenize before parse");
+        $parser->tokenize();
+    }
+
+    public function testParseAfterTokenize()
+    {
+        $parser = \Peast\Peast::latest("a;b", array("comments" => true));
+        $tokens = $parser->tokenize();
+        $program = $parser->parse();
+        $this->assertCount(3, $tokens);
+        $this->assertCount(2, $program->getBody());
+        $this->assertSame($program, $parser->parse());
+        $this->assertSame($tokens, $parser->tokenize());
+    }
+
+    public function testTokenizeTwice()
+    {
+        $parser = \Peast\Peast::latest("a;b");
+        $tokens = $parser->tokenize();
+        $this->assertCount(3, $tokens);
+        $this->assertSame($tokens, $parser->tokenize());
+    }
+
+    public function failedCallsProvider()
+    {
+        return array(
+            array("parse", "parse"),
+            array("parse", "tokenize"),
+            array("tokenize", "parse"),
+            array("tokenize", "tokenize"),
+        );
+    }
+
+    /**
+     * @dataProvider failedCallsProvider
+     */
+    public function testCallAfterFailure($first, $second)
+    {
+        $parser = \Peast\Peast::latest("a b");
+        $exception = null;
+        try {
+            $parser->$first();
+        } catch (\Peast\Syntax\Exception $e) {
+            $exception = $e;
+        }
+        $this->assertNotNull($exception);
+
+        //The following calls throw the same exception instead of continuing
+        //from the point of the error
+        try {
+            $parser->$second();
+            $this->fail("Exception expected");
+        } catch (\Peast\Syntax\Exception $e) {
+            $this->assertSame($exception, $e);
+        }
+    }
 }

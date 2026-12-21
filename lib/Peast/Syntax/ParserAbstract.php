@@ -68,6 +68,34 @@ abstract class ParserAbstract
     protected $eventsEmitter;
 
     /**
+     * True when parsing has already started
+     *
+     * @var bool
+     */
+    protected $parsingStarted = false;
+
+    /**
+     * Program node returned by the parse method
+     *
+     * @var Node\Node|null
+     */
+    protected $program;
+
+    /**
+     * Exception thrown by the parse method
+     *
+     * @var \Exception|\Throwable|null
+     */
+    protected $parseException;
+
+    /**
+     * True when tokens registration has been enabled by the tokenize method
+     *
+     * @var bool
+     */
+    protected $tokenize = false;
+
+    /**
      * Class constructor
      *
      * @param string   $source   Source code
@@ -121,22 +149,40 @@ abstract class ParserAbstract
     abstract protected function postInit();
 
     /**
-     * Parses the source
+     * Parses the source. Only the first call parses the source, the following
+     * calls return the same program node or throw the same exception
      *
      * @return Node\Node
+     *
+     * @throws \Exception
      *
      * @abstract
      */
     abstract public function parse();
 
     /**
-     * Returns parsed tokens from the source code
+     * Returns parsed tokens from the source code. It must be called before
+     * the parse method, that will return the program node without parsing
+     * the source again. Calling it again returns the same tokens
      *
      * @return Token[]
+     *
+     * @throws \Exception
      */
     public function tokenize()
     {
-        $this->scanner->enableTokenRegistration();
+        //Tokens are registered only while parsing, so they are not available
+        //if the source has been parsed without registration. An exception
+        //thrown by the first call is thrown again by parse
+        if ($this->parsingStarted && !$this->tokenize && !$this->parseException) {
+            throw new \Exception(
+                "Tokens are not available after parsing, call tokenize before parse"
+            );
+        }
+        if (!$this->tokenize) {
+            $this->tokenize = true;
+            $this->scanner->enableTokenRegistration();
+        }
         $this->parse();
         return $this->scanner->getTokens();
     }
