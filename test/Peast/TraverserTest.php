@@ -262,4 +262,26 @@ class TraverserTest extends TestBase
         });
         $this->assertSame($tree, $ret);
     }
+
+    public function testTraverseJSXNamespacedName()
+    {
+        $source = '<ns:el a:b="1"></ns:el>;';
+        $tree = \Peast\Peast::latest($source, array("jsx" => true))->parse();
+        $names = array();
+        $tree->traverse(function($node) use (&$names) {
+            if ($node->getType() === "JSXIdentifier") {
+                $names[] = $node->getName();
+                // Namespace and name identifiers can be replaced
+                if ($node->getName() === "b") {
+                    $replacement = new Node\JSX\JSXIdentifier();
+                    $replacement->setName("c");
+                    return $replacement;
+                }
+            }
+        });
+        $this->assertEquals(array("ns", "el", "a", "b", "ns", "el"), $names);
+        $renderer = new \Peast\Renderer();
+        $renderer->setFormatter(new \Peast\Formatter\Compact());
+        $this->assertEquals('<ns:el a:c="1"></ns:el>;', $renderer->render($tree));
+    }
 }

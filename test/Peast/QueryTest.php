@@ -1209,4 +1209,13 @@ class QueryTest extends TestBase
         $this->expectException('Peast\Selector\Exception');
         $this->getTree()->query($selector);
     }
+
+    public function testJSXNamespacedNameChildren()
+    {
+        $source = '<ns:el a:b="1"></ns:el>;';
+        $tree = \Peast\Peast::latest($source, array("jsx" => true))->parse();
+        $this->assertEquals(6, count($tree->query("JSXIdentifier")));
+        $this->assertEquals(6, count($tree->query("JSXNamespacedName > JSXIdentifier")));
+        $this->assertEquals(2, count($tree->query("JSXAttribute JSXIdentifier")));
+    }
 }

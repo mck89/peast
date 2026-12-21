@@ -25,8 +25,8 @@ class JSXNamespacedName extends Node implements Expression
      * @var array
      */
     protected $propertiesMap = array(
-        "namespace" => false,
-        "name" => false
+        "namespace" => true,
+        "name" => true
     );
 
     /**

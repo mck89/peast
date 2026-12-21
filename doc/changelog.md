@@ -113,6 +113,8 @@ Changelog
 * Fixed exponential parsing time with nested computed property names in object methods and class elements (e.g. `({[({[a](){}})](){}})`, `class{[class{[a]=1}]=1}`): names are now parsed only once. As a consequence some error messages for invalid code changed
 * Fixed exponential parsing time with nested functions in the head of for statements (e.g. `for(var {a=function(){ for(var {b=function(){}} of y); }} of y);`): the head is now parsed only once. As a consequence, comments before a let or const declaration in the head of a for statement are no longer lost and some error messages for invalid code changed
 * Fixed bug where comments were lost when associated to nodes discarded by the parser, like the comment before an async arrow function (e.g. `/*c*/ async () => {}`) or before parenthesized targets in destructuring assignments (e.g. `[/*c*/(a)] = x`)
+* Fixed bug where the traverser and the selector did not visit the `namespace` and `name` children of `JSXNamespacedName` nodes (e.g. `<ns:el a:b="1"></ns:el>`)
+
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position
