@@ -1425,69 +1425,12 @@ class Parser extends ParserAbstract
                     );
                 }
 
-                if (($right = $this->isolateContext(
-                        array("allowIn" => true), "parseExpression"
-                    )) &&
-                    $this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode(
-                        "ForInStatement", $forToken
-                    );
-                    $node->setLeft($declaration);
-                    $node->setRight($right);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
+                return $this->parseForInOfStatementTail($forToken, $declaration, false);
             } elseif (!$init && $this->scanner->consume("of")) {
-
-                if (($right = $this->isolateContext(
-                        array("allowIn" => true), "parseAssignmentExpression"
-                    )) &&
-                    $this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode(
-                        "ForOfStatement", $forToken
-                    );
-                    $node->setLeft($declaration);
-                    $node->setRight($right);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
+                return $this->parseForInOfStatementTail($forToken, $declaration, true);
             }
         } elseif (!$hasAwait && $this->scanner->consume(";")) {
-
-            $test = $this->isolateContext(
-                array("allowIn" => true), "parseExpression"
-            );
-
-            if ($this->scanner->consume(";")) {
-
-                $update = $this->isolateContext(
-                    array("allowIn" => true), "parseExpression"
-                );
-
-                if ($this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode("ForStatement", $forToken);
-                    $node->setInit($declaration);
-                    $node->setTest($test);
-                    $node->setUpdate($update);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
-            }
+            return $this->parseForStatementTail($forToken, $declaration);
         }
 
         $this->error();
@@ -1546,63 +1489,13 @@ class Parser extends ParserAbstract
                     );
                 }
 
-                if (($right = $this->isolateContext(
-                        array("allowIn" => true), "parseExpression"
-                    )) &&
-                    $this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode("ForInStatement", $forToken);
-                    $node->setLeft($init);
-                    $node->setRight($right);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
+                return $this->parseForInOfStatementTail($forToken, $init, false);
             } elseif ($this->scanner->consume("of")) {
-                if (($right = $this->isolateContext(
-                        array("allowIn" => true), "parseAssignmentExpression"
-                    )) &&
-                    $this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode("ForOfStatement", $forToken);
-                    $node->setLeft($init);
-                    $node->setRight($right);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
+                return $this->parseForInOfStatementTail($forToken, $init, true);
             }
         } elseif (!$hasAwait) {
-
-            $test = $this->isolateContext(
-                array("allowIn" => true), "parseExpression"
-            );
-            if ($this->scanner->consume(";")) {
-
-                $update = $this->isolateContext(
-                    array("allowIn" => true), "parseExpression"
-                );
-
-                if ($this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode("ForStatement", $forToken);
-                    $node->setInit($init);
-                    $node->setTest($test);
-                    $node->setUpdate($update);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
-            }
+            //The declaration has already consumed the ";"
+            return $this->parseForStatementTail($forToken, $init);
         }
 
         $this->error();
@@ -1636,33 +1529,7 @@ class Parser extends ParserAbstract
             );
 
             if ($this->scanner->consume(";")) {
-
-                $test = $this->isolateContext(
-                    array("allowIn" => true), "parseExpression"
-                );
-
-                if ($this->scanner->consume(";")) {
-
-                    $update = $this->isolateContext(
-                        array("allowIn" => true), "parseExpression"
-                    );
-
-                    if ($this->scanner->consume(")") &&
-                        $body = $this->isolateContext(
-                            array("inIteration" => true), "parseStatement"
-                        )
-                    ) {
-
-                        $node = $this->createNode("ForStatement", $forToken);
-                        $node->setInit($init);
-                        $node->setTest($test);
-                        $node->setUpdate($update);
-                        $node->setBody($body);
-                        return $this->completeNode($node);
-                    }
-                }
-
-                $this->error();
+                return $this->parseForStatementTail($forToken, $init);
             }
         }
 
@@ -1692,41 +1559,87 @@ class Parser extends ParserAbstract
             $left = $this->expressionToPattern($left);
 
             if (!$hasAwait && $notBeforeSB && $this->scanner->consume("in")) {
-
-                if (($right = $this->isolateContext(
-                        array("allowIn" => true), "parseExpression"
-                    )) &&
-                    $this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode("ForInStatement", $forToken);
-                    $node->setLeft($left);
-                    $node->setRight($right);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
+                return $this->parseForInOfStatementTail($forToken, $left, false);
             } elseif (!$beforeForbiddenOfStart && $this->scanner->consume("of")) {
-
-                if (($right = $this->isolateContext(
-                        array("allowIn" => true),
-                        "parseAssignmentExpression"
-                    )) &&
-                    $this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode("ForOfStatement", $forToken);
-                    $node->setLeft($left);
-                    $node->setRight($right);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
+                return $this->parseForInOfStatementTail($forToken, $left, true);
             }
+        }
+
+        $this->error();
+    }
+
+    /**
+     * Parses the rest of a for(;;) statement, after the ";" that ends the
+     * init: the test, the update and the body
+     *
+     * @param Token          $forToken Token that corresponds to the "for"
+     *                                 keyword
+     * @param Node\Node|null $init     Init of the statement
+     *
+     * @return Node\ForStatement
+     */
+    protected function parseForStatementTail($forToken, $init)
+    {
+        $test = $this->isolateContext(
+            array("allowIn" => true), "parseExpression"
+        );
+
+        if ($this->scanner->consume(";")) {
+
+            $update = $this->isolateContext(
+                array("allowIn" => true), "parseExpression"
+            );
+
+            if ($this->scanner->consume(")") &&
+                $body = $this->isolateContext(
+                    array("inIteration" => true), "parseStatement"
+                )
+            ) {
+
+                $node = $this->createNode("ForStatement", $forToken);
+                $node->setInit($init);
+                $node->setTest($test);
+                $node->setUpdate($update);
+                $node->setBody($body);
+                return $this->completeNode($node);
+            }
+        }
+
+        $this->error();
+    }
+
+    /**
+     * Parses the rest of a for-in or for-of statement, after "in" or "of":
+     * the right side and the body
+     *
+     * @param Token     $forToken Token that corresponds to the "for" keyword
+     * @param Node\Node $left     Left side of the statement
+     * @param bool      $isOf     True for for-of statements, false for for-in
+     *                            statements
+     *
+     * @return Node\ForInStatement|Node\ForOfStatement
+     */
+    protected function parseForInOfStatementTail($forToken, $left, $isOf)
+    {
+        //The right side of for-of statements is an AssignmentExpression, so
+        //it can't be a sequence of expressions
+        if (($right = $this->isolateContext(
+                array("allowIn" => true),
+                $isOf ? "parseAssignmentExpression" : "parseExpression"
+            )) &&
+            $this->scanner->consume(")") &&
+            $body = $this->isolateContext(
+                array("inIteration" => true), "parseStatement"
+            )
+        ) {
+
+            $node = $this->createNode(
+                $isOf ? "ForOfStatement" : "ForInStatement", $forToken
+            );
+            $node->setLeft($left);
+            $node->setRight($right);
+            $node->setBody($body);
+            return $this->completeNode($node);
         }
 
         $this->error();
