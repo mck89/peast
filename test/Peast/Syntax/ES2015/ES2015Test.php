@@ -597,4 +597,40 @@ class ES2015Test extends \Peast\test\TestParser
         }
         $this->assertSame("a0", $node->getName());
     }
+
+    public function nestedForHeadsProvider()
+    {
+        //Heads of for statements that contain functions with the same for
+        //statements: the head used to be parsed again at each level, so the
+        //time doubled with every nesting level
+        $n = 40;
+        return array(
+            array(
+                str_repeat("for(f(function(){", $n) . str_repeat("}).x of y);", $n),
+                "ForOfStatement"
+            ),
+            array(
+                str_repeat("for(f(function(){", $n) . str_repeat("}).x in y);", $n),
+                "ForInStatement"
+            ),
+            array(
+                str_repeat("for(var {a=function(){", $n) . str_repeat("}} of y);", $n),
+                "ForOfStatement"
+            ),
+            array(
+                str_repeat("for(let {a=function(){", $n) . str_repeat("}}=1;;);", $n),
+                "ForStatement"
+            ),
+        );
+    }
+
+    /**
+     * @dataProvider nestedForHeadsProvider
+     */
+    public function testNestedForHeads($code, $type)
+    {
+        $ast = \Peast\Peast::{$this->parser}($code)->parse();
+        $this->assertSame(40, $ast->query($type)->count());
+        $this->assertSame(40, $ast->query("FunctionExpression")->count());
+    }
 }

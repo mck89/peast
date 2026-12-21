@@ -108,6 +108,7 @@ Changelog
 * Fixed bug where object methods with a private name (e.g. `({#a(){}})`) threw a PHP `TypeError` instead of a syntax error
 * Fixed PHP 8.5 warning "not representable as an int" emitted by `NumericLiteral::setValue` and `NumericLiteral::setRaw` when the value is infinite, NaN or outside the integer range
 * Fixed exponential parsing time with nested computed property names in object methods and class elements (e.g. `({[({[a](){}})](){}})`, `class{[class{[a]=1}]=1}`): names are now parsed only once. As a consequence some error messages for invalid code changed
+* Fixed exponential parsing time with nested functions in the head of for statements (e.g. `for(var {a=function(){ for(var {b=function(){}} of y); }} of y);`): the head is now parsed only once. As a consequence, comments before a let or const declaration in the head of a for statement are no longer lost and some error messages for invalid code changed
 
 #### 1.18.4
 * Fixed bug where async generator methods and generator function values in object literals were rendered with the generator star in the wrong position

@@ -1384,28 +1384,205 @@ class Parser extends ParserAbstract
             return null;
         }
 
-        $state = $this->scanner->getState();
+        //The declarations are parsed only once and the statement type is
+        //decided by the token that follows them. Without "in" in the context
+        //the initializers stop before "in", that the specification excludes
+        //from for-in initializers too
+        $decl = $this->isolateContext(
+            array("allowIn" => false, "allowPattern" => true),
+            "parseForDeclarationList"
+        );
+        if (!$decl) {
+            $this->error();
+        }
 
-        if (!$hasAwait &&
-            ($decl = $this->isolateContext(
-                array("allowIn" => false, "allowPattern" => true),
-                "parseVariableDeclarationList"
-            )) &&
-            ($varEndPosition = $this->scanner->getPosition()) &&
-            $this->scanner->consume(";")
-        ) {
+        $declaration = $this->createNode("VariableDeclaration", $varToken);
+        $declaration->setKind($declaration::KIND_VAR);
+        $declaration->setDeclarations($decl);
+        $declaration = $this->completeNode($declaration);
 
-            $init = $this->createNode(
-                "VariableDeclaration", $varToken
-            );
-            $init->setKind($init::KIND_VAR);
-            $init->setDeclarations($decl);
-            $init = $this->completeNode($init, $varEndPosition);
+        if ($this->isForInOfDeclaration($decl)) {
+
+            //Only for-in statements allow an initializer, if the feature is
+            //enabled and the binding is an identifier
+            $init = $decl[0]->getInit();
+            if (!$hasAwait && $this->scanner->consume("in")) {
+
+                if ($init && (
+                    !$this->features->forInInitializer ||
+                    $decl[0]->getId()->getType() !== "Identifier"
+                )) {
+                    $this->error(
+                        "Invalid for-in variable initializer",
+                        $init->location->start
+                    );
+                }
+
+                if ($init && $this->scanner->getStrictMode()) {
+                    $this->error(
+                        "For-in variable initializer not allowed in " .
+                        "strict mode"
+                    );
+                }
+
+                if (($right = $this->isolateContext(
+                        array("allowIn" => true), "parseExpression"
+                    )) &&
+                    $this->scanner->consume(")") &&
+                    $body = $this->isolateContext(
+                        array("inIteration" => true), "parseStatement"
+                    )
+                ) {
+
+                    $node = $this->createNode(
+                        "ForInStatement", $forToken
+                    );
+                    $node->setLeft($declaration);
+                    $node->setRight($right);
+                    $node->setBody($body);
+                    return $this->completeNode($node);
+                }
+            } elseif (!$init && $this->scanner->consume("of")) {
+
+                if (($right = $this->isolateContext(
+                        array("allowIn" => true), "parseAssignmentExpression"
+                    )) &&
+                    $this->scanner->consume(")") &&
+                    $body = $this->isolateContext(
+                        array("inIteration" => true), "parseStatement"
+                    )
+                ) {
+
+                    $node = $this->createNode(
+                        "ForOfStatement", $forToken
+                    );
+                    $node->setLeft($declaration);
+                    $node->setRight($right);
+                    $node->setBody($body);
+                    return $this->completeNode($node);
+                }
+            }
+        } elseif (!$hasAwait && $this->scanner->consume(";")) {
 
             $test = $this->isolateContext(
                 array("allowIn" => true), "parseExpression"
             );
 
+            if ($this->scanner->consume(";")) {
+
+                $update = $this->isolateContext(
+                    array("allowIn" => true), "parseExpression"
+                );
+
+                if ($this->scanner->consume(")") &&
+                    $body = $this->isolateContext(
+                        array("inIteration" => true), "parseStatement"
+                    )
+                ) {
+
+                    $node = $this->createNode("ForStatement", $forToken);
+                    $node->setInit($declaration);
+                    $node->setTest($test);
+                    $node->setUpdate($update);
+                    $node->setBody($body);
+                    return $this->completeNode($node);
+                }
+            }
+        }
+
+        $this->error();
+    }
+
+    /**
+     * Parses a for(let ...) or for(const ...) statement
+     *
+     * @param Token $forToken Token that corresponds to the "for" keyword
+     * @param bool  $hasAwait True if "for" is followed by "await"
+     *
+     * @return Node\Node|null
+     */
+    protected function parseForWithForDeclarationStatement($forToken, $hasAwait)
+    {
+        //The specification forbids a ForDeclaration that starts with "using of"
+        //in for-of and for-in statements, so in that case "using" is the left
+        //side expression (e.g. "for (using of x)"). Only a lexical declaration
+        //is allowed, and it requires an initializer (e.g. "for (using of = x;;)").
+        if ($this->scanner->isBefore(array(array("using", "of")), true)) {
+            $state = $this->scanner->getState();
+            $this->scanner->consumeToken();
+            $this->scanner->consumeToken();
+            $isDeclaration = $this->scanner->isBefore(array("="));
+            $this->scanner->setState($state);
+            if (!$isDeclaration) {
+                return null;
+            }
+        }
+
+        $init = $this->isolateContext(
+            array("allowIn" => false, "inForLexDeclaration" => true),
+            "parseLexicalDeclaration", array(true)
+        );
+        if (!$init) {
+            return null;
+        }
+
+        $declarations = $init->getDeclarations();
+        if ($this->isForInOfDeclaration($declarations)) {
+
+            //Lexical declarations in for-in and for-of statements can't have
+            //an initializer
+            if ($declarations[0]->getInit()) {
+                $this->error();
+            }
+
+            if (!$hasAwait && $this->scanner->consume("in")) {
+
+                //Using declarations are not allowed in for-in statements
+                $initKind = $init->getKind();
+                if ($initKind === $init::KIND_USING || $initKind === $init::KIND_AWAIT_USING) {
+                    $this->error(
+                        "Using declarations are not allowed in for-in statements",
+                        $init->location->start
+                    );
+                }
+
+                if (($right = $this->isolateContext(
+                        array("allowIn" => true), "parseExpression"
+                    )) &&
+                    $this->scanner->consume(")") &&
+                    $body = $this->isolateContext(
+                        array("inIteration" => true), "parseStatement"
+                    )
+                ) {
+
+                    $node = $this->createNode("ForInStatement", $forToken);
+                    $node->setLeft($init);
+                    $node->setRight($right);
+                    $node->setBody($body);
+                    return $this->completeNode($node);
+                }
+            } elseif ($this->scanner->consume("of")) {
+                if (($right = $this->isolateContext(
+                        array("allowIn" => true), "parseAssignmentExpression"
+                    )) &&
+                    $this->scanner->consume(")") &&
+                    $body = $this->isolateContext(
+                        array("inIteration" => true), "parseStatement"
+                    )
+                ) {
+
+                    $node = $this->createNode("ForOfStatement", $forToken);
+                    $node->setLeft($init);
+                    $node->setRight($right);
+                    $node->setBody($body);
+                    return $this->completeNode($node);
+                }
+            }
+        } elseif (!$hasAwait) {
+
+            $test = $this->isolateContext(
+                array("allowIn" => true), "parseExpression"
+            );
             if ($this->scanner->consume(";")) {
 
                 $update = $this->isolateContext(
@@ -1426,167 +1603,44 @@ class Parser extends ParserAbstract
                     return $this->completeNode($node);
                 }
             }
-        } else {
-
-            $this->scanner->setState($state);
-            $decl = $this->isolateContext(
-                array("allowPattern" => true),
-                "parseForBinding"
-            );
-            if ($decl) {
-
-                $init = null;
-                if ($this->features->forInInitializer &&
-                    $decl->getId()->getType() === "Identifier") {
-                    $init = $this->parseInitializer();
-                }
-
-                if ($init) {
-                    $decl->setInit($init);
-                    $decl->location->end = $init->location->end;
-                }
-
-                $left = $this->createNode("VariableDeclaration", $varToken);
-                $left->setKind($left::KIND_VAR);
-                $left->setDeclarations(array($decl));
-                $left = $this->completeNode($left);
-
-                if (!$hasAwait && $this->scanner->consume("in")) {
-
-                    if ($init && $this->scanner->getStrictMode()) {
-                        $this->error(
-                            "For-in variable initializer not allowed in " .
-                            "strict mode"
-                        );
-                    }
-
-                    if (($right = $this->isolateContext(
-                            array("allowIn" => true), "parseExpression"
-                        )) &&
-                        $this->scanner->consume(")") &&
-                        $body = $this->isolateContext(
-                            array("inIteration" => true), "parseStatement"
-                        )
-                    ) {
-
-                        $node = $this->createNode(
-                            "ForInStatement", $forToken
-                        );
-                        $node->setLeft($left);
-                        $node->setRight($right);
-                        $node->setBody($body);
-                        return $this->completeNode($node);
-                    }
-                } elseif (!$init && $this->scanner->consume("of")) {
-
-                    if (($right = $this->isolateContext(
-                            array("allowIn" => true), "parseAssignmentExpression"
-                        )) &&
-                        $this->scanner->consume(")") &&
-                        $body = $this->isolateContext(
-                            array("inIteration" => true), "parseStatement"
-                        )
-                    ) {
-
-                        $node = $this->createNode(
-                            "ForOfStatement", $forToken
-                        );
-                        $node->setLeft($left);
-                        $node->setRight($right);
-                        $node->setBody($body);
-                        return $this->completeNode($node);
-                    }
-                }
-            }
         }
 
         $this->error();
     }
 
     /**
-     * Parses a for(let ...) or for(const ...) statement
+     * Parses a for statement that does not start with a declaration
      *
      * @param Token $forToken Token that corresponds to the "for" keyword
      * @param bool  $hasAwait True if "for" is followed by "await"
      *
      * @return Node\Node|null
      */
-    protected function parseForWithForDeclarationStatement($forToken, $hasAwait)
+    protected function parseForNoDeclarationStatement($forToken, $hasAwait)
     {
-        $afterBracketState = $this->scanner->getState();
-        if (!($init = $this->parseForDeclaration())) {
-            return null;
-        }
+        $notBeforeSB = !$this->scanner->isBefore(array(array("let", "[")), true);
+        //for-of can't start with "let" or "async of", for-await-of excludes
+        //only "let"
+        $forbiddenOfStart = $hasAwait ? array("let") : array("let", array("async", "of"));
+        $beforeForbiddenOfStart = $this->scanner->isBefore($forbiddenOfStart, true);
 
-        //The specification forbids a ForDeclaration that starts with "using of"
-        //in for-of and for-in statements, so in that case "using" is the left
-        //side expression (e.g. "for (using of x)"). Only a lexical declaration
-        //is allowed, and it requires an initializer (e.g. "for (using of = x;;)")
-        $declarations = $init->getDeclarations();
-        if ($init->getKind() === $init::KIND_USING &&
-            $declarations[0]->getId()->getName() === "of" &&
-            !$this->scanner->isBefore(array("="))
-        ) {
-            $this->scanner->setState($afterBracketState);
-            return null;
-        }
+        //The head is parsed only once as an expression: if it's followed by
+        //";" it's the init of a for(;;) statement, otherwise it must be the
+        //left side of a for-in or for-of statement. Without "in" in the
+        //context the expression stops before "in" and "of", that can't be
+        //part of a left-hand side expression
+        $init = null;
+        if (!$hasAwait && $notBeforeSB) {
+            $init = $this->isolateContext(
+                array("allowIn" => false), "parseExpression"
+            );
 
-        if (!$hasAwait && $this->scanner->consume("in")) {
-
-            //For performance reasons we avoid scanning the ForDeclaration at the
-            //beginning of this function in a different way for the "for...in" case,
-            //since this case doesn't allow the "using" or "await using" declarators.
-            //So we encountered the "in" and we have a "using" or "await using" declarator,
-            //we stop parsing this case here
-            $initKind = $init->getKind();
-            if ($initKind == $init::KIND_USING || $initKind == $init::KIND_AWAIT_USING) {
-                $this->scanner->setState($afterBracketState);
-                return null;
-            }
-
-            if (($right = $this->isolateContext(
-                    array("allowIn" => true), "parseExpression"
-                )) &&
-                $this->scanner->consume(")") &&
-                $body = $this->isolateContext(
-                    array("inIteration" => true), "parseStatement"
-                )
-            ) {
-
-                $node = $this->createNode("ForInStatement", $forToken);
-                $node->setLeft($init);
-                $node->setRight($right);
-                $node->setBody($body);
-                return $this->completeNode($node);
-            }
-        } elseif ($this->scanner->consume("of")) {
-            if (($right = $this->isolateContext(
-                    array("allowIn" => true), "parseAssignmentExpression"
-                )) &&
-                $this->scanner->consume(")") &&
-                $body = $this->isolateContext(
-                    array("inIteration" => true), "parseStatement"
-                )
-            ) {
-
-                $node = $this->createNode("ForOfStatement", $forToken);
-                $node->setLeft($init);
-                $node->setRight($right);
-                $node->setBody($body);
-                return $this->completeNode($node);
-            }
-        } elseif (!$hasAwait) {
-
-            $this->scanner->setState($afterBracketState);
-            if ($init = $this->isolateContext(
-                    array("allowIn" => false, "inForLexDeclaration" => true),
-                    "parseLexicalDeclaration", array(true)
-                )
-            ) {
+            if ($this->scanner->consume(";")) {
 
                 $test = $this->isolateContext(
                     array("allowIn" => true), "parseExpression"
                 );
+
                 if ($this->scanner->consume(";")) {
 
                     $update = $this->isolateContext(
@@ -1607,67 +1661,29 @@ class Parser extends ParserAbstract
                         return $this->completeNode($node);
                     }
                 }
+
+                $this->error();
             }
         }
 
-        $this->error();
-    }
+        if (!$init || $this->scanner->isBefore(array("in", "of"))) {
 
-    /**
-     * Parses a for statement that does not start with a declaration
-     *
-     * @param Token $forToken Token that corresponds to the "for" keyword
-     * @param bool  $hasAwait True if "for" is followed by "await"
-     *
-     * @return Node\Node|null
-     */
-    protected function parseForNoDeclarationStatement($forToken, $hasAwait)
-    {
-        $state = $this->scanner->getState();
-        $notBeforeSB = !$this->scanner->isBefore(array(array("let", "[")), true);
-
-        if (!$hasAwait &&
-            $notBeforeSB &&
-            (($init = $this->isolateContext(
-                array("allowIn" => false), "parseExpression"
-            )) || true) &&
-            $this->scanner->consume(";")
-        ) {
-
-            $test = $this->isolateContext(
-                array("allowIn" => true), "parseExpression"
-            );
-
-            if ($this->scanner->consume(";")) {
-
-                $update = $this->isolateContext(
-                    array("allowIn" => true), "parseExpression"
+            //expressionToPattern accepts only patterns and simple targets, but
+            //it converts assignments to patterns with a default value, so they
+            //must be rejected here
+            if ($init instanceof Node\AssignmentExpression) {
+                $this->error(
+                    "Invalid left-hand side in for-in or for-of statement",
+                    $init->location->start
                 );
-
-                if ($this->scanner->consume(")") &&
-                    $body = $this->isolateContext(
-                        array("inIteration" => true), "parseStatement"
-                    )
-                ) {
-
-                    $node = $this->createNode("ForStatement", $forToken);
-                    $node->setInit($init);
-                    $node->setTest($test);
-                    $node->setUpdate($update);
-                    $node->setBody($body);
-                    return $this->completeNode($node);
-                }
             }
-        } else {
 
-            $this->scanner->setState($state);
-            //for-of can't start with "let" or "async of", for-await-of
-            //excludes only "let"
-            $forbiddenOfStart = $hasAwait ? array("let") : array("let", array("async", "of"));
-            $beforeForbiddenOfStart = $this->scanner->isBefore($forbiddenOfStart, true);
-            $left = $this->parseLeftHandSideExpression();
+            $left = $init ?: $this->parseLeftHandSideExpression();
+            if (!$left) {
+                $this->error();
+            }
 
-            if ($left && $left->getType() === "ChainExpression") {
+            if ($left->getType() === "ChainExpression") {
                 $this->error(
                     "Optional chain can't appear in left-hand side"
                 );
@@ -1675,7 +1691,7 @@ class Parser extends ParserAbstract
 
             $left = $this->expressionToPattern($left);
 
-            if (!$hasAwait && $notBeforeSB && $left && $this->scanner->consume("in")) {
+            if (!$hasAwait && $notBeforeSB && $this->scanner->consume("in")) {
 
                 if (($right = $this->isolateContext(
                         array("allowIn" => true), "parseExpression"
@@ -1692,9 +1708,7 @@ class Parser extends ParserAbstract
                     $node->setBody($body);
                     return $this->completeNode($node);
                 }
-            } elseif (!$beforeForbiddenOfStart &&
-                $left && $this->scanner->consume("of")
-            ) {
+            } elseif (!$beforeForbiddenOfStart && $this->scanner->consume("of")) {
 
                 if (($right = $this->isolateContext(
                         array("allowIn" => true),
@@ -2329,6 +2343,21 @@ class Parser extends ParserAbstract
     }
 
     /**
+     * Checks if the declarations parsed in the head of a for statement are
+     * the left side of a for-in or for-of statement, that is a single
+     * declaration followed by "in" or "of"
+     *
+     * @param Node\VariableDeclarator[] $declarations Declarations
+     *
+     * @return bool
+     */
+    protected function isForInOfDeclaration($declarations)
+    {
+        return count($declarations) === 1 &&
+            $this->scanner->isBefore(array("in", "of"));
+    }
+
+    /**
      * Parses a let or const declaration
      *
      * @param bool $inForInit True if the declaration is the initialization
@@ -2343,11 +2372,22 @@ class Parser extends ParserAbstract
 
             $next = $this->scanner->getToken();
             $declarations = $this->isolateContext(
-                array("allowPattern" => true), "parseVariableDeclarationList"
+                array("allowPattern" => true),
+                $inForInit ? "parseForDeclarationList" : "parseVariableDeclarationList"
             );
 
             if ($declarations) {
                 $this->checkLexicallyBoundNames($declarations);
+
+                //In the head of a for statement a single declaration followed
+                //by "in" or "of" is the left side of a for-in or for-of
+                //statement: the caller checks it
+                if ($inForInit && $this->isForInOfDeclaration($declarations)) {
+                    $node = $this->createNode("VariableDeclaration", $token);
+                    $node->setKind($token->value);
+                    $node->setDeclarations($declarations);
+                    return $this->completeNode($node);
+                }
 
                 // "const" requires that all declarations have an initializer
                 if ($token->value === "const") {
@@ -2407,11 +2447,23 @@ class Parser extends ParserAbstract
                 ($token->value == "using" || ($this->scanner->consume("using") && $this->scanner->noLineTerminators()))) {
 
                 $declarations = $this->isolateContext(
-                    array("allowPattern" => false), "parseVariableDeclarationList"
+                    array("allowPattern" => false),
+                    $inForInit ? "parseForDeclarationList" : "parseVariableDeclarationList"
                 );
 
                 if ($declarations) {
                     $this->checkLexicallyBoundNames($declarations);
+                    $kind = $token->value == "using" ? Node\VariableDeclaration::KIND_USING : Node\VariableDeclaration::KIND_AWAIT_USING;
+
+                    //Left side of a for-in or for-of statement, see
+                    //parseLexicalDeclaration
+                    if ($inForInit && $this->isForInOfDeclaration($declarations)) {
+                        $node = $this->createNode("VariableDeclaration", $token);
+                        $node->setKind($kind);
+                        $node->setDeclarations($declarations);
+                        return $this->completeNode($node);
+                    }
+
                     $this->checkMandatoryInitializers($declarations, "using");
 
                     if ($this->sourceType === \Peast\Peast::SOURCE_TYPE_SCRIPT &&
@@ -2424,7 +2476,7 @@ class Parser extends ParserAbstract
                     $endPos = $inForInit ? $this->scanner->getPosition() : null;
                     $this->assertEndOfStatement($inForInit);
                     $node = $this->createNode("VariableDeclaration", $token);
-                    $node->setKind($token->value == "using" ? $node::KIND_USING : $node::KIND_AWAIT_USING);
+                    $node->setKind($kind);
                     $node->setDeclarations($declarations);
                     return $this->completeNode($node, $endPos);
                 }
@@ -2472,11 +2524,49 @@ class Parser extends ParserAbstract
     }
 
     /**
+     * Parses the declarations in the head of a for statement. The list is
+     * parsed only once for every kind of for statement: a single declaration
+     * followed by "in" or "of" is the left side of a for-in or for-of
+     * statement, so it can be a pattern without initializer, otherwise the
+     * list is the init of a for(;;) statement. The caller checks the rest
+     *
+     * @return Node\VariableDeclarator[]|null
+     */
+    protected function parseForDeclarationList()
+    {
+        if (!($first = $this->parseVariableDeclaration(true))) {
+            return null;
+        }
+        $list = array($first);
+        if ($this->scanner->consume(",")) {
+            if (!($others = $this->parseVariableDeclarationList())) {
+                $this->error();
+            }
+            $list = array_merge($list, $others);
+        }
+        //Outside for-in and for-of statements patterns require an initializer
+        if (!$first->getInit() &&
+            $first->getId()->getType() !== "Identifier" &&
+            (count($list) > 1 || !$this->scanner->isBefore(array("in", "of")))
+        ) {
+            $this->error(
+                "Missing initializer in destructuring declaration",
+                $first->location->end
+            );
+        }
+        return $list;
+    }
+
+    /**
      * Parses a variable declarations
+     *
+     * @param bool $patternWithoutInit True to accept a binding pattern
+     *                                 without initializer, as in the left
+     *                                 side of for-in and for-of statements
      *
      * @return Node\VariableDeclarator|null
      */
-    protected function parseVariableDeclaration()
+    protected function parseVariableDeclaration($patternWithoutInit = false)
     {
         if ($id = $this->parseBindingIdentifier()) {
 
@@ -2490,91 +2580,16 @@ class Parser extends ParserAbstract
         } elseif ($this->context->allowPattern &&
             ($id = $this->parseBindingPattern())) {
 
-            if ($init = $this->parseInitializer()) {
+            $init = $this->parseInitializer();
+            if ($init || $patternWithoutInit) {
                 $node = $this->createNode("VariableDeclarator", $id);
                 $node->setId($id);
-                $node->setInit($init);
-                return $this->completeNode($node);
-            }
-
-        }
-        return null;
-    }
-
-    /**
-     * Parses a let or const declaration in a for statement definition
-     *
-     * @return Node\VariableDeclaration|null
-     */
-    protected function parseForDeclaration()
-    {
-        $state = $this->scanner->getState();
-        $token = $this->scanner->getToken();
-        if ($token->value == "let" || $token->value == "const") {
-            $this->scanner->consumeToken();
-
-            $declaration = $this->isolateContext(
-                array("allowPattern" => true), "parseForBinding"
-            );
-
-            if ($declaration) {
-
-                $this->checkLexicallyBoundNames(array($declaration));
-                $node = $this->createNode("VariableDeclaration", $token);
-                $node->setKind($token->value);
-                $node->setDeclarations(array($declaration));
-                return $this->completeNode($node);
-            }
-
-            // "let" can be used as variable name in non-strict mode
-            if ($this->scanner->getStrictMode() || $token->value !== "let") {
-                $this->error();
-            } else {
-                $this->scanner->setState($state);
-            }
-        }
-        elseif (
-            $this->features->explicitResourceManagement &&
-            ($token->value == "using" ||
-            ($this->context->allowAwait && $token->value == "await"))) {
-            $this->scanner->consumeToken();
-
-            if ($this->scanner->noLineTerminators() &&
-                ($token->value == "using" || ($this->scanner->consume("using") && $this->scanner->noLineTerminators()))) {
-
-                $declaration = $this->isolateContext(
-                    array("allowPattern" => false), "parseForBinding"
-                );
-
-                if ($declaration) {
-
-                    $this->checkLexicallyBoundNames(array($declaration));
-                    $node = $this->createNode("VariableDeclaration", $token);
-                    $node->setKind($token->value == "using" ? $node::KIND_USING : $node::KIND_AWAIT_USING);
-                    $node->setDeclarations(array($declaration));
-                    return $this->completeNode($node);
+                if ($init) {
+                    $node->setInit($init);
                 }
+                return $this->completeNode($node);
             }
-            $this->scanner->setState($state);
-        }
-        return null;
-    }
 
-    /**
-     * Parses a binding pattern or an identifier that come after a const or let
-     * declaration in a for statement definition
-     *
-     * @return Node\VariableDeclarator|null
-     */
-    protected function parseForBinding()
-    {
-        if (($id = $this->parseBindingIdentifier()) ||
-            ($this->context->allowPattern && ($id = $this->parseBindingPattern()))
-        ) {
-
-            $node = $this->createNode("VariableDeclarator", $id);
-            $node->setId($id);
-            return $this->completeNode($node);
         }
         return null;
     }
