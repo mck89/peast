@@ -390,6 +390,9 @@ trait Parser
             if ($strToken && $strToken->type === Token::TYPE_STRING_LITERAL) {
                 $this->scanner->consumeToken();
                 $value = $this->createNode("StringLiteral", $strToken);
+                //The flag must be set before the raw value, so that it is
+                //decoded without JavaScript escape sequences
+                $value->setJSX(true);
                 $value->setRaw($strToken->value);
                 $value = $this->completeNode($value);
             } elseif ($startExp = $this->scanner->consume("{")) {

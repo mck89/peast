@@ -504,6 +504,51 @@ class Utils
     }
 
     /**
+     * This function decodes the HTML entities in JSX strings and texts
+     *
+     * @param string $str String to decode
+     *
+     * @return string
+     */
+    static public function decodeJSXEntities($str)
+    {
+        //JSX decodes XHTML named entities and numeric entities, leaving unknown
+        //and invalid entities unchanged: html_entity_decode with the XHTML
+        //table has the same behaviour
+        return html_entity_decode($str, ENT_QUOTES | ENT_XHTML, "UTF-8");
+    }
+
+    /**
+     * This function converts a string to the raw value of a JSX string or text,
+     * without delimiters
+     *
+     * @param string $str   String to encode
+     * @param string $chars Characters to encode in addition to "&"
+     *
+     * @return string
+     */
+    static public function encodeJSXEntities($str, $chars)
+    {
+        //JSX strings and texts have no escape sequences, so characters that
+        //are not allowed or that would be decoded as entities are converted to
+        //entities. "&" is always encoded, otherwise text like "&amp;" would be
+        //decoded when parsed again
+        $entities = array(
+            '"' => "&quot;",
+            "'" => "&apos;",
+            "<" => "&lt;",
+            ">" => "&gt;",
+            "{" => "&#123;",
+            "}" => "&#125;"
+        );
+        $map = array("&" => "&amp;");
+        for ($i = 0, $l = strlen($chars); $i < $l; $i++) {
+            $map[$chars[$i]] = $entities[$chars[$i]];
+        }
+        return strtr((string) $str, $map);
+    }
+
+    /**
      * This function converts a string to the raw value of a template element,
      * without delimiters
      *

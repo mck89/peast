@@ -10,6 +10,7 @@
 namespace Peast\Syntax\Node\JSX;
 
 use Peast\Syntax\Node\Node;
+use Peast\Syntax\Node\StringLiteral;
 
 /**
  * A node that represents a JSX attribute.
@@ -93,6 +94,11 @@ class JSXAttribute extends Node
             ),
             true
         );
+        //Strings in JSX attributes have no escape sequences, so the raw value
+        //of a string created for JavaScript code must be recalculated
+        if ($value instanceof StringLiteral && !$value->isJSX()) {
+            $value->setJSX(true);
+        }
         $this->value = $value;
         return $this;
     }

@@ -81,4 +81,46 @@ class UtilsTest extends TestBase
         $result = Utils::floatToInt(NAN);
         $this->assertTrue(is_float($result) && is_nan($result));
     }
+
+    public function decodeJSXEntitiesProvider()
+    {
+        return array(
+            array("&amp;&lt;&gt;&quot;&apos;", "&<>\"'"),
+            array("&#65;&#x41;&#00065;", "AAA"),
+            array("&nbsp;", "\xC2\xA0"),
+            array("&#x1F600;", "\xF0\x9F\x98\x80"),
+            //Unknown, unterminated and invalid entities are left unchanged
+            array("&foo;&amp&#0;&#xD800;", "&foo;&amp&#0;&#xD800;"),
+            //Escape sequences are not interpreted
+            array("\\n\\x41", "\\n\\x41"),
+        );
+    }
+
+    /**
+     * @dataProvider decodeJSXEntitiesProvider
+     */
+    public function testDecodeJSXEntities($str, $expected)
+    {
+        $this->assertSame($expected, Utils::decodeJSXEntities($str));
+    }
+
+    public function encodeJSXEntitiesProvider()
+    {
+        return array(
+            array("a&b\"c'd", "", "a&amp;b\"c'd"),
+            array("a&b\"c'd", "\"", "a&amp;b&quot;c'd"),
+            array("a&b\"c'd", "'", "a&amp;b\"c&apos;d"),
+            array("<a>{b}", "<>{}", "&lt;a&gt;&#123;b&#125;"),
+            array("\\\n", "<>{}", "\\\n"),
+        );
+    }
+
+    /**
+     * @dataProvider encodeJSXEntitiesProvider
+     */
+    public function testEncodeJSXEntities($str, $chars, $expected)
+    {
+        $this->assertSame($expected, Utils::encodeJSXEntities($str, $chars));
+        $this->assertSame($str, Utils::decodeJSXEntities($expected));
+    }
 }

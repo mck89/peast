@@ -10,9 +10,10 @@
 namespace Peast\Syntax\Node\JSX;
 
 use Peast\Syntax\Node\Node;
+use Peast\Syntax\Utils;
 
 /**
- * A node that represents a JSX closing fragment tag.
+ * A node that represents a text inside JSX elements.
  *
  * @author Marco Marchiò <marco.mm89@gmail.com>
  */
@@ -61,8 +62,10 @@ class JSXText extends Node
      */
     public function setValue($value)
     {
-        $this->value = $value;
-        $this->raw = $value;
+        $this->value = (string) $value;
+        //Characters that are not allowed in JSX text or that would start an
+        //entity are converted to entities
+        $this->raw = Utils::encodeJSXEntities($this->value, "<>{}");
         return $this;
     }
 
@@ -85,6 +88,8 @@ class JSXText extends Node
      */
     public function setRaw($raw)
     {
-        return $this->setValue($raw);
+        $this->raw = $raw;
+        $this->value = Utils::decodeJSXEntities($raw);
+        return $this;
     }
 }

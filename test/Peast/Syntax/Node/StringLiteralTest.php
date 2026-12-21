@@ -126,4 +126,104 @@ class StringLiteralTest extends TestBase
         $node = new Node\StringLiteral;
         $node->setRaw($string);
     }
+
+    public function jsxRawProvider()
+    {
+        return array(
+            //Escape sequences are not interpreted
+            array('"\\n"', '\\n'),
+            array('"\\x41"', '\\x41'),
+            array('"\\u{1F600}"', '\\u{1F600}'),
+            array("\"z\\\nw\"", "z\\\nw"),
+            array('"C:\\new\\"', 'C:\\new\\'),
+            //Entities are decoded, unknown ones are left unchanged
+            array('"&amp;&#65;&#x41;"', '&AA'),
+            array("'&quot;&apos;'", '"\''),
+            array('"&foo;&amp"', '&foo;&amp'),
+            array('""', ''),
+        );
+    }
+
+    /**
+     * @dataProvider jsxRawProvider
+     */
+    public function testJSXRaw($raw, $value)
+    {
+        $node = new Node\StringLiteral;
+        $node->setJSX(true);
+        $node->setRaw($raw);
+        $this->assertTrue($node->isJSX());
+        $this->assertSame($value, $node->getValue());
+        $this->assertSame($raw, $node->getRaw());
+    }
+
+    public function jsxValueProvider()
+    {
+        return array(
+            array("a\"b'c", Node\StringLiteral::DOUBLE_QUOTED, "\"a&quot;b'c\""),
+            array("a\"b'c", Node\StringLiteral::SINGLE_QUOTED, "'a\"b&apos;c'"),
+            array("C:\\new", Node\StringLiteral::DOUBLE_QUOTED, "\"C:\\new\""),
+            array("x\ny", Node\StringLiteral::DOUBLE_QUOTED, "\"x\ny\""),
+            array("&amp;<>{}", Node\StringLiteral::DOUBLE_QUOTED, "\"&amp;amp;<>{}\""),
+        );
+    }
+
+    /**
+     * @dataProvider jsxValueProvider
+     */
+    public function testJSXValue($value, $format, $raw)
+    {
+        $node = new Node\StringLiteral;
+        $node->setJSX(true);
+        $node->setFormat($format);
+        $node->setValue($value);
+        $this->assertSame($raw, $node->getRaw());
+
+        //The raw value must be parsed again to the same value
+        $source = "<a b=" . $node->getRaw() . "/>";
+        $parsed = \Peast\Peast::latest($source, array("jsx" => true))->parse();
+        $attr = $parsed->getBody()[0]->getExpression()
+                       ->getOpeningElement()->getAttributes()[0];
+        $this->assertSame($value, $attr->getValue()->getValue());
+        $this->assertSame($raw, $attr->getValue()->getRaw());
+    }
+
+    public function testJSXFlagKeepsValue()
+    {
+        $node = new Node\StringLiteral;
+        $node->setValue("a\\b\n");
+        $this->assertFalse($node->isJSX());
+        $this->assertSame('"a\\\\b\\n"', $node->getRaw());
+
+        $node->setJSX(true);
+        $this->assertSame("a\\b\n", $node->getValue());
+        $this->assertSame("\"a\\b\n\"", $node->getRaw());
+
+        $node->setJSX(false);
+        $this->assertSame("a\\b\n", $node->getValue());
+        $this->assertSame('"a\\\\b\\n"', $node->getRaw());
+    }
+
+    public function testJSXFlagSetByJSXAttribute()
+    {
+        $node = new Node\StringLiteral;
+        $node->setValue('a"b');
+        $attr = new Node\JSX\JSXAttribute;
+        $attr->setValue($node);
+        $this->assertTrue($node->isJSX());
+        $this->assertSame('a"b', $node->getValue());
+        $this->assertSame('"a&quot;b"', $node->getRaw());
+    }
+
+    public function testJSXFlagNotExported()
+    {
+        $ast = \Peast\Peast::latest('<a b="x"/>', array("jsx" => true))->parse();
+        $attr = $ast->getBody()[0]->getExpression()
+                    ->getOpeningElement()->getAttributes()[0];
+        $this->assertTrue($attr->getValue()->isJSX());
+        $this->assertArrayNotHasKey(
+            "jsx",
+            json_decode(json_encode($attr->getValue()), true)
+        );
+    }
 }

@@ -1,0 +1,1 @@
+<a>t&amp;&lt;&#123;&#x7D;&foo;&amp \n</a>;

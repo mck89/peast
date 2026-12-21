@@ -1,0 +1,487 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 2,
+            "column": 70,
+            "index": 95
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "ExpressionStatement",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 2,
+                    "column": 70,
+                    "index": 95
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "expression": {
+                "type": "JSXElement",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 0,
+                        "index": 0
+                    },
+                    "end": {
+                        "line": 2,
+                        "column": 69,
+                        "index": 94
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "openingElement": {
+                    "type": "JSXOpeningElement",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 0,
+                            "index": 0
+                        },
+                        "end": {
+                            "line": 2,
+                            "column": 69,
+                            "index": 94
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": {
+                        "type": "JSXIdentifier",
+                        "location": {
+                            "start": {
+                                "line": 1,
+                                "column": 1,
+                                "index": 1
+                            },
+                            "end": {
+                                "line": 1,
+                                "column": 2,
+                                "index": 2
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "a",
+                        "rawName": "a"
+                    },
+                    "attributes": [
+                        {
+                            "type": "JSXAttribute",
+                            "location": {
+                                "start": {
+                                    "line": 1,
+                                    "column": 3,
+                                    "index": 3
+                                },
+                                "end": {
+                                    "line": 1,
+                                    "column": 9,
+                                    "index": 9
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": {
+                                "type": "JSXIdentifier",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 3,
+                                        "index": 3
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 4,
+                                        "index": 4
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "b",
+                                "rawName": "b"
+                            },
+                            "value": {
+                                "type": "Literal",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 5,
+                                        "index": 5
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 9,
+                                        "index": 9
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "value": "\\n",
+                                "raw": "\"\\n\"",
+                                "format": "double"
+                            }
+                        },
+                        {
+                            "type": "JSXAttribute",
+                            "location": {
+                                "start": {
+                                    "line": 1,
+                                    "column": 10,
+                                    "index": 10
+                                },
+                                "end": {
+                                    "line": 1,
+                                    "column": 18,
+                                    "index": 18
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": {
+                                "type": "JSXIdentifier",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 10,
+                                        "index": 10
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 11,
+                                        "index": 11
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "c",
+                                "rawName": "c"
+                            },
+                            "value": {
+                                "type": "Literal",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 12,
+                                        "index": 12
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 18,
+                                        "index": 18
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "value": "\\x41",
+                                "raw": "\"\\x41\"",
+                                "format": "double"
+                            }
+                        },
+                        {
+                            "type": "JSXAttribute",
+                            "location": {
+                                "start": {
+                                    "line": 1,
+                                    "column": 19,
+                                    "index": 19
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 2,
+                                    "index": 27
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": {
+                                "type": "JSXIdentifier",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 19,
+                                        "index": 19
+                                    },
+                                    "end": {
+                                        "line": 1,
+                                        "column": 20,
+                                        "index": 20
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "d",
+                                "rawName": "d"
+                            },
+                            "value": {
+                                "type": "Literal",
+                                "location": {
+                                    "start": {
+                                        "line": 1,
+                                        "column": 21,
+                                        "index": 21
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 2,
+                                        "index": 27
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "value": "z\\\nw",
+                                "raw": "\"z\\\nw\"",
+                                "format": "double"
+                            }
+                        },
+                        {
+                            "type": "JSXAttribute",
+                            "location": {
+                                "start": {
+                                    "line": 2,
+                                    "column": 3,
+                                    "index": 28
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 16,
+                                    "index": 41
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": {
+                                "type": "JSXIdentifier",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 3,
+                                        "index": 28
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 4,
+                                        "index": 29
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "f",
+                                "rawName": "f"
+                            },
+                            "value": {
+                                "type": "Literal",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 5,
+                                        "index": 30
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 16,
+                                        "index": 41
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "value": "\\u{1F600}",
+                                "raw": "\"\\u{1F600}\"",
+                                "format": "double"
+                            }
+                        },
+                        {
+                            "type": "JSXAttribute",
+                            "location": {
+                                "start": {
+                                    "line": 2,
+                                    "column": 17,
+                                    "index": 42
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 28,
+                                    "index": 53
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": {
+                                "type": "JSXIdentifier",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 17,
+                                        "index": 42
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 18,
+                                        "index": 43
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "g",
+                                "rawName": "g"
+                            },
+                            "value": {
+                                "type": "Literal",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 19,
+                                        "index": 44
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 28,
+                                        "index": 53
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "value": "C:\\new\\",
+                                "raw": "\"C:\\new\\\"",
+                                "format": "double"
+                            }
+                        },
+                        {
+                            "type": "JSXAttribute",
+                            "location": {
+                                "start": {
+                                    "line": 2,
+                                    "column": 29,
+                                    "index": 54
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 54,
+                                    "index": 79
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": {
+                                "type": "JSXIdentifier",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 29,
+                                        "index": 54
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 30,
+                                        "index": 55
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "e",
+                                "rawName": "e"
+                            },
+                            "value": {
+                                "type": "Literal",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 31,
+                                        "index": 56
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 54,
+                                        "index": 79
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "value": "&AA&foo;",
+                                "raw": "\"&amp;&#65;&#x41;&foo;\"",
+                                "format": "double"
+                            }
+                        },
+                        {
+                            "type": "JSXAttribute",
+                            "location": {
+                                "start": {
+                                    "line": 2,
+                                    "column": 55,
+                                    "index": 80
+                                },
+                                "end": {
+                                    "line": 2,
+                                    "column": 67,
+                                    "index": 92
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": {
+                                "type": "JSXIdentifier",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 55,
+                                        "index": 80
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 56,
+                                        "index": 81
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "h",
+                                "rawName": "h"
+                            },
+                            "value": {
+                                "type": "Literal",
+                                "location": {
+                                    "start": {
+                                        "line": 2,
+                                        "column": 57,
+                                        "index": 82
+                                    },
+                                    "end": {
+                                        "line": 2,
+                                        "column": 67,
+                                        "index": 92
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "value": "x\"\"",
+                                "raw": "'x&quot;\"'",
+                                "format": "single"
+                            }
+                        }
+                    ],
+                    "selfClosing": true
+                },
+                "children": [],
+                "closingElement": null
+            }
+        }
+    ],
+    "sourceType": "script"
+}

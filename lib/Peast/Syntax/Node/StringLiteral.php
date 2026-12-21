@@ -46,6 +46,14 @@ class StringLiteral extends Literal
     protected $format = self::DOUBLE_QUOTED;
 
     /**
+     * True if the string is the value of a JSX attribute. It's not part of
+     * the properties map, so it's not exported in the JSON of the AST
+     *
+     * @var bool
+     */
+    protected $jsx = false;
+
+    /**
      * Sets node's value
      *
      * @param string $value Value
@@ -80,7 +88,14 @@ class StringLiteral extends Literal
         ) {
             throw new \Exception("Invalid string");
         }
-        $this->value = Utils::unquoteLiteralString($raw);
+        if ($this->jsx) {
+            //JSX strings have no escape sequences, only HTML entities
+            $this->value = Utils::decodeJSXEntities(
+                (string) substr($raw, 1, -1)
+            );
+        } else {
+            $this->value = Utils::unquoteLiteralString($raw);
+        }
         $this->setFormat($raw[0] === "'" ?
             self::SINGLE_QUOTED :
             self::DOUBLE_QUOTED
@@ -110,7 +125,40 @@ class StringLiteral extends Literal
     {
         $this->format = $format;
         $quote = $format === self::SINGLE_QUOTED ? "'" : '"';
-        $this->raw = Utils::quoteLiteralString($this->value, $quote);
+        if ($this->jsx) {
+            //In JSX strings the quote cannot be escaped, so it's converted to
+            //an entity, while line terminators and backslashes are allowed
+            $this->raw = $quote .
+                         Utils::encodeJSXEntities($this->value, $quote) .
+                         $quote;
+        } else {
+            $this->raw = Utils::quoteLiteralString($this->value, $quote);
+        }
         return $this;
+    }
+
+    /**
+     * Returns true if the string is the value of a JSX attribute
+     *
+     * @return bool
+     */
+    public function isJSX()
+    {
+        return $this->jsx;
+    }
+
+    /**
+     * Sets whether the string is the value of a JSX attribute. JSX strings
+     * have no escape sequences and their raw value contains HTML entities.
+     * The value is kept and the raw value is recalculated
+     *
+     * @param bool $jsx True if the string is the value of a JSX attribute
+     *
+     * @return $this
+     */
+    public function setJSX($jsx)
+    {
+        $this->jsx = (bool) $jsx;
+        return $this->setFormat($this->format);
     }
 }
