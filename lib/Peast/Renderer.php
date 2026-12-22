@@ -309,8 +309,8 @@ class Renderer
                 $code .= "do" .
                          $this->renderStatementBlock(
                             $node, $node->getBody(), null, true
-                         ) .
-                         $this->renderOpts->sao .
+                         );
+                $code .= $this->getSeparatorAfterBlock($code) .
                          "while" .
                          $this->renderOpts->sao .
                          "(" .
@@ -459,7 +459,7 @@ class Renderer
                     $node, $node->getConsequent()
                 );
                 if ($alternate = $node->getAlternate()) {
-                    $code .= $this->renderOpts->sao . "else";
+                    $code .= $this->getSeparatorAfterBlock($code) . "else";
                     //An IfStatement in the "else" part is rendered as
                     //"else if" on the same indentation level, otherwise every
                     //branch of an "else if" chain would add a nested block.
@@ -1034,6 +1034,11 @@ class Renderer
             $code .= $this->renderOpts->nl;
         }
 
+        //Without brackets the body of a statement is rendered on the same line,
+        //so the indentation must not be inserted before it
+        $isInline = !$hasBrackets && $incIndent &&
+                    $parent->getType() !== "SwitchCase";
+
         $emptyBody = is_array($node) && !count($node);
 
         if ($this->renderOpts->com && $origNode) {
@@ -1047,6 +1052,8 @@ class Renderer
             //If bracket is not inserted but a separator is still required
             //a space is added
             $code .= " ";
+        } elseif ($isInline) {
+            $code .= $this->renderOpts->sao;
         }
 
         //Increase indentation level
@@ -1054,11 +1061,12 @@ class Renderer
             $this->renderOpts->indLevel++;
         }
         $subIndentation = $this->getIndentation();
+        $startIndentation = $isInline ? "" : $subIndentation;
 
         //Render the node or the array of nodes
         if (is_array($node)) {
             if (!$emptyBody) {
-                $code .= $subIndentation .
+                $code .= $startIndentation .
                          $this->joinNodes(
                             $node,
                             $this->renderOpts->nl . $subIndentation,
@@ -1066,7 +1074,7 @@ class Renderer
                          );
             }
         } else {
-            $code .= $subIndentation . $this->renderNode(
+            $code .= $startIndentation . $this->renderNode(
                 $node,
                 $addSemicolons && $this->requiresSemicolon($node)
             );
@@ -1100,6 +1108,44 @@ class Renderer
         }
 
         return $code;
+    }
+
+    /**
+     * Returns the separator to insert between a block rendered by
+     * renderStatementBlock and the keyword that follows it ("else" or "while").
+     * If the block has no brackets and ends with a single line comment, the
+     * keyword must be on a new line, otherwise it would be part of the comment
+     *
+     * @param string    $code   Code rendered up to the end of the block
+     *
+     * @return string
+     */
+    protected function getSeparatorAfterBlock($code)
+    {
+        //This is needed for formatters that render comments and don't
+        //always wrap blocks in brackets to handle a specific situation.
+        //With this code:
+        // if (a) b; // comment
+        // else c;
+        //the result is this, with the else part hidden in the comment:
+        // if (a) b;
+        // // comment else c;
+        //The regexp checks if the last line of the code begins with a single
+        //line comment and adds an additional newline to prevent the problem
+        if ($this->renderOpts->com &&
+            $this->renderOpts->nl &&
+            !$this->renderOpts->awb) {
+            //The last line is extracted searching from the end, so that the
+            //regexp doesn't scan the whole code of the block, that would be
+            //examined again for every nesting level
+            $lastNl = strrpos($code, $this->renderOpts->nl);
+            if ($lastNl !== false && preg_match(
+                '#^\s*(?://|<!--|-->)#', substr($code, $lastNl)
+            )) {
+                return $this->renderOpts->nl . $this->getIndentation();
+            }
+        }
+        return $this->renderOpts->sao;
     }
 
     /**

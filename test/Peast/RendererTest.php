@@ -471,6 +471,48 @@ class RendererTest extends TestBase
         $this->assertEquals($compact, $reparsed->render(new \Peast\Formatter\Compact));
     }
 
+    public function commentsWithoutBracketsProvider()
+    {
+        return array(
+            array("if (a) b; else c;", "if (a) b; else c;"),
+            array("if (a) b; // c\nelse d;", "if (a) b;\n\t// c\nelse d;"),
+            array("if (a) { b; // c\n} else d;", "if (a) b;\n\t// c\nelse d;"),
+            array("if (a) b; // c\n// d\nelse e;", "if (a) b;\n\t// c\n\t// d\nelse e;"),
+            array("if (a) b; <!-- c\nelse d;", "if (a) b;\n\t<!-- c\nelse d;"),
+            array("if (a) b\n--> c\nelse d;", "if (a) b;\n\t--> c\nelse d;"),
+            array("if (a) b; /* c */ else d;", "if (a) b;/* c */ else d;"),
+            array(
+                "if (a) b; // c\nelse if (d) e; // f\nelse g;",
+                "if (a) b;\n\t// c\nelse if (d) e;\n\t// f\nelse g;"
+            ),
+            array(
+                "if (a) while (b) c; // d\nelse e;",
+                "if (a) while (b) c;\n\t\t// d\nelse e;"
+            ),
+            array("do x; // c\nwhile (y);", "do x;\n\t// c\nwhile (y);"),
+            array("do x; /* c */ while (y);", "do x;/* c */ while (y);"),
+            array(
+                "{ if (a) do b; // c\nwhile (d); // e\nelse f; }",
+                "{\n\tif (a) do b;\n\t\t\t// c\n\t\twhile (d);\n\t\t// e\n\telse f;\n}"
+            ),
+            array("while (a) b; // c\nd;", "while (a) b;\n// c\nd;")
+        );
+    }
+
+    /**
+     * @dataProvider commentsWithoutBracketsProvider
+     */
+    public function testCommentsWithoutBrackets($source, $result)
+    {
+        $options = array("comments" => true);
+        $tree = \Peast\Peast::latest($source, $options)->parse();
+        $res = $tree->render(new NoBracketsFormatter(true));
+        $this->assertEquals($result, $res);
+        $reparsed = \Peast\Peast::latest($res, $options)->parse();
+        $compact = new \Peast\Formatter\Compact;
+        $this->assertEquals($tree->render($compact), $reparsed->render($compact));
+    }
+
     public function commentsRenderingProvider()
     {
         return array(
@@ -653,4 +695,9 @@ class RendererTest extends TestBase
         }
         $this->assertEquals($result, $compare);
     }
+}
+
+class NoBracketsFormatter extends \Peast\Formatter\Base
+{
+    protected $alwaysWrapBlocks = false;
 }

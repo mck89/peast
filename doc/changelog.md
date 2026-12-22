@@ -115,6 +115,7 @@ Changelog
 * Fixed exponential parsing time with nested functions in the head of for statements (e.g. `for(var {a=function(){ for(var {b=function(){}} of y); }} of y);`): the head is now parsed only once. As a consequence, comments before a let or const declaration in the head of a for statement are no longer lost and some error messages for invalid code changed
 * Fixed bug where comments were lost when associated to nodes discarded by the parser, like the comment before an async arrow function (e.g. `/*c*/ async () => {}`) or before parenthesized targets in destructuring assignments (e.g. `[/*c*/(a)] = x`)
 * Fixed bug where the traverser and the selector did not visit the `namespace` and `name` children of `JSXNamespacedName` nodes (e.g. `<ns:el a:b="1"></ns:el>`)
+* Fixed bug where, with custom formatters that disable `alwaysWrapBlocks` and render comments, a single line comment after the body of `if` and `do...while` statements absorbed the following `else` and `while` keywords (e.g. `if (a) b; // c` + newline + `else d;`). With the same formatters, statement bodies without curly brackets are now separated by a space instead of the indentation
 
 
 #### 1.18.4
