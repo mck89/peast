@@ -65,6 +65,29 @@ class RendererTest extends TestBase
         $this->assertEquals($source, $res);
     }
 
+    public function trailingArrayHolesProvider()
+    {
+        return array(
+            array("[,];"),
+            array("[a,,];"),
+            array("[,,];"),
+            array("[,]=a;"),
+            array("[a,,]=b;"),
+            array("var [,]=a;"),
+            array("f([a,,]);")
+        );
+    }
+
+    /**
+     * @dataProvider trailingArrayHolesProvider
+     */
+    public function testTrailingArrayHoles($source)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($source, $res);
+    }
+
     public function dontTrustComputedOnMemberExpressionsProvider()
     {
         return array(

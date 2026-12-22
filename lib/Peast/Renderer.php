@@ -132,12 +132,18 @@ class Renderer
         switch ($type) {
             case "ArrayExpression":
             case "ArrayPattern":
+                $elements = $node->getElements();
                 $code .= "[" .
                          $this->joinNodes(
-                            $node->getElements(),
+                            $elements,
                             "," . $this->renderOpts->sao
-                         ) .
-                         "]";
+                         );
+                //A trailing hole needs its own comma, otherwise it is
+                //dropped and the array becomes shorter
+                if (count($elements) && $elements[count($elements) - 1] === null) {
+                    $code .= ",";
+                }
+                $code .= "]";
             break;
             case "ArrowFunctionExpression":
                 if ($node->getAsync()) {
