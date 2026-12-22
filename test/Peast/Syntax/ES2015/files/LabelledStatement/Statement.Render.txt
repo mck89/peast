@@ -6,10 +6,8 @@ while (row = getRow()) {
 	while (prop = getProps(row)) {
 		if (prop.readonly) {
 			continue loop1;
-		} else {
-			if (prop.status === "error") {
-				break loop1;
-			}
+		} else if (prop.status === "error") {
+			break loop1;
 		}
 		continue;
 	}
@@ -29,12 +27,9 @@ while ( row = getRow(  ) )
 		if ( prop.readonly )
 		{
 			continue loop1;
-		} else
+		} else if ( prop.status === "error" )
 		{
-			if ( prop.status === "error" )
-			{
-				break loop1;
-			}
+			break loop1;
 		}
 		continue;
 	}

@@ -76,6 +76,12 @@ Available properties are:
 * `$alwaysWrapBlocks`: if true, curly brackets around code blocks will always be inserted, also when they are optional (default: `true`)
 * `$spacesAroundOperators`: if true, a space will be inserted before and after operators (default: `true`)
 * `$spacesInsideRoundBrackets`: if true, content inside round brackets will be surrounded by spaces (default: `false`)
+* `$flattenElseIf`: if true, an `if` statement in the `else` part of another `if` statement will be rendered as `else if`, without wrapping it in curly brackets, so `else if` chains are not nested (default: `true`). This property can also be changed with the `setFlattenElseIf` method of the formatter, before passing it to the renderer:
+```php
+$formatter = new Peast\Formatter\PrettyPrint;
+$formatter->setFlattenElseIf(false);
+echo $ast->render($formatter);
+```
 
 Shortcut method
 -------------

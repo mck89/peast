@@ -49,6 +49,15 @@ abstract class Base
     protected $alwaysWrapBlocks = true;
 
     /**
+     * Boolean that indicates if an if statement in the "else" part of another
+     * if statement must be rendered as "else if", without wrapping it in curly
+     * brackets, so that "else if" chains are not nested
+     *
+     * @var bool
+     */
+    protected $flattenElseIf = true;
+
+    /**
      * Boolean that indicates if operators must be surrounded by spaces
      *
      * @var bool
@@ -134,6 +143,35 @@ abstract class Base
     public function getAlwaysWrapBlocks()
     {
         return $this->alwaysWrapBlocks;
+    }
+
+    /**
+     * Returns a boolean that indicates if an if statement in the "else" part
+     * of another if statement must be rendered as "else if", without wrapping
+     * it in curly brackets
+     *
+     * @return bool
+     */
+    public function getFlattenElseIf()
+    {
+        return $this->flattenElseIf;
+    }
+
+    /**
+     * Sets a boolean that indicates if an if statement in the "else" part of
+     * another if statement must be rendered as "else if", without wrapping it
+     * in curly brackets. The value is read when the formatter is passed to the
+     * renderer, so it must be set before that
+     *
+     * @param bool  $flattenElseIf  True to render "else if" chains without
+     *                              nesting them
+     *
+     * @return $this
+     */
+    public function setFlattenElseIf($flattenElseIf)
+    {
+        $this->flattenElseIf = (bool) $flattenElseIf;
+        return $this;
     }
 
     /**

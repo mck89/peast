@@ -1,0 +1,564 @@
+{
+    "type": "Program",
+    "location": {
+        "start": {
+            "line": 1,
+            "column": 0,
+            "index": 0
+        },
+        "end": {
+            "line": 9,
+            "column": 9,
+            "index": 114
+        }
+    },
+    "leadingComments": [],
+    "trailingComments": [],
+    "body": [
+        {
+            "type": "IfStatement",
+            "location": {
+                "start": {
+                    "line": 1,
+                    "column": 0,
+                    "index": 0
+                },
+                "end": {
+                    "line": 5,
+                    "column": 9,
+                    "index": 62
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "test": {
+                "type": "Identifier",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 4,
+                        "index": 4
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 5,
+                        "index": 5
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "name": "a",
+                "rawName": "a"
+            },
+            "consequent": {
+                "type": "ExpressionStatement",
+                "location": {
+                    "start": {
+                        "line": 1,
+                        "column": 7,
+                        "index": 7
+                    },
+                    "end": {
+                        "line": 1,
+                        "column": 9,
+                        "index": 9
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "expression": {
+                    "type": "Identifier",
+                    "location": {
+                        "start": {
+                            "line": 1,
+                            "column": 7,
+                            "index": 7
+                        },
+                        "end": {
+                            "line": 1,
+                            "column": 8,
+                            "index": 8
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": "b",
+                    "rawName": "b"
+                }
+            },
+            "alternate": {
+                "type": "IfStatement",
+                "location": {
+                    "start": {
+                        "line": 2,
+                        "column": 5,
+                        "index": 15
+                    },
+                    "end": {
+                        "line": 5,
+                        "column": 9,
+                        "index": 62
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "test": {
+                    "type": "Identifier",
+                    "location": {
+                        "start": {
+                            "line": 2,
+                            "column": 9,
+                            "index": 19
+                        },
+                        "end": {
+                            "line": 2,
+                            "column": 10,
+                            "index": 20
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": "c",
+                    "rawName": "c"
+                },
+                "consequent": {
+                    "type": "ExpressionStatement",
+                    "location": {
+                        "start": {
+                            "line": 2,
+                            "column": 12,
+                            "index": 22
+                        },
+                        "end": {
+                            "line": 2,
+                            "column": 14,
+                            "index": 24
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "expression": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 2,
+                                "column": 12,
+                                "index": 22
+                            },
+                            "end": {
+                                "line": 2,
+                                "column": 13,
+                                "index": 23
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "d",
+                        "rawName": "d"
+                    }
+                },
+                "alternate": {
+                    "type": "IfStatement",
+                    "location": {
+                        "start": {
+                            "line": 3,
+                            "column": 5,
+                            "index": 30
+                        },
+                        "end": {
+                            "line": 5,
+                            "column": 9,
+                            "index": 62
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "test": {
+                        "type": "Identifier",
+                        "location": {
+                            "start": {
+                                "line": 3,
+                                "column": 9,
+                                "index": 34
+                            },
+                            "end": {
+                                "line": 3,
+                                "column": 10,
+                                "index": 35
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "name": "e",
+                        "rawName": "e"
+                    },
+                    "consequent": {
+                        "type": "BlockStatement",
+                        "location": {
+                            "start": {
+                                "line": 3,
+                                "column": 12,
+                                "index": 37
+                            },
+                            "end": {
+                                "line": 5,
+                                "column": 1,
+                                "index": 54
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "body": [
+                            {
+                                "type": "IfStatement",
+                                "location": {
+                                    "start": {
+                                        "line": 4,
+                                        "column": 4,
+                                        "index": 43
+                                    },
+                                    "end": {
+                                        "line": 4,
+                                        "column": 13,
+                                        "index": 52
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "test": {
+                                    "type": "Identifier",
+                                    "location": {
+                                        "start": {
+                                            "line": 4,
+                                            "column": 8,
+                                            "index": 47
+                                        },
+                                        "end": {
+                                            "line": 4,
+                                            "column": 9,
+                                            "index": 48
+                                        }
+                                    },
+                                    "leadingComments": [],
+                                    "trailingComments": [],
+                                    "name": "f",
+                                    "rawName": "f"
+                                },
+                                "consequent": {
+                                    "type": "ExpressionStatement",
+                                    "location": {
+                                        "start": {
+                                            "line": 4,
+                                            "column": 11,
+                                            "index": 50
+                                        },
+                                        "end": {
+                                            "line": 4,
+                                            "column": 13,
+                                            "index": 52
+                                        }
+                                    },
+                                    "leadingComments": [],
+                                    "trailingComments": [],
+                                    "expression": {
+                                        "type": "Identifier",
+                                        "location": {
+                                            "start": {
+                                                "line": 4,
+                                                "column": 11,
+                                                "index": 50
+                                            },
+                                            "end": {
+                                                "line": 4,
+                                                "column": 12,
+                                                "index": 51
+                                            }
+                                        },
+                                        "leadingComments": [],
+                                        "trailingComments": [],
+                                        "name": "g",
+                                        "rawName": "g"
+                                    }
+                                },
+                                "alternate": null
+                            }
+                        ]
+                    },
+                    "alternate": {
+                        "type": "ExpressionStatement",
+                        "location": {
+                            "start": {
+                                "line": 5,
+                                "column": 7,
+                                "index": 60
+                            },
+                            "end": {
+                                "line": 5,
+                                "column": 9,
+                                "index": 62
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "expression": {
+                            "type": "Identifier",
+                            "location": {
+                                "start": {
+                                    "line": 5,
+                                    "column": 7,
+                                    "index": 60
+                                },
+                                "end": {
+                                    "line": 5,
+                                    "column": 8,
+                                    "index": 61
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": "h",
+                            "rawName": "h"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "type": "IfStatement",
+            "location": {
+                "start": {
+                    "line": 6,
+                    "column": 0,
+                    "index": 63
+                },
+                "end": {
+                    "line": 9,
+                    "column": 9,
+                    "index": 114
+                }
+            },
+            "leadingComments": [],
+            "trailingComments": [],
+            "test": {
+                "type": "Identifier",
+                "location": {
+                    "start": {
+                        "line": 6,
+                        "column": 4,
+                        "index": 67
+                    },
+                    "end": {
+                        "line": 6,
+                        "column": 5,
+                        "index": 68
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "name": "i",
+                "rawName": "i"
+            },
+            "consequent": {
+                "type": "BlockStatement",
+                "location": {
+                    "start": {
+                        "line": 6,
+                        "column": 7,
+                        "index": 70
+                    },
+                    "end": {
+                        "line": 9,
+                        "column": 1,
+                        "index": 106
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "body": [
+                    {
+                        "type": "IfStatement",
+                        "location": {
+                            "start": {
+                                "line": 7,
+                                "column": 4,
+                                "index": 76
+                            },
+                            "end": {
+                                "line": 8,
+                                "column": 18,
+                                "index": 104
+                            }
+                        },
+                        "leadingComments": [],
+                        "trailingComments": [],
+                        "test": {
+                            "type": "Identifier",
+                            "location": {
+                                "start": {
+                                    "line": 7,
+                                    "column": 8,
+                                    "index": 80
+                                },
+                                "end": {
+                                    "line": 7,
+                                    "column": 9,
+                                    "index": 81
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "name": "j",
+                            "rawName": "j"
+                        },
+                        "consequent": {
+                            "type": "ExpressionStatement",
+                            "location": {
+                                "start": {
+                                    "line": 7,
+                                    "column": 11,
+                                    "index": 83
+                                },
+                                "end": {
+                                    "line": 7,
+                                    "column": 13,
+                                    "index": 85
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "expression": {
+                                "type": "Identifier",
+                                "location": {
+                                    "start": {
+                                        "line": 7,
+                                        "column": 11,
+                                        "index": 83
+                                    },
+                                    "end": {
+                                        "line": 7,
+                                        "column": 12,
+                                        "index": 84
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "k",
+                                "rawName": "k"
+                            }
+                        },
+                        "alternate": {
+                            "type": "IfStatement",
+                            "location": {
+                                "start": {
+                                    "line": 8,
+                                    "column": 9,
+                                    "index": 95
+                                },
+                                "end": {
+                                    "line": 8,
+                                    "column": 18,
+                                    "index": 104
+                                }
+                            },
+                            "leadingComments": [],
+                            "trailingComments": [],
+                            "test": {
+                                "type": "Identifier",
+                                "location": {
+                                    "start": {
+                                        "line": 8,
+                                        "column": 13,
+                                        "index": 99
+                                    },
+                                    "end": {
+                                        "line": 8,
+                                        "column": 14,
+                                        "index": 100
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "name": "l",
+                                "rawName": "l"
+                            },
+                            "consequent": {
+                                "type": "ExpressionStatement",
+                                "location": {
+                                    "start": {
+                                        "line": 8,
+                                        "column": 16,
+                                        "index": 102
+                                    },
+                                    "end": {
+                                        "line": 8,
+                                        "column": 18,
+                                        "index": 104
+                                    }
+                                },
+                                "leadingComments": [],
+                                "trailingComments": [],
+                                "expression": {
+                                    "type": "Identifier",
+                                    "location": {
+                                        "start": {
+                                            "line": 8,
+                                            "column": 16,
+                                            "index": 102
+                                        },
+                                        "end": {
+                                            "line": 8,
+                                            "column": 17,
+                                            "index": 103
+                                        }
+                                    },
+                                    "leadingComments": [],
+                                    "trailingComments": [],
+                                    "name": "m",
+                                    "rawName": "m"
+                                }
+                            },
+                            "alternate": null
+                        }
+                    }
+                ]
+            },
+            "alternate": {
+                "type": "ExpressionStatement",
+                "location": {
+                    "start": {
+                        "line": 9,
+                        "column": 7,
+                        "index": 112
+                    },
+                    "end": {
+                        "line": 9,
+                        "column": 9,
+                        "index": 114
+                    }
+                },
+                "leadingComments": [],
+                "trailingComments": [],
+                "expression": {
+                    "type": "Identifier",
+                    "location": {
+                        "start": {
+                            "line": 9,
+                            "column": 7,
+                            "index": 112
+                        },
+                        "end": {
+                            "line": 9,
+                            "column": 8,
+                            "index": 113
+                        }
+                    },
+                    "leadingComments": [],
+                    "trailingComments": [],
+                    "name": "n",
+                    "rawName": "n"
+                }
+            }
+        }
+    ],
+    "sourceType": "script"
+}

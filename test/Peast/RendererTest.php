@@ -182,6 +182,54 @@ class RendererTest extends TestBase
         $this->assertEquals($res, $reparsed->render(new \Peast\Formatter\Compact));
     }
 
+    public function testFlattenElseIf()
+    {
+        $source = "if (a) b; else if (c) d; else e;";
+        $tree = \Peast\Peast::latest($source)->parse();
+
+        $formatter = new \Peast\Formatter\PrettyPrint;
+        $this->assertTrue($formatter->getFlattenElseIf());
+        $expected = "if (a) {\n\tb;\n} else if (c) {\n\td;\n} else {\n\te;\n}";
+        $this->assertEquals($expected, $tree->render($formatter));
+
+        $this->assertSame($formatter, $formatter->setFlattenElseIf(false));
+        $this->assertFalse($formatter->getFlattenElseIf());
+        $expected = "if (a) {\n\tb;\n} else {\n\tif (c) {\n\t\td;\n\t} else {\n\t\te;\n\t}\n}";
+        $this->assertEquals($expected, $tree->render($formatter));
+    }
+
+    public function flattenElseIfWithoutBracketsProvider()
+    {
+        return array(
+            array("if (a) b; else if (c) d; else e;", "if(a)b;else if(c)d;else e;"),
+            array("if (a) b; else if (c) d; else if (e) f;", "if(a)b;else if(c)d;else{if(e)f;}"),
+            array("if (a) { if (b) c; else if (d) e; } else f;", "if(a)if(b)c;else{if(d)e;}else f;"),
+            array("if (a) { if (b) c; else if (d) e; else g; } else f;", "if(a)if(b)c;else if(d)e;else g;else f;"),
+            array("if (a) { if (b) c; else if (d) { if (e) f; } } else g;", "if(a)if(b)c;else{if(d)if(e)f;}else g;")
+        );
+    }
+
+    /**
+     * @dataProvider flattenElseIfWithoutBracketsProvider
+     */
+    public function testFlattenElseIfWithoutBrackets($source, $result)
+    {
+        $tree = \Peast\Peast::latest($source)->parse();
+        $res = $tree->render(new \Peast\Formatter\Compact);
+        $this->assertEquals($result, $res);
+        $reparsed = \Peast\Peast::latest($res)->parse();
+        $this->assertEquals($res, $reparsed->render(new \Peast\Formatter\Compact));
+    }
+
+    public function testFlattenElseIfComments()
+    {
+        $source = "if (a) b;\nelse /* c */ if (d) e; /* f */\nelse g;";
+        $tree = \Peast\Peast::latest($source, array("comments" => true))->parse();
+        $res = $tree->render(new \Peast\Formatter\PrettyPrint(true));
+        $expected = "if (a) {\n\tb;\n} else /* c */if (d) {\n\te;/* f */\n} else {\n\tg;\n}";
+        $this->assertEquals($expected, $res);
+    }
+
     public function adjacentOperatorsProvider()
     {
         return array(

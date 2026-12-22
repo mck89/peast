@@ -73,6 +73,7 @@ class Renderer
             "sao" =>  $this->formatter->getSpacesAroundOperator() ? " " : "",
             "sirb" => $this->formatter->getSpacesInsideRoundBrackets() ? " " : "",
             "awb" => $this->formatter->getAlwaysWrapBlocks(),
+            "fei" => $this->formatter->getFlattenElseIf(),
             "com" => $this->formatter->getRenderComments(),
             "rci" => $this->formatter->getRecalcCommentsIndent()
         );
@@ -458,14 +459,27 @@ class Renderer
                     $node, $node->getConsequent()
                 );
                 if ($alternate = $node->getAlternate()) {
-                    $code .= $this->renderOpts->sao .
-                             "else" .
-                             $this->renderStatementBlock(
-                                 $node,
-                                 $alternate,
-                                 null,
-                                 true
-                             );
+                    $code .= $this->renderOpts->sao . "else";
+                    //An IfStatement in the "else" part is rendered as
+                    //"else if" on the same indentation level, otherwise every
+                    //branch of an "else if" chain would add a nested block.
+                    //Without the curly brackets required by the formatter, an
+                    //IfStatement that ends with an IfStatement without "else"
+                    //is still wrapped, because the "else" part of an outer
+                    //IfStatement could be attached to it
+                    if ($this->renderOpts->fei &&
+                        $alternate->getType() === "IfStatement" &&
+                        ($this->renderOpts->awb ||
+                         !$this->endsWithIfWithoutElse($alternate))) {
+                        $code .= " " . $this->renderNode($alternate);
+                    } else {
+                        $code .= $this->renderStatementBlock(
+                            $node,
+                            $alternate,
+                            null,
+                            true
+                        );
+                    }
                 }
             break;
             case "ImportAttribute":
