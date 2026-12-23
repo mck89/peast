@@ -1,7 +1,7 @@
 Changelog
 ==========
 
-#### 1.19.0
+#### 2.0.0
 * __BC break__: each parser instance now parses its source only once. Calling `parse` again returns the same `Program` node returned by the first call (or throws the same exception if it failed), instead of silently returning an empty or partial program. Calling `tokenize` and then `parse` gives both tokens and AST scanning the source only once, while calling `tokenize` after `parse` throws an exception. Since the parser keeps a reference to the AST, the tree is released from memory only when the parser instance is released
 * __BC break__: directives, like `"use strict"`, are now represented by their own `Directive` node according to ESTree spec instead of the generic `ExpressionStatement`. `Directive` class still inherits from `ExpressionStatement` and the structure doesn't change, so the only difference is when you call `getType` on the directive.
 * __BC break__: `Traverser::traverse` now allows to remove or replace the starting node, instead of always returning it. When it's replaced the replacement node will be returned, when it's removed null will be returned. The `traverse` method of nodes still returns the node on which it is called

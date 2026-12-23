@@ -9,13 +9,30 @@ Peast
 
 **Peast** _(PHP ECMAScript Abstract Syntax Tree)_ is a PHP 5.4+ library that parses JavaScript code, according to [ECMAScript specification](http://www.ecma-international.org/publications/standards/Ecma-262.htm), and generates an abstract syntax tree following the [ESTree standard](https://github.com/estree/estree).
 
+Version 2
+==========
+Version 2 is neither a refactoring nor a rewrite of the library compared to version 1, but the amount of code that has been modified made it necessary to release a new major version.
+
+**More than 100 bugs** have been fixed and execution times have been reduced, on average, as follows:
+
+| Operation  | Time |
+|------------|------|
+| Parsing    | -15% |
+| Traversing | -50% |
+| Rendering  | -15% |
+| Querying   | -75% |
+
+Compatibility with PHP versions is unchanged: Peast still supports PHP 5.4+.
+
+Some **breaking changes** have been introduced: you can find them in the [changelog](doc/changelog.md). In general, if you use the library only to validate code or to render it in compact form, you should not notice any difference.
+
 Installation
 -------------
 Include the following requirement to your composer.json:
 ```json
 {
 	"require": {
-		"mck89/peast": "^1.19"
+		"mck89/peast": "^2.0"
 	}
 }
 ```
