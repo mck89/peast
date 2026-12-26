@@ -10,7 +10,7 @@
 namespace Peast\Syntax\Node;
 
 /**
- * Abstract class that export and import specifiers nodes must extend.
+ * Abstract class that export and import specifier nodes must extend.
  *
  * @author Marco Marchiò <marco.mm89@gmail.com>
  *

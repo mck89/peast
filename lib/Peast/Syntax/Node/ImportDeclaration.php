@@ -10,7 +10,7 @@
 namespace Peast\Syntax\Node;
 
 /**
- * A node that represents in import declaration.
+ * A node that represents an import declaration.
  * For example: import a from "mod"
  *
  * @author Marco Marchiò <marco.mm89@gmail.com>
